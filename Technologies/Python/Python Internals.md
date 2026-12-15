@@ -1,10 +1,13 @@
 # Python Internals
 
-CPython is a native program that compiles Python source into code objects and executes their bytecode. Its evaluator runs inside [operating-system threads](../../Operating%20Systems/05%20Process%20Management.md#Threads), manipulates Python objects, and cooperates with allocators, garbage collection, native extensions, and I/O libraries. An asynchronous HTTP request still uses this machinery: the server schedules application execution, a coroutine preserves its state while waiting, and an I/O completion makes that execution runnable again.
+Python execution involves more than running application statements: source is compiled, runtime state and objects are maintained, and work interacts with threads and I/O. In CPython, a native program compiles Python source into code objects and executes their bytecode. Its evaluator runs inside [operating-system threads](Operating%20Systems/05%20Process%20Management.md#Threads), manipulates Python objects, and cooperates with allocators, garbage collection, native extensions, and I/O libraries.
 
-The implementation baseline is **CPython 3.15.0**, released on October 9, 2026, at commit `d220409a13b77de7a6c30abe16ea90db01528edc`. The normal **GIL-enabled build** is the starting model; free threading and other optional execution paths are distinguished where they change it. Private structures, bytecode, allocation policies, and scheduling heuristics are implementation details, not Python language guarantees. [Release baseline](https://www.python.org/downloads/release/python-3150/), [pinned source](https://github.com/python/cpython/tree/v3.15.0).
+An asynchronous HTTP request brings these mechanisms together: the server schedules application execution, a coroutine preserves its state while waiting, and an I/O completion makes that execution runnable again.
 
-The server mechanisms use Gunicorn 26.2.2 and Uvicorn 0.54.0; framework dispatch examples use Flask 3.1.3, FastAPI 0.143.2, Starlette 1.8.0, and Django 6.1.2. These identify the implementations being explained, not a runtime-tested compatibility matrix.
+> [!note] Implementation baselines
+> The primary baseline is **CPython 3.15.0**, released on October 9, 2026, at commit `d220409a13b77de7a6c30abe16ea90db01528edc`. The normal **GIL-enabled build** is the starting model; free threading and other optional execution paths are distinguished where they change it. Private structures, bytecode, allocation policies, and scheduling heuristics are implementation details, not Python language guarantees. [Release baseline](https://www.python.org/downloads/release/python-3150/), [pinned source](https://github.com/python/cpython/tree/v3.15.0).
+>
+> The server mechanisms use Gunicorn 26.2.2 and Uvicorn 0.54.0; framework dispatch examples use Flask 3.1.3, FastAPI 0.143.2, Starlette 1.8.0, and Django 6.1.2. These identify the implementations being explained, not a runtime-tested compatibility matrix.
 
 ## Runtime state and program startup
 
@@ -20,11 +23,11 @@ Several kinds of state coexist inside that native process:
 - **Evaluation frame:** `_PyInterpreterFrame` is one activation of compiled code: instruction position, local/closure bindings, and temporary operands. Repeated or recursive calls to one function have distinct frames.
 - **Suspendable execution object:** A generator or coroutine retains a frame that survives suspension. It is not an OS thread and does not require a dedicated native stack while waiting.
 
-The implementation follows `thread state → interpreter state → runtime state`; the active frame chain hangs off thread state. Objects and frames live in the [process's address space](../../Operating%20Systems/03%20Memory%20Management.md#Virtual%20Memory), but interpreter association constrains how Python state is used. This distinction later separates thread sharing, subinterpreter isolation, process isolation, and coroutine scheduling. [Runtime structures](https://github.com/python/cpython/blob/v3.15.0/Include/internal/pycore_runtime_structs.h), [interpreter structures](https://github.com/python/cpython/blob/v3.15.0/Include/internal/pycore_interp_structs.h), [thread state](https://github.com/python/cpython/blob/v3.15.0/Include/cpython/pystate.h).
+The implementation follows `thread state → interpreter state → runtime state`; the active frame chain hangs off thread state. Objects and frames live in the [process's address space](Operating%20Systems/03%20Memory%20Management.md#Virtual%20Memory), but interpreter association constrains how Python state is used. This distinction later separates thread sharing, subinterpreter isolation, process isolation, and coroutine scheduling. [Runtime structures](https://github.com/python/cpython/blob/v3.15.0/Include/internal/pycore_runtime_structs.h), [interpreter structures](https://github.com/python/cpython/blob/v3.15.0/Include/internal/pycore_interp_structs.h), [thread state](https://github.com/python/cpython/blob/v3.15.0/Include/cpython/pystate.h).
 
 ### Initialization and entry execution
 
-After the operating system [loads CPython and its native dependencies](../../Operating%20Systems/Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Executable%20Formats%20and%20Program%20Loading), startup progressively creates the services needed to execute Python:
+After the operating system [loads CPython and its native dependencies](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Executable%20Formats%20and%20Program%20Loading), startup progressively creates the services needed to execute Python:
 
 1. **Enter the launcher.** Platform entry code reaches `Py_Main` or `Py_BytesMain`. An embedding application instead owns native startup and initializes CPython through its C API.
 2. **Preconfigure.** Early allocator, locale, and encoding decisions precede configuration work that depends on them. Normal configuration incorporates relevant arguments and environment; isolated configuration limits those inputs but is not a security sandbox.
@@ -39,7 +42,7 @@ Startup imports, extension initialization, and configured startup hooks can perf
 
 ### Source to code object
 
-CPython compiles a source unit before evaluating it. [Compilation transforms representations](../../Operating%20Systems/Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Compilation%20and%20Assembly) because syntax, bindings, control flow, and final instruction layout require different information:
+CPython compiles a source unit before evaluating it. [Compilation transforms representations](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Compilation%20and%20Assembly) because syntax, bindings, control flow, and final instruction layout require different information:
 
 1. **Decode and tokenize:** Source bytes become text and tokens representing names, literals, operators, indentation, and other syntax.
 2. **Parse:** The generated PEG parser consumes tokens according to the grammar and builds an abstract syntax tree, or **AST**.
@@ -53,7 +56,7 @@ Symbol analysis explains why an ordinary function-local access uses an indexed s
 
 ### Code, function, and activation
 
-The [separation of compiled code, callable, and activation](../../Operating%20Systems/Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Code%2C%20Callables%2C%20and%20Activations) appears in CPython as three distinct entities:
+The [separation of compiled code, callable, and activation](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Code,%20Callables,%20and%20Activations) appears in CPython as three distinct entities:
 
 - **Code object:** Compiled instructions and metadata: constants, names, argument/slot information, stack requirements, source locations, and exception tables. Its Python-facing attributes are immutable, while private adaptive instructions, caches, and optimizer executors change during execution.
 - **Function object:** Code bound to globals, builtins, defaults, closure cells, names, annotation machinery, and a calling entry point. Executing `def` creates the function; it does not execute its body.
@@ -67,7 +70,7 @@ The evaluator is a stack machine: instructions consume temporary operands and pr
 
 In this baseline, internal local and operand slots use `_PyStackRef`, a private reference representation supporting ownership optimizations. They still represent Python values, not a universal array of unboxed machine integers. Frame storage follows its required lifetime:
 
-- **Ordinary activation:** Most frames occupy contiguous space in per-thread, heap-backed data-stack chunks, amortizing allocation and [improving locality](../../Operating%20Systems/03%20Memory%20Management.md#Spatial%20Locality).
+- **Ordinary activation:** Most frames occupy contiguous space in per-thread, heap-backed data-stack chunks, amortizing allocation and [improving locality](Operating%20Systems/03%20Memory%20Management.md#Spatial%20Locality).
 - **Suspended activation:** Generators, coroutines, and asynchronous generators embed their interpreter frame, keeping locals and operands alive without preserving a dedicated native stack.
 - **Exposed frame:** Introspection and tracebacks materialize a `PyFrameObject` when needed. If it outlives the activation's original storage, surviving frame state transfers into frame-object-owned storage.
 
@@ -94,7 +97,7 @@ Ordinary local access therefore does not require a locals dictionary lookup. Con
 
 Bytecode uses 16-bit code units containing opcode and argument bytes. Extended arguments and inline caches occupy additional units; cache words are not independent ordinary instructions. Generated evaluator code implements the operations defined in `Python/bytecodes.c`. Dispatch uses computed gotos, a switch fallback, or an optional tail-calling interpreter according to build/compiler support. Tail calls between native opcode handlers do not remove Python frames or change Python recursion semantics.
 
-An operation that raises records exception state and enters evaluator error handling. The code object's [**exception table**](../../Operating%20Systems/Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Exception%20Metadata%20and%20Unwinding) maps protected instruction ranges to handler targets and required stack depths:
+An operation that raises records exception state and enters evaluator error handling. The code object's [**exception table**](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Exception%20Metadata%20and%20Unwinding) maps protected instruction ranges to handler targets and required stack depths:
 
 1. Find a handler covering the failing instruction.
 2. Release temporary operands down to the recorded depth and preserve the original instruction position when required.
@@ -107,7 +110,7 @@ Evaluator checkpoints also service an **eval breaker** indicating pending runtim
 
 ### Specialization and optional native compilation
 
-CPython uses execution [feedback](../../Operating%20Systems/Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Feedback%2C%20Specialization%2C%20and%20Guards) to specialize dynamic operations without changing their semantics:
+CPython uses execution [feedback](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Feedback,%20Specialization,%20and%20Guards) to specialize dynamic operations without changing their semantics:
 
 1. A specializable instruction maintains counters and family-specific inline-cache entries.
 2. Feedback selects a narrower opcode, such as a type-specific binary operation or a module-global lookup using a cached entry index.
@@ -139,7 +142,7 @@ Early insertion explains circular imports observing partially initialized module
 
 Python 3.15's explicit **lazy imports** defer actual loading through placeholders resolved when the imported binding is used. They shift initialization cost, errors, and side effects to first use; they do not load modules on a background thread. Ordinary imports remain eager under the default mode unless marked/configured lazy. A first-use import on an event-loop thread can still block it. [Lazy-import implementation](https://github.com/python/cpython/blob/v3.15.0/Objects/lazyimportobject.c), [PEP 810](https://peps.python.org/pep-0810/).
 
-Native extensions replace source evaluation with [dynamic-library loading](../../Operating%20Systems/Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Dynamic%20Linking) and an initialization/export hook. Conventional `PyInit_...` initialization remains supported; 3.15 also recognizes `PyModExport_...`. Multi-phase initialization separates module creation from execution and supports per-module state. Separate Python module dictionaries do not isolate C statics or prove no-GIL safety; interpreter compatibility and free-threading compatibility are distinct requirements. [Export resolution](https://github.com/python/cpython/blob/v3.15.0/Python/importdl.c), [module initialization contract](https://github.com/python/cpython/blob/v3.15.0/Doc/c-api/module.rst).
+Native extensions replace source evaluation with [dynamic-library loading](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Dynamic%20Linking) and an initialization/export hook. Conventional `PyInit_...` initialization remains supported; 3.15 also recognizes `PyModExport_...`. Multi-phase initialization separates module creation from execution and supports per-module state. Separate Python module dictionaries do not isolate C statics or prove no-GIL safety; interpreter compatibility and free-threading compatibility are distinct requirements. [Export resolution](https://github.com/python/cpython/blob/v3.15.0/Python/importdl.c), [module initialization contract](https://github.com/python/cpython/blob/v3.15.0/Doc/c-api/module.rst).
 
 ## Objects, types, and storage representations
 
@@ -278,7 +281,7 @@ GIL acquisition and switching use lock/condition coordination:
 3. At an evaluator checkpoint, the holder services the request by detaching/dropping the GIL.
 4. Another waiter gets an opportunity to attach and execute; the old holder later reacquires before returning to Python execution.
 
-`sys.setswitchinterval()` influences this request interval, not a hard CPU timeslice or maximum callback duration. Native code holding the GIL can delay checkpoints. The GIL protects runtime machinery while held, not arbitrary application transactions: [multi-step reads/updates](../../Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Critical%20Sections) still require synchronization, and operations can invoke user code or release the lock. [Thread bootstrap](https://github.com/python/cpython/blob/v3.15.0/Modules/_threadmodule.c), [GIL coordination and pending work](https://github.com/python/cpython/blob/v3.15.0/Python/ceval_gil.c).
+`sys.setswitchinterval()` influences this request interval, not a hard CPU timeslice or maximum callback duration. Native code holding the GIL can delay checkpoints. The GIL protects runtime machinery while held, not arbitrary application transactions: [multi-step reads/updates](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Critical%20Sections) still require synchronization, and operations can invoke user code or release the lock. [Thread bootstrap](https://github.com/python/cpython/blob/v3.15.0/Modules/_threadmodule.c), [GIL coordination and pending work](https://github.com/python/cpython/blob/v3.15.0/Python/ceval_gil.c).
 
 ### Blocking operations and native boundaries
 
@@ -297,12 +300,12 @@ Foreign-created threads must attach state for the **correct interpreter** before
 
 ### Processes and subinterpreters
 
-Separate processes have separate runtimes, ordinary heaps, and GILs, enabling CPU parallelism and address-space fault isolation. Crossing that boundary costs startup, [serialization/IPC](../../Operating%20Systems/08%20Inter-Process%20Communication.md#Process%20Boundaries%20and%20Communication), or explicit shared-memory coordination. A crash does not undo external side effects or recover the lost request.
+Separate processes have separate runtimes, ordinary heaps, and GILs, enabling CPU parallelism and address-space fault isolation. Crossing that boundary costs startup, [serialization/IPC](Operating%20Systems/08%20Inter-Process%20Communication.md#Process%20Boundaries%20and%20Communication), or explicit shared-memory coordination. A crash does not undo external side effects or recover the lost request.
 
 Python's process start methods establish different initial state:
 
 - **Spawn:** Starts a fresh interpreter and reconstructs/imports required definitions. It is the default on Windows/macOS; importable entry code and serialized task boundaries matter.
-- **Fork:** Inherits a process snapshot with only the calling thread surviving. [Copy-on-write initially shares eligible physical pages](../../Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Shared%20and%20Private%20Mapping%20Visibility), not coherent mutable Python objects. Locks/native state left by vanished threads make arbitrary multithreaded fork unsafe.
+- **Fork:** Inherits a process snapshot with only the calling thread surviving. [Copy-on-write initially shares eligible physical pages](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Shared%20and%20Private%20Mapping%20Visibility), not coherent mutable Python objects. Locks/native state left by vanished threads make arbitrary multithreaded fork unsafe.
 - **Forkserver:** Requests children from a separate server's ancestry rather than the busy application's current heap. It is the default on supported non-Darwin POSIX systems in this baseline; its server must also avoid problematic thread-creating preload state.
 
 These are multiprocessing policies, not universal rules for HTTP servers. Process pools serialize submitted work/results; ordinary pickle commonly identifies callables by importable name rather than transporting a live closure. `Queue.put` can return before its feeder serializes the object, so it is not necessarily a completed mutable-payload snapshot. Shared memory supplies bytes/layout, not valid cross-process Python pointers/headers/refcounts. Never unpickle untrusted input. [Start methods](https://github.com/python/cpython/blob/v3.15.0/Lib/multiprocessing/context.py), [queue implementation](https://github.com/python/cpython/blob/v3.15.0/Lib/multiprocessing/queues.py), [multiprocessing contracts](https://github.com/python/cpython/blob/v3.15.0/Doc/library/multiprocessing.rst).
@@ -427,7 +430,7 @@ On Unix, `SelectorEventLoop` constructs `selectors.DefaultSelector`, which choos
 - **epoll:** `EpollSelector` registers read/write interests without `EPOLLET` or one-shot mode. Python's default selector path is not an edge-triggered drain algorithm borrowed from another runtime.
 - **kqueue:** Registers persistent read/write filters without requesting `EV_CLEAR`/one-shot in this path. Other uses of kqueue can choose different semantics.
 
-[A readiness event](../../Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO) permits an **attempt** at nonblocking I/O; it does not transfer bytes. EOF, hangup, or errors also lead to operations that must inspect the actual result. State can change between notification and retry, so `EAGAIN`/`EWOULDBLOCK` remains normal control flow. A blocking socket would make a stale readiness expectation capable of stopping the loop. [Backend selection and flags](https://github.com/python/cpython/blob/v3.15.0/Lib/selectors.py), [loop registration/dispatch](https://github.com/python/cpython/blob/v3.15.0/Lib/asyncio/selector_events.py).
+[A readiness event](Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO) permits an **attempt** at nonblocking I/O; it does not transfer bytes. EOF, hangup, or errors also lead to operations that must inspect the actual result. State can change between notification and retry, so `EAGAIN`/`EWOULDBLOCK` remains normal control flow. A blocking socket would make a stale readiness expectation capable of stopping the loop. [Backend selection and flags](https://github.com/python/cpython/blob/v3.15.0/Lib/selectors.py), [loop registration/dispatch](https://github.com/python/cpython/blob/v3.15.0/Lib/asyncio/selector_events.py).
 
 ### A selector socket receive from coroutine to kernel and back
 
@@ -449,7 +452,7 @@ The syscall, readiness registration, Future, and coroutine are different state h
 
 ### Windows completion and proactor operation
 
-Default Windows asyncio uses `ProactorEventLoop` with `IocpProactor`. Rather than asking when a socket is readable and then issuing a receive, it submits an **[overlapped operation](../../Operating%20Systems/07%20Socket%20Management.md#Windows%20Overlapped%20I%2FO%20and%20IOCP)** and later retrieves that operation's result:
+Default Windows asyncio uses `ProactorEventLoop` with `IocpProactor`. Rather than asking when a socket is readable and then issuing a receive, it submits an **[overlapped operation](Operating%20Systems/07%20Socket%20Management.md#Windows%20Overlapped%20I%2FO%20and%20IOCP)** and later retrieves that operation's result:
 
 1. `sock_recv` delegates to the proactor, which associates the socket with IOCP and submits `WSARecv` with an owned buffer and `OVERLAPPED` state.
 2. Registration retains the Future, socket, operation, and finish callback keyed by operation address. These references keep native resources valid while Windows can still use them.
@@ -513,9 +516,9 @@ Orderly transport close stops new reads and allows queued output to finish befor
 
 `open()` normally assembles raw `FileIO`, a buffered binary layer, and—for text—a `TextIOWrapper` handling encoding/newlines. None of these automatically registers disk operations with an event loop.
 
-A read can consume an existing Python buffer, hit the [kernel page cache](../../Operating%20Systems/06%20Storage%20Management.md#Caching), or wait for storage/filesystem work. Even when CPython releases the GIL around an underlying syscall, the calling loop thread remains inside that synchronous call. Open, metadata, flush, close, and page faults introduce other waiting points.
+A read can consume an existing Python buffer, hit the [kernel page cache](Operating%20Systems/06%20Storage%20Management.md#Caching), or wait for storage/filesystem work. Even when CPython releases the GIL around an underlying syscall, the calling loop thread remains inside that synchronous call. Open, metadata, flush, close, and page faults introduce other waiting points.
 
-[Regular-file readiness](../../Operating%20Systems/06%20Storage%20Management.md#Readiness%20and%20Completion%20for%20Regular%20Files) does not predict storage latency: POSIX readiness interfaces generally consider ordinary files ready, while Linux epoll rejects them. Setting nonblocking mode is not submission of a disk request. Standard asyncio therefore has no general selector-backed asynchronous regular-file read/write interface, and its Windows socket/pipe proactor support does not transform ordinary file methods into overlapped I/O. [FileIO implementation](https://github.com/python/cpython/blob/v3.15.0/Modules/_io/fileio.c), [I/O layers](https://github.com/python/cpython/blob/v3.15.0/Doc/library/io.rst).
+[Regular-file readiness](Operating%20Systems/06%20Storage%20Management.md#Readiness%20and%20Completion%20for%20Regular%20Files) does not predict storage latency: POSIX readiness interfaces generally consider ordinary files ready, while Linux epoll rejects them. Setting nonblocking mode is not submission of a disk request. Standard asyncio therefore has no general selector-backed asynchronous regular-file read/write interface, and its Windows socket/pipe proactor support does not transform ordinary file methods into overlapped I/O. [FileIO implementation](https://github.com/python/cpython/blob/v3.15.0/Modules/_io/fileio.c), [I/O layers](https://github.com/python/cpython/blob/v3.15.0/Doc/library/io.rst).
 
 ### Offloading and completion back to the loop
 
@@ -559,7 +562,7 @@ Traditional Linux AIO is best suited to supported direct-I/O paths; buffered ope
 
 Mapping lifetime and visibility require deliberate ownership: flush relevant Python buffered writes before expecting the mapping to observe them, release exported views before closing the mapping, and distinguish copy-on-write mappings from updates to the file.
 
-For writes, [completion and persistence](../../Operating%20Systems/06%20Storage%20Management.md#Write%20Durability%20and%20Synchronization) are separate boundaries:
+For writes, [completion and persistence](Operating%20Systems/06%20Storage%20Management.md#Write%20Durability%20and%20Synchronization) are separate boundaries:
 
 - **Buffered write:** Bytes accepted into applicable user/kernel buffers, potentially awaiting later writeback.
 - **Python `flush()`:** Pushes user-space buffered output toward the underlying file, not necessarily durable media.
@@ -588,7 +591,7 @@ Python TLS encryption cannot simply bypass its plaintext/encrypted-buffer proces
 
 ### Responsibilities and application interfaces
 
-The operating system owns listening and connected sockets, pending connections, transport buffers, and readiness/completion reporting. An application server creates or adopts listeners, accepts connections through its workers, parses and frames HTTP, invokes application code, and manages flow control and connection lifetime. Its [execution model](../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Application%20Execution%20Models) determines how processes, threads, event loops, or cooperative greenlets advance requests; WSGI and ASGI instead define the server–application interface, not listener ownership or process topology.
+The operating system owns listening and connected sockets, pending connections, transport buffers, and readiness/completion reporting. An application server creates or adopts listeners, accepts connections through its workers, parses and frames HTTP, invokes application code, and manages flow control and connection lifetime. Its [execution model](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Application%20Execution%20Models) determines how processes, threads, event loops, or cooperative greenlets advance requests; WSGI and ASGI instead define the server–application interface, not listener ownership or process topology.
 
 The framework routes requests, runs middleware/dependencies/endpoints, and constructs responses, sometimes bridging synchronous and asynchronous execution. CPython executes these calls, maintains frames and objects, and coordinates native threads; an event loop schedules callbacks and Tasks above that runtime. Flask's bundled development server is separate from the WSGI framework, while FastAPI/Starlette need not accept raw sockets to implement request behavior. A forwarding proxy does not replace the hosting server's Python execution model.
 
@@ -610,7 +613,7 @@ In Gunicorn's default pre-fork arrangement, the **arbiter/master creates, binds,
 
 Accepted connection state belongs to the accepting worker's path. Worker heaps become process-private; preloading can initially share eligible physical pages through copy-on-write but does not create coherent shared Python dictionaries. Refcount/GC/allocator/application writes can dirty those pages. In deliberate pre-fork preparation, `gc.freeze()` moves currently tracked objects into a permanent generation excluded from subsequent collections, avoiding that GC bookkeeping contribution for inherited objects. It prevents neither refcount/allocator/application writes nor all copying, and guarantees no RSS savings. [GC freeze behavior](https://github.com/python/cpython/blob/v3.15.0/Doc/library/gc.rst).
 
-With supported `reuse_port` configuration, Gunicorn instead creates separate worker listeners bound to the same address. That is a different topology from [inherited references to one listener](../../Operating%20Systems/07%20Socket%20Management.md#Shared%20Listening%20Socket). [Worker class selection](../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Application%20Execution%20Models) independently determines how requests run **after** acceptance. [Arbiter](https://github.com/benoitc/gunicorn/blob/26.2.2/gunicorn/arbiter.py), [socket creation](https://github.com/benoitc/gunicorn/blob/26.2.2/gunicorn/sock.py), [worker initialization](https://github.com/benoitc/gunicorn/blob/26.2.2/gunicorn/workers/base.py).
+With supported `reuse_port` configuration, Gunicorn instead creates separate worker listeners bound to the same address. That is a different topology from [inherited references to one listener](Operating%20Systems/07%20Socket%20Management.md#Shared%20Listening%20Socket). [Worker class selection](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Application%20Execution%20Models) independently determines how requests run **after** acceptance. [Arbiter](https://github.com/benoitc/gunicorn/blob/26.2.2/gunicorn/arbiter.py), [socket creation](https://github.com/benoitc/gunicorn/blob/26.2.2/gunicorn/sock.py), [worker initialization](https://github.com/benoitc/gunicorn/blob/26.2.2/gunicorn/workers/base.py).
 
 ### Gunicorn synchronous worker with Flask
 

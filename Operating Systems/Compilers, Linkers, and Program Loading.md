@@ -8,7 +8,7 @@ A native executable is produced through distinct stages. Compilation translates 
 2. **Assemble instructions:** Encode assembly mnemonics as machine instructions when assembly is an explicit stage. A compiler can emit object code directly without writing an assembly-text file.
 3. **Link an artifact:** Resolve references among object files and libraries, then arrange the resulting executable or library.
 4. **Load the artifact:** The operating system reads the executable format, establishes the required mappings and initial execution state, and begins at the declared entry point.
-5. **Execute the process:** The CPU runs instructions in the process's virtual address space. The resulting live state is a [process](02%20The%20Anatomy%20of%20a%20Process.md#Program%20vs%20Process), not the program artifact on storage.
+5. **Execute the process:** The CPU runs instructions in the process's virtual address space. The resulting live state is a [process](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Program%20vs%20Process), not the program artifact on storage.
 
 Native executables are only one way to supply a program. A script, bytecode file, or other runtime-hosted representation also becomes part of a process when its interpreter or runtime loads and executes it.
 
@@ -27,7 +27,7 @@ An ahead-of-time native program can have a relatively small runtime, such as sta
 
 The word **runtime** is also used more broadly. ["*At runtime*"](#Runtime%20Compilation) means during execution rather than during compilation; ["*runtime binding*"](#Dynamic%20Linking) refers to work that a dynamic linker performs after loading or while the process executes. Neither phrase necessarily denotes a language runtime environment.
 
-Concrete implementations expose different parts of this machinery: the [Go runtime](../Technologies/Golang/99%20Misc/Go%20Internals.md#Runtime%20Execution%20Model) manages goroutines and language-specific memory behavior; [Node.js](../Technologies/NodeJS/01%20Basics/02%20Terms%20and%20concepts.md#Node.JS) provides a JavaScript execution environment around V8 and platform APIs; and a [Python implementation](../Technologies/Python/Python%20Internals.md#Source%20to%20code%20object) loads and executes Python representations using an implementation-dependent strategy.
+Concrete implementations expose different parts of this machinery: the [Go runtime](Technologies/Golang/99%20Misc/Go%20Internals.md#Runtime%20execution%20model) manages goroutines and language-specific memory behavior; [Node.js](Technologies/NodeJS/01%20Basics/02%20Terms%20and%20concepts.md#Node.JS) provides a JavaScript execution environment around V8 and platform APIs; and a [Python implementation](Technologies/Python/Python%20Internals.md#Source%20to%20code%20object) loads and executes Python representations using an implementation-dependent strategy.
 
 ## Compilation and Assembly
 
@@ -64,12 +64,12 @@ The compiler is free to transform the program while preserving the language's re
 - **Constant folding:** Evaluate an expression at compile time when its value is known and doing so preserves the language's required behavior.
 - **Dead-code elimination:** Remove unreachable code or unused computations whose removal does not change observable behavior.
 - **Register allocation:** Temporary values are placed in registers when possible; generated code loads from or stores to memory when it must access values outside those registers.
-- **Auto-vectorization:** When a loop's dependencies and memory access permit it, the compiler can replace scalar operations with [SIMD](04%20Inside%20The%20CPU.md#Single%20Instruction%2C%20Multiple%20Data%20%28SIMD%29) instructions that operate on several packed lanes at once.
+- **Auto-vectorization:** When a loop's dependencies and memory access permit it, the compiler can replace scalar operations with [SIMD](Operating%20Systems/04%20Inside%20The%20CPU.md#Single%20Instruction,%20Multiple%20Data%20%28SIMD%29) instructions that operate on several packed lanes at once.
 
 These transformations reduce work or increase throughput, but they also make the generated instructions diverge from source-level control flow and variables. Optimized debugging can therefore show values that have been eliminated, kept only in registers, or moved relative to the source statement.
 
 > [!warning] Optimization Boundaries
-> `volatile` in C constrains compiler optimization of accesses to a qualified object, which is important when polling locations such as memory-mapped [device registers](99%20More%20OS%20Concepts.md#Device%20drivers). It does not provide the synchronization required to make concurrent access free of data races. Compiler reordering that preserves single-threaded language semantics can still violate an unsynchronized cross-thread assumption; concurrent code needs the language's synchronization and atomicity mechanisms.
+> `volatile` in C constrains compiler optimization of accesses to a qualified object, which is important when polling locations such as memory-mapped [device registers](Operating%20Systems/99%20More%20OS%20Concepts.md#Device%20drivers). It does not provide the synchronization required to make concurrent access free of data races. Compiler reordering that preserves single-threaded language semantics can still violate an unsynchronized cross-thread assumption; concurrent code needs the language's synchronization and atomicity mechanisms.
 
 ## Object Files, Symbols, and Relocations
 
@@ -99,7 +99,7 @@ Compiler and linker artifacts distinguish **sections** from the **segments** tha
 
 The linker groups such sections into loadable segments; the loader maps those segments into the process's virtual address space. The exact grouping and addresses are format- and platform-dependent.
 
-The loader applies memory permissions to those mappings. Code is normally mapped readable and executable rather than writable, while mutable data is writable and non-executable. This separation supports **W^X**: a mapping should not be writable and executable at the same time, which prevents injected writable data from being executed directly. [Page-table permission enforcement](03%20Memory%20Management.md#Page-Table%20Entries%20and%20Protection) produces this virtual-memory behavior.
+The loader applies memory permissions to those mappings. Code is normally mapped readable and executable rather than writable, while mutable data is writable and non-executable. This separation supports **W^X**: a mapping should not be writable and executable at the same time, which prevents injected writable data from being executed directly. [Page-table permission enforcement](Operating%20Systems/03%20Memory%20Management.md#Page-Table%20Entries%20and%20Protection) produces this virtual-memory behavior.
 
 ## Dynamic Linking
 
@@ -108,13 +108,13 @@ A dynamically linked executable relies on separately supplied shared libraries. 
 > [!warning] DLL Hell
 > **DLL hell** is a failure mode of shared-library deployment in which different programs require incompatible versions of a library identified by the same name. Replacing a system-wide library to satisfy one program can then cause another program to load an incompatible implementation and fail or behave incorrectly. The term originated on Windows, but the underlying versioning and dependency-resolution problem is not Windows-specific. Platforms mitigate it through mechanisms such as versioned libraries, side-by-side installation, application-private dependencies, and explicit dependency metadata; the available mechanisms and their guarantees are platform-dependent.
 
-Processes still have separate virtual address spaces. When the same compatible shared-library code is mapped by several processes, those mappings can refer to the [same physical frames](03%20Memory%20Management.md#Controlled%20Sharing%20%26%20Concurrency) while each process retains its own virtual-address translations and other process state.
+Processes still have separate virtual address spaces. When the same compatible shared-library code is mapped by several processes, those mappings can refer to the [same physical frames](Operating%20Systems/03%20Memory%20Management.md#Controlled%20Sharing%20%26%20Concurrency) while each process retains its own virtual-address translations and other process state.
 
 ## ABI and Separate Compilation
 
 An **application binary interface (ABI)** defines the binary-level agreements that independently compiled components must share. It includes a calling convention, but is broader than one: calling conventions specify how functions receive arguments, return results, preserve registers, and manage stack-related obligations, while the ABI also constrains other binary-facing details for the platform.
 
-Those agreements let separately compiled code interoperate only when the relevant binary interfaces are compatible. At a call boundary, generated code follows the calling convention so the callee can find its arguments and the caller can interpret the result; the [stack-frame consequences](02%20The%20Anatomy%20of%20a%20Process.md#The%20Stack) follow from those requirements.
+Those agreements let separately compiled code interoperate only when the relevant binary interfaces are compatible. At a call boundary, generated code follows the calling convention so the callee can find its arguments and the caller can interpret the result; the [stack-frame consequences](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#The%20Stack) follow from those requirements.
 
 ## Runtime Compilation
 

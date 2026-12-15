@@ -1,8 +1,8 @@
 # User Datagram Protocol
 
-UDP (User Datagram Protocol) is a Layer 4 transport protocol that sends discrete messages called **datagrams**. Unlike [TCP](05%20TCP.md), UDP does not establish a transport connection before application data is sent and does not provide reliability, ordering, flow control, or congestion control by itself.
+UDP (User Datagram Protocol) is a Layer 4 transport protocol that sends discrete messages called **datagrams**. Unlike [TCP](Networking/02%20Protocols/05%20TCP.md), UDP does not establish a transport connection before application data is sent and does not provide reliability, ordering, flow control, or congestion control by itself.
 
-The operating system normally exposes UDP through a [datagram socket](../../Operating%20Systems/07%20Socket%20Management.md#Datagram%20Sockets). Socket creation and binding establish the local endpoint, the kernel demultiplexes incoming datagrams to that socket, and kernel buffers plus blocking or non-blocking I/O determine when the application can send or receive them.
+The operating system normally exposes UDP through a [datagram socket](Operating%20Systems/07%20Socket%20Management.md#Datagram%20Sockets). Socket creation and binding establish the local endpoint, the kernel demultiplexes incoming datagrams to that socket, and kernel buffers plus blocking or non-blocking I/O determine when the application can send or receive them.
 
 ## Core Properties
 
@@ -21,10 +21,10 @@ UDP has a deliberately small transport contract:
 
 ## Ports and Demultiplexing
 
-[IP](03%20Internet%20Protocol.md#Internet%20Protocol) routes packets between network endpoints, while UDP adds 16-bit source and destination ports.
+[IP](Networking/02%20Protocols/03%20Internet%20Protocol.md#Internet%20Protocol) routes packets between network endpoints, while UDP adds 16-bit source and destination ports.
 
 - **Port Width:** UDP source and destination ports are 16-bit values ranging from `0` to `65535`.
-- **Kernel Demultiplexing:** The receiving kernel uses the protocol and local addressing information to [demultiplex](../../Operating%20Systems/07%20Socket%20Management.md#Addressing,%20Ports,%20and%20Demultiplexing) an incoming datagram to an appropriate UDP socket.
+- **Kernel Demultiplexing:** The receiving kernel uses the protocol and local addressing information to [demultiplex](Operating%20Systems/07%20Socket%20Management.md#Addressing,%20Ports,%20and%20Demultiplexing) an incoming datagram to an appropriate UDP socket.
 - **No Hard Peer Limit from Port Count:** The 65,536 possible port values are **not** a hard limit on the number of remote peers a UDP server can communicate with.
     - One bound UDP socket can receive datagrams from many different source IP/port pairs because UDP does not create a new accepted socket for each peer.
 - **Source Port:** The source port gives the receiver an address to which it can direct a response.
@@ -68,7 +68,7 @@ UDP deliberately leaves several transport guarantees to higher layers.
 - **Application Responsibility:** An application that needs any of those properties must implement them itself or use a protocol built above UDP.
 - **Workload-Specific Guarantees:** This does not mean every UDP application should recreate TCP.
     - Real-time media may prefer to discard late data rather than retransmit it.
-    - [QUIC](10%20HTTP3.md#HTTP%2F3) builds reliable multiplexed streams, congestion control, and cryptographic connection state above UDP because it needs substantially stronger semantics.
+    - [QUIC](Networking/02%20Protocols/10%20HTTP3.md#HTTP%2F3) builds reliable multiplexed streams, congestion control, and cryptographic connection state above UDP because it needs substantially stronger semantics.
 
 ## Use Cases
 
@@ -114,13 +114,13 @@ UDP's simplicity reduces transport overhead and avoids connection-establishment 
 
 ## Demo
 
-A local loopback exchange exposes UDP as a sequence of independent datagrams, not a connection with an accepted socket for each peer. The following C fragments use the [POSIX socket interface](../../Operating%20Systems/07%20Socket%20Management.md#POSIX%20Socket%20Interface). Error handling and headers are omitted so that each fragment centers the UDP behavior it causes.
+A local loopback exchange exposes UDP as a sequence of independent datagrams, not a connection with an accepted socket for each peer. The following C fragments use the [POSIX socket interface](Operating%20Systems/07%20Socket%20Management.md#POSIX%20Socket%20Interface). Error handling and headers are omitted so that each fragment centers the UDP behavior it causes.
 
 ### IPv4 Endpoint Representation
 
 The receiver and sender construct the destination `127.0.0.1:5501` before passing it to a socket operation.
 
-- **`AF_INET`:** Places the socket in the IPv4 [socket family](../../Operating%20Systems/07%20Socket%20Management.md#Socket%20Families), so its endpoints use IPv4 addresses and UDP ports. `AF_INET6` provides the corresponding IPv6 family.
+- **`AF_INET`:** Places the socket in the IPv4 [socket family](Operating%20Systems/07%20Socket%20Management.md#Socket%20Families%20and%20Types), so its endpoints use IPv4 addresses and UDP ports. `AF_INET6` provides the corresponding IPv6 family.
 - **`SOCK_DGRAM`:** Selects message-oriented datagram semantics. With `AF_INET`, protocol `0` selects the normal protocol for that family/type combination: UDP.
 - **`struct sockaddr_in`:** Stores an IPv4 socket address. `{0}` initializes every field to zero before the required fields are set.
     - **`sin_family`:** Must name the same address family as the socket.
@@ -230,4 +230,4 @@ close(sender_fd);    // sender process
 close(receiver_fd);  // receiver process
 ```
 
-Closing a UDP descriptor releases that process's reference according to the usual [descriptor lifetime](../../Operating%20Systems/07%20Socket%20Management.md#Socket%20Lifetime%20and%20Closure) rules. It does not perform TCP-style connection termination because no TCP-style transport connection exists.
+Closing a UDP descriptor releases that process's reference according to the usual [descriptor lifetime](Operating%20Systems/07%20Socket%20Management.md#Socket%20Lifetime%20and%20Closure) rules. It does not perform TCP-style connection termination because no TCP-style transport connection exists.

@@ -52,9 +52,12 @@ def _is_under(path: Path, parent: Path) -> bool:
         return False
 
 
-def run(script: Path, target: Path, python_prefix: list[str]) -> subprocess.CompletedProcess[str]:
+def run(script: Path, target: Path, python_prefix: list[str], vault_root: Path | None = None) -> subprocess.CompletedProcess[str]:
+    command = [*python_prefix, str(script), str(target)]
+    if vault_root is not None:
+        command.extend(["--vault-root", str(vault_root)])
     return subprocess.run(
-        [*python_prefix, str(script), str(target)],
+        command,
         text=True,
         capture_output=True,
         check=False,
@@ -137,7 +140,7 @@ def main() -> int:
         shadow = args.shadow_root / relative
         if not shadow.is_file():
             continue
-        process = run(normalize_script, shadow, python_prefix)
+        process = run(normalize_script, shadow, python_prefix, args.shadow_root)
         normalization_runs.append({
             "path": relative.as_posix(),
             "returncode": process.returncode,

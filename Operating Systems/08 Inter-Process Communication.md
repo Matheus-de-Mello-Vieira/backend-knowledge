@@ -1,6 +1,6 @@
 # Inter-Process Communication (IPC)
 
-Processes isolate their ordinary virtual-memory mappings, so they need an explicit mechanism to exchange data or coordinate work. IPC combines channel-based mechanisms, which transfer data through kernel-managed objects, with shared-memory mechanisms, which intentionally expose the same storage to several processes. [Process isolation](03%20Memory%20Management.md#Virtual%20Memory) and [file descriptors](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) establish the prerequisite models.
+Processes isolate their ordinary virtual-memory mappings, so they need an explicit mechanism to exchange data or coordinate work. IPC combines channel-based mechanisms, which transfer data through kernel-managed objects, with shared-memory mechanisms, which intentionally expose the same storage to several processes. [Process isolation](Operating%20Systems/03%20Memory%20Management.md#Virtual%20Memory) and [file descriptors](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) establish the prerequisite models.
 
 ## Process Boundaries and Communication
 
@@ -52,13 +52,13 @@ After the mappings exist, each process exchanges state through ordinary CPU load
 
 The mapping supplies shared storage, not a communication protocol. The participating processes must provide the remaining semantics:
 
-- **Synchronization:** Writers and readers must agree on ownership, update ordering, readiness, and when state is safe to observe. [Synchronization mechanisms](../Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Synchronization%20Mechanisms) provide the relevant mutex, semaphore, atomic-operation, and condition-variable models. A [process-shared POSIX mutex](11%20POSIX%20Synchronization.md#Interprocess%20Synchronization) is one object stored in the shared mapping and configured with `PTHREAD_PROCESS_SHARED`, not a pair of process-local locks. An unnamed semaphore follows the same placement model; a named semaphore instead lets independently started processes open one named kernel-managed object.
+- **Synchronization:** Writers and readers must agree on ownership, update ordering, readiness, and when state is safe to observe. [Synchronization mechanisms](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Synchronization%20Mechanisms) provide the relevant mutex, semaphore, atomic-operation, and condition-variable models. A [process-shared POSIX mutex](Operating%20Systems/11%20POSIX%20Synchronization.md#Interprocess%20Synchronization) is one object stored in the shared mapping and configured with `PTHREAD_PROCESS_SHARED`, not a pair of process-local locks. An unnamed semaphore follows the same placement model; a named semaphore instead lets independently started processes open one named kernel-managed object.
 - **Capacity and flow control:** A mapping has a finite byte extent, but that extent does not define which records are occupied, when space may be reclaimed, or what happens when the shared data structure is full. Unlike a bounded pipe or socket buffer, shared storage does not produce backpressure without protocol rules for waiting, retrying, dropping work, or constraining producers.
 - **Failure handling:** A participant's exit does not identify whether an update was complete or make partially modified state safe to consume. The protocol must define how other participants detect and recover from abandoned or inconsistent state.
 
 > [!example] PostgreSQL — Shared Memory Across Backend Processes
 >
-> [PostgreSQL](../Databases/PostgreSQL.md#Process%20Architecture) uses separate backend processes that still need common access to shared buffers and other server-wide state. On supported Unix-like systems, PostgreSQL can use anonymous shared memory based on `mmap` for its main shared-memory region.
+> [PostgreSQL](Databases/Engines/PostgreSQL.md#Process%20Architecture) uses separate backend processes that still need common access to shared buffers and other server-wide state. On supported Unix-like systems, PostgreSQL can use anonymous shared memory based on `mmap` for its main shared-memory region.
 >
 > Each backend keeps its own virtual address space, but selected mappings can ultimately refer to the same physical pages. `mmap` provides the shared memory itself; PostgreSQL still requires locks, atomics, and other synchronization mechanisms to coordinate access safely.
 
@@ -70,7 +70,7 @@ An anonymous pipe gives its creator descriptor endpoints immediately, whereas a 
 
 ### Anonymous-Pipe Endpoints and Kernel State
 
-Calling `pipe(p)` creates a pipe and stores two process-local [file descriptors](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) in `p`: `p[0]` is the read end, and `p[1]` is the write end.
+Calling `pipe(p)` creates a pipe and stores two process-local [file descriptors](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) in `p`: `p[0]` is the read end, and `p[1]` is the write end.
 
 - **Descriptor handles:** The descriptors refer to the pipe; they are not the pipe buffer itself.
 - **Kernel pipe state:** The kernel maintains the buffered byte stream and the references to its read and write ends.
@@ -80,12 +80,12 @@ Calling `pipe(p)` creates a pipe and stores two process-local [file descriptors]
 
 Once open, pipes and FIFOs expose an ordered byte stream rather than discrete messages. A `read()` consumes whichever bytes are currently available, so one read result does not reveal application-message or `write()` boundaries.
 
-Pipes and FIFOs are non-seekable: consuming bytes advances through the stream, but `lseek()` does not supply the position semantics of a regular file. This is one example of how [resource-specific operations](02%20The%20Anatomy%20of%20a%20Process.md#Resource-Specific%20Operations) remain different beneath the common descriptor interface.
+Pipes and FIFOs are non-seekable: consuming bytes advances through the stream, but `lseek()` does not supply the position semantics of a regular file. This is one example of how [resource-specific operations](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Resource-Specific%20Operations) remain different beneath the common descriptor interface.
 
 On Linux, [`splice()`](02%20The%20Anatomy%20of%20a%20Process.md#Specialized%20Descriptor%20Transfers%20and%20Zero-Copy) transfers bytes between a pipe and another compatible file-descriptor-backed resource without copying the payload through an application buffer. At least one descriptor must refer to a pipe; paths such as regular file → pipe and pipe → socket depend on endpoint support.
 
 > [!note] Pipes and Go Channels
-> [Go channels](../Technologies/Golang/01%20Essentials/09%20Concurrency.md#Channel) transfer typed values and preserve value boundaries; pipes transfer untyped stream bytes. Both can use bounded buffering and impose blocking or backpressure when producer and consumer rates differ.
+> [Go channels](Technologies/Golang/01%20Essentials/09%20Concurrency.md#Channel) transfer typed values and preserve value boundaries; pipes transfer untyped stream bytes. Both can use bounded buffering and impose blocking or backpressure when producer and consumer rates differ.
 
 ### Blocking and Backpressure
 
@@ -95,7 +95,7 @@ A pipe or FIFO buffer decouples producer and consumer only while it holds unread
 - **Full channel:** A `write()` blocks when the channel lacks enough capacity for the operation to make progress. Reading frees capacity and allows the writer to resume.
 - **Backpressure:** A consumer that reads too slowly eventually fills the bounded channel buffer and constrains producer progress instead of allowing queued data to grow without bound.
 
-While an operation waits, its calling thread is in the operating system's [blocked state](05%20Process%20Management.md#Core%20Mechanics), allowing another runnable thread to use the CPU.
+While an operation waits, its calling thread is in the operating system's [blocked state](Operating%20Systems/05%20Process%20Management.md#Core%20Mechanics), allowing another runnable thread to use the CPU.
 
 ### Readiness and Completion
 
@@ -113,7 +113,7 @@ A readiness-driven consumer follows this sequence:
 
 Completion-based I/O instead submits a concrete operation, including its destination buffer, before data is available. A submitted read remains pending until the system can perform the transfer, then reports a completion for that particular operation. The application therefore tracks outstanding operations and keeps each operation's buffer valid until its completion is processed.
 
-The two models differ in when the application supplies the I/O operation: readiness reports permission to attempt a read or write, while completion reports the result of work already submitted. An implementation can expose completion semantics while using readiness or polling internally. The same distinction applies to [readiness- and completion-based socket I/O](07%20Socket%20Management.md#Readiness%20and%20Completion%20Compared), where transport semantics add networking-specific concerns.
+The two models differ in when the application supplies the I/O operation: readiness reports permission to attempt a read or write, while completion reports the result of work already submitted. An implementation can expose completion semantics while using readiness or polling internally. The same distinction applies to [readiness- and completion-based socket I/O](Operating%20Systems/07%20Socket%20Management.md#Readiness%20and%20Completion%20Compared), where transport semantics add networking-specific concerns.
 
 #### Buffering and Backpressure Boundary
 
@@ -126,7 +126,7 @@ A reader observes EOF only after a pipe or FIFO has no more buffered data and no
 1. The reader consumes every buffered byte.
 2. Every write end is closed.
 
-An open write end means the kernel must still allow for a future write. An empty channel with any write-end reference is therefore a waitable stream rather than EOF. Every process must close endpoints it no longer needs; inherited endpoints commonly cause a process that only reads to keep its own later read waiting by retaining its write end. These rules follow the same [descriptor lifetime](02%20The%20Anatomy%20of%20a%20Process.md#Descriptor%20Operations%20and%20Lifetime) model as other FD-backed resources.
+An open write end means the kernel must still allow for a future write. An empty channel with any write-end reference is therefore a waitable stream rather than EOF. Every process must close endpoints it no longer needs; inherited endpoints commonly cause a process that only reads to keep its own later read waiting by retaining its write end. These rules follow the same [descriptor lifetime](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Descriptor%20Operations%20and%20Lifetime) model as other FD-backed resources.
 
 ### Anonymous Pipes
 
@@ -148,7 +148,7 @@ A FIFO is unidirectional. Bidirectional communication requires two FIFOs and a p
 
 ### Anonymous-Pipe Shell Pipeline Construction
 
-Shell pipelines combine pipe endpoint configuration with the [POSIX process-control interface](05%20Process%20Management.md#POSIX%20Process-Control%20Interface). For `cat file | grep foo`, the pipe-specific result is that `cat` receives the write end as FD `1` and `grep` receives the read end as FD `0`.
+Shell pipelines combine pipe endpoint configuration with the [POSIX process-control interface](Operating%20Systems/05%20Process%20Management.md#POSIX%20Process-Control%20Interface). For `cat file | grep foo`, the pipe-specific result is that `cat` receives the write end as FD `1` and `grep` receives the read end as FD `0`.
 
 The following fragments show the pipe-specific descriptor setup. They omit argument construction and error handling so that each fragment exposes one change to endpoint references.
 
@@ -209,9 +209,9 @@ When `cat` reaches file EOF and exits, its write descriptor closes. After `grep`
 
 ## Unix-Domain Sockets and Socket Pairs
 
-Unix-domain sockets provide socket communication between processes on the same host. They use the `AF_UNIX` [socket family](07%20Socket%20Management.md#Socket%20Families%20and%20Types) while retaining the descriptor, buffering, lifetime, and I/O model shared by other sockets. Communication does not use IP or a transport protocol such as TCP.
+Unix-domain sockets provide socket communication between processes on the same host. They use the `AF_UNIX` [socket family](Operating%20Systems/07%20Socket%20Management.md#Socket%20Families%20and%20Types) while retaining the descriptor, buffering, lifetime, and I/O model shared by other sockets. Communication does not use IP or a transport protocol such as TCP.
 
-An **addressed Unix-domain socket** provides a rendezvous mechanism through a local Unix-domain address, commonly a pathname. For a connection-oriented socket type, a server creates a socket, binds a [local Unix-domain address](07%20Socket%20Management.md#Binding), and begins listening. Independently started clients create their own sockets and connect through that address. The listening address remains a stable rendezvous point while each accepted connection has its own endpoint state.
+An **addressed Unix-domain socket** provides a rendezvous mechanism through a local Unix-domain address, commonly a pathname. For a connection-oriented socket type, a server creates a socket, binds a [local Unix-domain address](Operating%20Systems/07%20Socket%20Management.md#Binding), and begins listening. Independently started clients create their own sockets and connect through that address. The listening address remains a stable rendezvous point while each accepted connection has its own endpoint state.
 
 With a pathname-based address, the pathname identifies where the peers meet; after connection establishment, application data flows through the resulting socket endpoints rather than through the pathname itself.
 
@@ -237,7 +237,7 @@ A socket pair therefore provides the bidirectional channel that would otherwise 
 > On Unix, [`child_process.fork()`](../Technologies/NodeJS/01%20Basics/04%20Internals.md#Child%20Processes%20and%20IPC) creates a parent-child IPC channel that libuv backs with a Unix-domain `SOCK_STREAM` socket pair. Because the parent creates the specific child and can distribute an endpoint during process creation, no stable address or listener is needed.
 <!-- -->
 > [!example] NGINX Master and Worker Control Channels
-> [NGINX](../Technologies/NGINX/02%20NGINX%20Internals.md#Process%20Control%20Channels) creates a Unix-domain `SOCK_STREAM` socket pair for each worker or helper process it spawns on Unix and uses the channel for internal process-control messages. The master manages many children by maintaining separate private pairs rather than exposing a rendezvous address for those relationships.
+> [NGINX](Technologies/NGINX/02%20NGINX%20Internals.md#Process%20Control%20Channels) creates a Unix-domain `SOCK_STREAM` socket pair for each worker or helper process it spawns on Unix and uses the channel for internal process-control messages. The master manages many children by maintaining separate private pairs rather than exposing a rendezvous address for those relationships.
 
 The way peers obtain their endpoints is separate from the socket's data model:
 
@@ -246,7 +246,7 @@ The way peers obtain their endpoints is separate from the socket's data model:
 
 Both addressed Unix-domain sockets and socket pairs can use socket types supported by the platform. Addressability, directionality, and message-boundary semantics therefore describe separate properties of the channel.
 
-[Socket management](07%20Socket%20Management.md#Sockets%20as%20Kernel%20Objects) provides the common descriptor-backed socket model; the address family and binding rules determine how an addressed local socket becomes discoverable.
+[Socket management](Operating%20Systems/07%20Socket%20Management.md#Sockets%20as%20Kernel%20Objects) provides the common descriptor-backed socket model; the address family and binding rules determine how an addressed local socket becomes discoverable.
 
 ## Stream Framing
 

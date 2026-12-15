@@ -6,7 +6,7 @@ A **GPU (Graphics Processing Unit)** is a throughput-oriented processor designed
 
 CPUs and GPUs optimize for different goals; neither is universally faster.
 
-- **CPU:** Optimizes for **low-latency execution** of relatively small numbers of complicated instruction streams. It dedicates substantial silicon to [Branch Prediction](04%20Inside%20The%20CPU.md#Branch%20Prediction%20&%20Speculative%20Execution), [deep cache hierarchies](04%20Inside%20The%20CPU.md#The%20Cache%20Hierarchy), sophisticated [instruction pipelines](04%20Inside%20The%20CPU.md#The%20Instruction%20Life%20Cycle%20&%20Pipelining), and other control machinery.
+- **CPU:** Optimizes for **low-latency execution** of relatively small numbers of complicated instruction streams. It dedicates substantial silicon to [Branch Prediction](Operating%20Systems/04%20Inside%20The%20CPU.md#Branch%20Prediction%20%26%20Speculative%20Execution), [deep cache hierarchies](Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Cache%20Hierarchy), sophisticated [instruction pipelines](Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Instruction%20Life%20Cycle%20%26%20Pipelining), and other control machinery.
 - **GPU:** Optimizes for **high throughput**. It dedicates much more of the chip to mathematical execution units so enormous numbers of similar operations can proceed in parallel.
 
 This trade-off makes a GPU highly specialized rather than inherently faster.
@@ -49,7 +49,7 @@ flowchart TD
 
 - **Streaming Multiprocessor (SM):** NVIDIA's main computational building block. An SM contains Warp Schedulers, many mathematical execution units, a large banked physical register file, Shared Memory / L1 Cache, and the control logic needed to keep many Warps resident and coordinate their execution. A complete GPU contains many SMs operating in parallel.
 - **Warp Scheduler:** Selects which Warp should execute. GPU threads are grouped into fixed-size Warps, so the scheduler issues instructions for groups rather than scheduling each thread as an independent hardware instruction stream.
-- **Arithmetic Logic Units (ALUs):** Perform integer arithmetic and bitwise operations using the same basic principles as [CPU execution units](04%20Inside%20The%20CPU.md). GPUs contain large numbers of these units so similar calculations can occur across many elements simultaneously.
+- **Arithmetic Logic Units (ALUs):** Perform integer arithmetic and bitwise operations using the same basic principles as [CPU execution units](Operating%20Systems/04%20Inside%20The%20CPU.md). GPUs contain large numbers of these units so similar calculations can occur across many elements simultaneously.
 - **Floating-Point Units (FPUs):** Perform floating-point arithmetic. Graphics, scientific simulation, and machine learning rely heavily on this kind of math, so GPUs dedicate significant computational capacity to floating-point operations.
 - **Registers:** An SM contains a large banked physical register file shared as a hardware resource among its resident threads. Each logical GPU thread has private register state, but its values physically occupy part of this SM-level capacity. Warp instructions read operands from the register file and write their results back to it.
 - **Shared Memory / L1 Cache:** Low-latency SRAM close to the execution units. Besides normal caching behavior, software can explicitly manage Shared Memory so threads in the same cooperative group can rapidly exchange and reuse data; in CUDA, this cooperation is scoped to a **Thread Block**.
@@ -161,7 +161,7 @@ A Warp can alternate between eligible and stalled states many times during its l
 
 ### Single Instruction, Multiple Threads (SIMT)
 
-Warps are the hardware execution groups through which GPUs implement **SIMT — Single Instruction, Multiple Threads**. SIMT is closely related to [SIMD](04%20Inside%20The%20CPU.md#Single%20Instruction,%20Multiple%20Data%20(SIMD)), but the programming model exposes parallelism differently.
+Warps are the hardware execution groups through which GPUs implement **SIMT — Single Instruction, Multiple Threads**. SIMT is closely related to [SIMD](Operating%20Systems/04%20Inside%20The%20CPU.md#Single%20Instruction,%20Multiple%20Data%20%28SIMD%29), but the programming model exposes parallelism differently.
 
 - **CPU SIMD:** Explicitly packs several values into a wide vector register and applies one vector instruction to those values.
 - **GPU SIMT:** Presents many logical scalar threads to the programmer and lets hardware organize those threads into Warps.
@@ -222,7 +222,7 @@ The result remains logically correct, but some execution lanes are idle while ea
 
 Massive arithmetic capacity is useful only when data can reach the execution units quickly enough. For many GPU workloads, performance is therefore constrained less by the raw speed of mathematical operations than by the cost of **moving data** through the memory hierarchy.
 
-GPU memory follows the same capacity-versus-latency trade-off as [CPU memory hierarchies](03%20Memory%20Management.md): Registers and Shared Memory sit directly beside the execution hardware but have limited capacity, whereas Global Memory provides much more storage at substantially higher latency.
+GPU memory follows the same capacity-versus-latency trade-off as [CPU memory hierarchies](Operating%20Systems/03%20Memory%20Management.md): Registers and Shared Memory sit directly beside the execution hardware but have limited capacity, whereas Global Memory provides much more storage at substantially higher latency.
 
 ### Registers
 
@@ -278,7 +278,7 @@ Because the requested addresses belong to a contiguous region, the memory hardwa
 | 2 | `array[31]` |
 | 3 | `array[700000]` |
 
-The program remains correct in both cases, but the second pattern makes much poorer use of the available memory bandwidth. Coalescing is closely related to [Spatial Locality](03%20Memory%20Management.md#Spatial%20Locality): both reward software for organizing related accesses close together, although the GPU applies the principle across the simultaneous memory requests of a Warp.
+The program remains correct in both cases, but the second pattern makes much poorer use of the available memory bandwidth. Coalescing is closely related to [Spatial Locality](Operating%20Systems/03%20Memory%20Management.md#Spatial%20Locality): both reward software for organizing related accesses close together, although the GPU applies the principle across the simultaneous memory requests of a Warp.
 
 ## Host–Device Data Transfer
 
@@ -290,7 +290,7 @@ Integrated GPUs differ because the CPU and GPU may share the same physical memor
 
 ### DMA and Pinned Memory
 
-Large transfers between system RAM and GPU memory normally use [Direct Memory Access (DMA)](03%20Memory%20Management.md#Direct%20Memory%20Access%20(DMA)). Instead of making the CPU execute instructions that copy every byte through its own registers, the transfer is configured and the GPU or a dedicated copy engine performs the bulk data movement.
+Large transfers between system RAM and GPU memory normally use [Direct Memory Access (DMA)](Operating%20Systems/03%20Memory%20Management.md#Direct%20Memory%20Access%20%28DMA%29). Instead of making the CPU execute instructions that copy every byte through its own registers, the transfer is configured and the GPU or a dedicated copy engine performs the bulk data movement.
 
 DMA requires the device to have stable access to the physical memory backing the transfer. Ordinary pageable memory does not provide that guarantee indefinitely because the operating system remains free to reclaim, swap, or migrate its backing pages.
 
@@ -307,7 +307,7 @@ That preparation creates a trade-off for application-provided pinned memory:
 
 Pinned memory enables the conventional DMA transfer from host memory to a discrete GPU, but it does not remove every host-memory hop. When an application receives TCP data for GPU processing, the NIC normally DMA-writes the packet into host memory, the kernel processes the TCP connection, and the application receives the payload into a host buffer before transferring it to GPU memory. For bulk accelerator traffic, that staging path consumes host-memory and PCIe bandwidth even when the host has no need to inspect the payload.
 
-Linux **Device Memory TCP** (devmem TCP) removes that payload-staging step for a specialized receive path. The application exposes device memory as a DMA-BUF, binds it to a NIC receive queue, and opts in when receiving from the [TCP socket](07%20Socket%20Management.md#Receiving%20Data). A compatible NIC then splits each packet: its headers go to host memory for normal TCP/IP processing, while DMA writes the payload into the bound device buffer. The receive operation returns metadata identifying the buffer region, which the application returns after use so the NIC can reuse its finite buffer space.
+Linux **Device Memory TCP** (devmem TCP) removes that payload-staging step for a specialized receive path. The application exposes device memory as a DMA-BUF, binds it to a NIC receive queue, and opts in when receiving from the [TCP socket](Operating%20Systems/07%20Socket%20Management.md#Receiving%20Data). A compatible NIC then splits each packet: its headers go to host memory for normal TCP/IP processing, while DMA writes the payload into the bound device buffer. The receive operation returns metadata identifying the buffer region, which the application returns after use so the NIC can reuse its finite buffer space.
 
 This path changes where payload bytes land, not TCP's transport responsibilities:
 
@@ -330,13 +330,13 @@ Keeping reusable data on the GPU can consequently be as important as optimizing 
 
 ## GPU and the Operating System
 
-A GPU is a shared hardware resource whose ownership and protection are controlled by the operating system. An application running in [user space](09%20Kernel%20and%20User%20Space.md#Privilege%20Boundary) cannot freely manipulate privileged GPU state or grant itself unrestricted access to device resources because doing so could interfere with other processes or the operating system.
+A GPU is a shared hardware resource whose ownership and protection are controlled by the operating system. An application running in [user space](Operating%20Systems/09%20Kernel%20and%20User%20Space.md#Privilege%20Boundary) cannot freely manipulate privileged GPU state or grant itself unrestricted access to device resources because doing so could interfere with other processes or the operating system.
 
 GPU software therefore commonly includes:
 
 - an application-facing runtime or API;
 - user-space driver components; and
-- a kernel-space [device driver](99%20More%20OS%20Concepts.md#Device%20Drivers).
+- a kernel-space [device driver](Operating%20Systems/99%20More%20OS%20Concepts.md#Device%20drivers).
 
 The exact division depends on the operating system and GPU vendor. Operations that do not require privilege can remain in User Space, while the kernel driver controls operations that require authority over the physical device.
 
@@ -352,7 +352,7 @@ This resembles CPU process isolation, although the GPU maintains its own executi
 
 ### GPU Virtual Memory
 
-A CPU process operates within an isolated [virtual address space](03%20Memory%20Management.md#The%20Solution:%20Virtual%20Address%20Space%20%26%20MMU%20Isolation). Modern GPUs apply a similar principle to device-accessible memory.
+A CPU process operates within an isolated [virtual address space](Operating%20Systems/03%20Memory%20Management.md#The%20Solution:%20Virtual%20Address%20Space%20%26%20MMU%20Isolation). Modern GPUs apply a similar principle to device-accessible memory.
 
 GPU instructions generally use virtual addresses that GPU memory-management hardware translates into physical VRAM or other accessible memory. The driver establishes the mappings associated with each GPU context, allowing different processes to have independent GPU address spaces while sharing the same physical device.
 
@@ -605,7 +605,7 @@ for (int i = 0; i < count; i++) {
 
 Every iteration is independent: calculating `output[500]` does not depend on `output[499]`. Each iteration also performs the same operation on neighboring memory locations.
 
-A CPU can exploit this with [SIMD](04%20Inside%20The%20CPU.md#Single%20Instruction,%20Multiple%20Data%20(SIMD)), processing several values with one vector instruction. Conceptually, an optimized CPU loop may behave like:
+A CPU can exploit this with [SIMD](Operating%20Systems/04%20Inside%20The%20CPU.md#Single%20Instruction,%20Multiple%20Data%20%28SIMD%29), processing several values with one vector instruction. Conceptually, an optimized CPU loop may behave like:
 
 ```c
 for (int i = 0; i < count; i += SIMD_WIDTH) {
@@ -745,7 +745,7 @@ The iterations may be independent, but independence alone does not make a worklo
 
 When neighboring GPU threads encounter different record types, threads in the same Warp follow different execution paths and cause Branch Divergence. Some execution lanes become inactive while the hardware processes paths required by other threads.
 
-A CPU is built specifically for this kind of irregular execution. [Branch Prediction](04%20Inside%20The%20CPU.md#Branch%20Prediction%20&%20Speculative%20Execution), speculative execution, out-of-order execution, and large caches let a CPU core devote substantial hardware resources to advancing a complicated instruction stream quickly.
+A CPU is built specifically for this kind of irregular execution. [Branch Prediction](Operating%20Systems/04%20Inside%20The%20CPU.md#Branch%20Prediction%20%26%20Speculative%20Execution), speculative execution, out-of-order execution, and large caches let a CPU core devote substantial hardware resources to advancing a complicated instruction stream quickly.
 
 The GPU has traded much of this sophisticated per-thread machinery for a much larger number of arithmetic execution units. Highly unpredictable control flow therefore attacks the trade-off on which GPU throughput depends.
 

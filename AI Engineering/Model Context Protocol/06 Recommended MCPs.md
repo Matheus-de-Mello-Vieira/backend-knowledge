@@ -1,6 +1,6 @@
 # Recommended MCPs
 
-For protocol mechanics, start with [01 Overview](./01%20Overview.md) and [03 Core Primitives](./03%20Core%20Primitives.md). This note focuses on practical MCPs that are commonly useful when building or operating AI-assisted development workflows.
+For protocol mechanics, start with [01 Overview](AI%20Engineering/Model%20Context%20Protocol/01%20Overview.md) and [03 Core Primitives](AI%20Engineering/Model%20Context%20Protocol/03%20Core%20Primitives.md). This note focuses on practical MCPs that are commonly useful when building or operating AI-assisted development workflows.
 
 ## Best MCPs to Install
 

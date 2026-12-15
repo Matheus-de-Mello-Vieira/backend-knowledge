@@ -449,7 +449,7 @@ This starts the server in a **background goroutine**, allowing the main program 
 
 ## Graceful shutdown
 
-When a [signal-triggered cancellation](Signals.md#Signal-triggered%20cancellation) requests shutdown, the server should stop accepting new connections while existing requests receive time to finish. On Unix-like deployments, `SIGINT` from `Ctrl-C` and `SIGTERM` from a process manager are typical shutdown requests.
+When a [signal-triggered cancellation](Technologies/Golang/02%20Built-in%20libraries/Signals.md#Signal-triggered%20cancellation) requests shutdown, the server should stop accepting new connections while existing requests receive time to finish. On Unix-like deployments, `SIGINT` from `Ctrl-C` and `SIGTERM` from a process manager are typical shutdown requests.
 
 Register the signals before serving requests, then wait for the derived context to be canceled:
 

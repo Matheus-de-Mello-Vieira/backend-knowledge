@@ -4,7 +4,7 @@
 
 A program can therefore be concurrent without being parallel. On a single CPU core, the operating-system scheduler can interleave runnable threads, giving several tasks opportunities to make progress even though only one executes at a particular instant. On a multi-core CPU, different runnable threads may execute simultaneously and provide true parallelism.
 
-The operating system fundamentally schedules [threads](../../Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads), while processes primarily provide resource and isolation boundaries such as virtual address spaces and file descriptor tables. Threads within the same process naturally share memory, while different processes normally require explicitly shared memory or another communication mechanism to operate on the same state.
+The operating system fundamentally schedules [threads](Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads), while processes primarily provide resource and isolation boundaries such as virtual address spaces and file descriptor tables. Threads within the same process naturally share memory, while different processes normally require explicitly shared memory or another communication mechanism to operate on the same state.
 
 Concurrency becomes difficult when independently executing tasks interact through **shared mutable state**.
 
@@ -104,7 +104,7 @@ while (locked) {
 }
 ```
 
-Spinning consumes CPU cycles, but blocking and later waking a thread introduces scheduler and [context-switching overhead](../../Operating%20Systems/05%20Process%20Management.md#Context%20Switching%20Overhead). A spinlock can therefore be efficient when the critical section is extremely short and the lock holder is expected to release it before putting the waiting thread to sleep and waking it again would be worthwhile.
+Spinning consumes CPU cycles, but blocking and later waking a thread introduces scheduler and [context-switching overhead](Operating%20Systems/05%20Process%20Management.md#Context%20Switching%20Overhead). A spinlock can therefore be efficient when the critical section is extremely short and the lock holder is expected to release it before putting the waiting thread to sleep and waking it again would be worthwhile.
 
 The trade-off depends primarily on **expected waiting time**. As that time grows, spinning wastes increasingly more CPU.
 
@@ -115,7 +115,7 @@ Spinlocks are particularly problematic if the lock holder cannot run. A waiting 
 >
 > PostgreSQL uses multiple backend processes that coordinate through shared memory. For extremely short critical sections, it sometimes uses **spinlocks**: if one backend owns the lock, another backend does not immediately sleep. It remains runnable and repeatedly checks the lock, based on the assumption that the owner will release it very quickly.
 >
-> The problematic interaction appeared when a backend acquired a spinlock and then triggered a [page fault](../../Operating%20Systems/03%20Memory%20Management.md#Limitations%20of%20Virtual%20Memory). Although execution had entered the kernel to service the fault, the PostgreSQL backend still logically owned the userspace spinlock. With the changed preemption behavior, that backend could be preempted before the fault handling completed and before it returned to PostgreSQL to release the lock.
+> The problematic interaction appeared when a backend acquired a spinlock and then triggered a [page fault](Operating%20Systems/03%20Memory%20Management.md#Limitations%20of%20Virtual%20Memory). Although execution had entered the kernel to service the fault, the PostgreSQL backend still logically owned the userspace spinlock. With the changed preemption behavior, that backend could be preempted before the fault handling completed and before it returned to PostgreSQL to release the lock.
 >
 > This is where a **spinlock is substantially worse than a blocking mutex**. Other PostgreSQL backends waiting for the same spinlock remain runnable. The scheduler can therefore spend CPU time running processes whose only useful action is repeatedly checking a lock that cannot possibly become available until the preempted lock owner runs again.
 >
@@ -177,7 +177,7 @@ unlock(mutex);
 
 If it keeps the mutex while waiting, a producer cannot acquire that mutex to insert the item the consumer is waiting for. If it repeatedly releases and reacquires the mutex, it effectively performs a form of polling and wastes CPU or introduces arbitrary delays.
 
-A condition variable solves this by connecting **synchronization state** with the thread's [scheduling state](../../Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads).
+A condition variable solves this by connecting **synchronization state** with the thread's [scheduling state](Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads).
 
 Conceptually:
 
@@ -192,7 +192,7 @@ performs two closely coupled operations:
 
 The release and transition into waiting must behave atomically with respect to the condition-variable protocol. Otherwise another thread could change the state and signal between those operations, causing the waiter to miss the notification.
 
-Once waiting, the thread is no longer a runnable execution context competing for CPU time. The operating system can schedule another runnable thread instead, just as with other forms of blocking described in [Process Management](../../Operating%20Systems/05%20Process%20Management.md).
+Once waiting, the thread is no longer a runnable execution context competing for CPU time. The operating system can schedule another runnable thread instead, just as with other forms of blocking described in [Process Management](Operating%20Systems/05%20Process%20Management.md).
 
 Suppose the queue is initially empty and the mutex is unlocked:
 
@@ -211,7 +211,7 @@ Suppose the queue is initially empty and the mutex is unlocked:
 
 The scheduling transition is important. When the producer signals `not_empty`, the consumer does **not necessarily begin executing immediately**. The signal makes the waiting thread eligible to continue, but the operating-system scheduler still decides when it receives CPU time.
 
-This connects directly to [context switching](../../Operating%20Systems/05%20Process%20Management.md#Context%20Switching). At `t2`, the consumer can no longer make progress and gives up the CPU. After it is awakened, the scheduler eventually dispatches it again and restores its execution context.
+This connects directly to [context switching](Operating%20Systems/05%20Process%20Management.md#Context%20Switching). At `t2`, the consumer can no longer make progress and gives up the CPU. After it is awakened, the scheduler eventually dispatches it again and restores its execution context.
 
 There is one more synchronization step before `wait` can return: the consumer must **reacquire the mutex**. If another thread owns the mutex when the consumer is scheduled, it may have to wait again until the mutex becomes available.
 
@@ -357,7 +357,7 @@ Suppose a consumer enters `take()` while the queue is empty:
 
 The important step is `t2`. The consumer cannot remain the monitor's exclusive owner while waiting, because the state it needs can only become true if another thread is allowed to enter the monitor and modify that state.
 
-`wait(not_empty)` therefore performs the same scheduling transition described for condition variables: the consumer gives up exclusive access and becomes blocked. The [scheduler](../../Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads) can then execute some other runnable thread, such as the producer.
+`wait(not_empty)` therefore performs the same scheduling transition described for condition variables: the consumer gives up exclusive access and becomes blocked. The [scheduler](Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads) can then execute some other runnable thread, such as the producer.
 
 When the producer signals `not_empty`, the consumer becomes eligible to execute again. The signal does not transfer the CPU directly to the consumer, nor does it generally mean that the consumer immediately owns the monitor. The scheduler must eventually run it, and the consumer must regain exclusive access before continuing.
 
@@ -388,7 +388,7 @@ Monitor
 
 The main advantage is **encapsulation of synchronization policy**. Callers do not need to know which mutex protects the object or which condition variables must be signaled after a state transition. They call operations such as `put()` and `take()`, while the monitor itself maintains the synchronization invariants.
 
-From the operating system's perspective, however, there is nothing special about the monitor abstraction. The kernel still schedules [threads](../../Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads). Threads that can execute are runnable; threads waiting on synchronization may become blocked; waking them makes them runnable again; and actual execution occurs only when the scheduler dispatches them onto a CPU core.
+From the operating system's perspective, however, there is nothing special about the monitor abstraction. The kernel still schedules [threads](Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads). Threads that can execute are runnable; threads waiting on synchronization may become blocked; waking them makes them runnable again; and actual execution occurs only when the scheduler dispatches them onto a CPU core.
 
 So monitors are best understood as a **programming-level structure built on top of the thread scheduling and synchronization mechanisms described in Process Management**, rather than as a new kind of scheduler primitive.
 
@@ -478,10 +478,10 @@ Synchronization and parallel execution interact with the scheduler and CPU memor
 Common performance costs include:
 
 * **Lock contention:** As more threads compete for the same lock, an increasing fraction of execution time is spent waiting instead of performing useful work.
-* **Blocking and wakeups:** Moving threads between runnable and blocked states introduces scheduler and [context-switching overhead](../../Operating%20Systems/05%20Process%20Management.md#Context%20Switching%20Overhead).
-* **Cache locality:** Moving execution between CPU cores can reduce reuse of data already present in a particular core's [cache hierarchy](../../Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Cache%20Hierarchy).
-* **Cache-line bouncing:** When multiple cores repeatedly modify shared cache lines, the [cache-coherence protocol](../../Operating%20Systems/04%20Inside%20The%20CPU.md#Cache%20coherency) must repeatedly transfer ownership of those lines between cores.
-* **False sharing:** Independent variables modified by different threads can accidentally occupy the same cache line, causing unnecessary coherence traffic even though the threads do not logically share the variables. This is covered in [False Sharing](../../Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Developer%20Trap:%20False%20Sharing).
+* **Blocking and wakeups:** Moving threads between runnable and blocked states introduces scheduler and [context-switching overhead](Operating%20Systems/05%20Process%20Management.md#Context%20Switching%20Overhead).
+* **Cache locality:** Moving execution between CPU cores can reduce reuse of data already present in a particular core's [cache hierarchy](Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Cache%20Hierarchy).
+* **Cache-line bouncing:** When multiple cores repeatedly modify shared cache lines, the [cache-coherence protocol](Operating%20Systems/04%20Inside%20The%20CPU.md#Cache%20coherency) must repeatedly transfer ownership of those lines between cores.
+* **False sharing:** Independent variables modified by different threads can accidentally occupy the same cache line, causing unnecessary coherence traffic even though the threads do not logically share the variables. This is covered in [False Sharing](Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Developer%20Trap:%20False%20Sharing).
 
 Adding concurrency therefore introduces a trade-off. More execution contexts can expose additional parallelism or allow useful work to proceed while other operations wait, but they can also increase synchronization, scheduling, memory, and cache-coherence costs.
 

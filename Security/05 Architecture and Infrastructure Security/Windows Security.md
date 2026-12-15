@@ -58,7 +58,7 @@ Microsoft Defender operates in tandem with native Windows encryption technologie
 #### BitLocker Drive Encryption Integration
 
 - **Full Disk Encryption (FDE):** Encrypts entire storage drives using the Advanced Encryption Standard (**AES**, typically AES-XTS or AES-CBC). This protects data at rest and prevents unauthorized access in the event a physical device is lost, stolen, or improperly decommissioned.
-- **TPM Hardware Binding:** Integrates tightly with the machine's **Trusted Platform Module (TPM)** to provide hardware-backed protection for encryption keys. The TPM validates the system's boot process integrity, ensuring the operating system and bootloader have not been tampered with (e.g., by a [rootkits](03%20Common%20Threats%20and%20Attacks.md#Rootkits)) before unlocking the drive.
+- **TPM Hardware Binding:** Integrates tightly with the machine's **Trusted Platform Module (TPM)** to provide hardware-backed protection for encryption keys. The TPM validates the system's boot process integrity, ensuring the operating system and bootloader have not been tampered with (e.g., by a [rootkits](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Rootkits)) before unlocking the drive.
 - **Centralized Key Escrow:** Seamlessly integrates with **Microsoft Entra ID** (formerly Azure Active Directory) and Microsoft Intune to provide centralized, enterprise-grade escrow, management, and recovery of BitLocker keys.
 
 #### Encrypting File System (EFS) Protection
@@ -89,7 +89,7 @@ The firewall dynamically adjusts its strictness based on the trusted status of t
 #### Centralized Management and Segmentation
 
 - **Policy Enforcement:** The firewall couples seamlessly with Active Directory Group Policy Objects (GPOs) and Mobile Device Management (MDM) tools like Microsoft Intune.
-- **Lateral Movement Defense:** This centralized control allows security teams to enforce logical network zones, isolate critical host infrastructure, and deploy [micro-segmentation](01%20Network%20Security.md#Micro-Segmentation) strategies that severely limit an attacker's ability to move laterally across the network during a breach.
+- **Lateral Movement Defense:** This centralized control allows security teams to enforce logical network zones, isolate critical host infrastructure, and deploy [micro-segmentation](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md#Micro-Segmentation) strategies that severely limit an attacker's ability to move laterally across the network during a breach.
 ## 3. Endpoint Threat Detection & Application Security
 
 Defending the runtime environment against malicious software requires a proactive combination of local file telemetry and cloud-assisted reputation logic. This layer acts as the primary defense against execution-stage threats, monitoring real-time system behavior, analyzing application code patterns, and cross-referencing global intelligence networks to neutralize zero-day malware, phishing attempts, and unsafe downloads.
@@ -102,7 +102,7 @@ Microsoft Defender Antivirus is the native, next-generation endpoint protection 
 
 - **Always-On Scanning:** Continuously monitors all file system activity, background processes, web downloads, and active program execution to intercept threats the precise moment they interact with the host.
 - **Background Scanning:** Intelligently schedules and automates deep system scans during device idle times. This ensures comprehensive security while preserving user productivity and minimizing system performance impact.
-- **Boot-Time Protection:** Scans critical system files and drivers during the startup sequence. By leveraging Early Launch Anti-Malware (ELAM), it ensures the antivirus engine loads before any third-party applications, effectively blocking deeply embedded [rootkits](03%20Common%20Threats%20and%20Attacks.md#Rootkits) or [bootkits](03%20Common%20Threats%20and%20Attacks.md#Bootkits).
+- **Boot-Time Protection:** Scans critical system files and drivers during the startup sequence. By leveraging Early Launch Anti-Malware (ELAM), it ensures the antivirus engine loads before any third-party applications, effectively blocking deeply embedded [rootkits](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Rootkits) or [bootkits](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Bootkits).
 #### Detection Mechanisms
 
 - **Signature-Based Detection:** Compares scanned files against a locally stored, frequently updated database of known malware signatures and unique code patterns to quickly identify and quarantine established threats.
@@ -177,17 +177,17 @@ As endpoints move outside the corporate boundary, establishing secure data pipel
 
 ### IPsec 
 
-While the underlying cryptographic mechanics remain identical to the core [IPsec](16%20IPsec.md) Windows natively weaves this protocol suite directly into its operating system network stack, identity infrastructure, and centralized management tools.
+While the underlying cryptographic mechanics remain identical to the core [IPsec](Networking/02%20Protocols/16%20IPsec.md) Windows natively weaves this protocol suite directly into its operating system network stack, identity infrastructure, and centralized management tools.
 
 #### Centralized Configuration via WFAS
 
 In the Windows ecosystem, IPsec is not configured as a standalone service; instead, it is managed entirely through **Connection Security Rules** within **Windows Defender Firewall with Advanced Security (WFAS)**.
 
-- Unlike standard firewall rules that simply block or allow traffic based on ports, Connection Security Rules establish requirements for [host-to-host](16%20IPsec.md#1.%20Transport%20Mode%20(Host-to-Host)) authentication and encryption.
+- Unlike standard firewall rules that simply block or allow traffic based on ports, Connection Security Rules establish requirements for [host-to-host](Networking/02%20Protocols/16%20IPsec.md#1.%20Transport%20Mode%20%28Host-to-Host%29) authentication and encryption.
 - These rules dictate _how_ and _when_ two Windows endpoints must negotiate an IPsec security association before application-layer data is allowed to flow.
 #### Active Directory and Kerberos Authentication
 
-One of Windows' primary operational advantages is its ability to bypass the complexity of traditional IPsec setup (such as manually distributing pre-shared keys or configuring an extensive Public Key Infrastructure) by leveraging [Active Directory (AD)](#Active%20Directory%20(AD)).
+One of Windows' primary operational advantages is its ability to bypass the complexity of traditional IPsec setup (such as manually distributing pre-shared keys or configuring an extensive Public Key Infrastructure) by leveraging [Active Directory (AD)](#Active%20Directory%20%28AD%29).
 
 - **Kerberos V5 Integration:** Windows can natively use the Kerberos protocol as its primary IKE authentication method. When two domain-joined machines attempt to communicate, they automatically use their Active Directory computer accounts to authenticate each other and establish the IPsec tunnel.
 - **Alternative Methods:** For systems outside the domain boundary, Windows IPsec gracefully falls back to supporting digital certificates (for cross-organization traffic) or pre-shared keys (typically reserved for testing and legacy compatibility).
@@ -201,7 +201,7 @@ By pairing IPsec rules with Group Policy Objects (GPOs), Windows administrators 
 
 ## VPN and Wi-Fi Security Integration in Windows
 
-While [wireless standards](01%20Network%20Security.md#Wireless%20Network%20Security%20Standards) like WPA2 and WPA3 secure the local physical airspace (Layer 2), Windows relies on a combination of native VPN technologies, network profiles, and enterprise identity integration to secure data as it routes across untrusted external networks (Layer 3).
+While [wireless standards](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md#Wireless%20Network%20Security%20Standards) like WPA2 and WPA3 secure the local physical airspace (Layer 2), Windows relies on a combination of native VPN technologies, network profiles, and enterprise identity integration to secure data as it routes across untrusted external networks (Layer 3).
 
 ### Windows Support for Wi-Fi Standards
 

@@ -1,6 +1,6 @@
 # Go-Idiomatic Patterns
 
-This note collects alternatives to classical [GoF-style builders](02%20Builder.md) that align better with Go norms.
+This note collects alternatives to classical [GoF-style builders](Technologies/Golang/04%20Design%20Patterns/02%20Builder.md) that align better with Go norms.
 
 ## Functional Options
 

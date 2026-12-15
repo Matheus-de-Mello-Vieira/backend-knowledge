@@ -91,17 +91,17 @@ sequenceDiagram
 
 ### The Vulnerability
 
-Because backends handle connections [differently](02%20Application%20Server%20Concurrency.md#Single%20Listener,%20Single%20Worker), Slowloris impacts them in different ways. The attack aims for two distinct types of resource exhaustion:
+Because backends handle connections [differently](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Single%20Listener,%20Single%20Worker), Slowloris impacts them in different ways. The attack aims for two distinct types of resource exhaustion:
 
 #### Thread Exhaustion
 
-This specifically targets backends using a [Multiple threads, single shared socket](02%20Application%20Server%20Concurrency.md#Multiple%20Listeners%20with%20SO_REUSEPORT) execution pattern (like traditional Apache). 
+This specifically targets backends using a [Multiple threads, single shared socket](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multiple%20Workers,%20Single%20Shared%20Listening%20Socket) execution pattern (like traditional Apache).
 - **The Lockout:** In this model, every active connection is assigned a dedicated worker thread, and there is a hard cap on the total number of threads (e.g., 500).
 - By opening 500 dripping connections, the attacker successfully traps all 500 worker threads. Because every worker is stuck waiting for `\r\n\r\n`, no thread is available to call `accept()` on the socket. Legitimate users are completely blocked from accessing the site.
 
 #### File Descriptor Exhaustion
 
-This targets backends using a [Single listener, single worker thread](02%20Application%20Server%20Concurrency.md#1.%20Single%20Listener,%20Single%20Worker%20Thread) pattern (like Node.js) or modern event-driven proxies. 
+This targets backends using a [Single listener, single worker thread](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Single%20Listener,%20Single%20Worker) pattern (like Node.js) or modern event-driven proxies.
 
 - **Thread Immunity:** Because Node.js uses non-blocking I/O and an Event Loop, a slow HTTP request does _not_ block the worker thread. The single thread simply registers the connection and instantly moves on to serve other users. Slowloris cannot exhaust Node.js threads.
 - **The OS Bottleneck:** However, every open TCP connection consumes a **File Descriptor** (socket) and dedicated buffer memory at the operating system level. If the attacker scales the attack to open thousands of connections, they will hit the operating system's hard limit (e.g., the `ulimit` on Linux). Once all file descriptors are exhausted, the OS itself refuses new network connections, taking the backend offline.
@@ -114,10 +114,10 @@ Modern web infrastructure uses several techniques to render this attack ineffect
 - **Connection Rate Limiting:** Firewalls strictly limit the maximum number of concurrent connections allowed from a single IP address.
 ### Multi-Vector "Low-and-Slow" Combinations
 
-Advanced attackers frequently launch **[Sockstress](02%20Reading%20and%20Sending%20Data.md#Sockstress)** (Layer 4) and **Slowloris** (Layer 7) concurrently in a multi-vector asymmetric attack. 
+Advanced attackers frequently launch **[Sockstress](Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md#Slow%20or%20Stalled%20Receivers)** (Layer 4) and **Slowloris** (Layer 7) concurrently in a multi-vector asymmetric attack.
 
 * **The Pipeline Crush:** Slowloris exhausts the front-end application layer by holding worker threads hostage with incomplete requests, while Sockstress suffocates the back-end kernel layer by trapping response payloads in system memory using artificial Window Stalls.
 * **Mitigation Challenge:** This dual-vector approach complicates standard remediation; 
 	* **The Security Dilemma:** To defend against Slowloris, an administrator might configure their web server to aggressively flush out idle connections or hand off responses as fast as possible to clear thread pools. However, if those responses are handed off to a **Sockstress** vector, they immediately get trapped in the kernel's Layer 4 send buffers anyway, shifting the crisis from application threads to system memory exhaustion.
 	* **Firewall Blindness:** Because both vectors utilize perfectly valid, standard TCP handshakes and maintain tiny traffic volumes, automated firewall rules checking for packet floods or bandwidth spikes remain completely silent.
-	* **United forces**: True defense requires to be unified, behavioral rate-limiting at both the transport and application layers simultaneously via reverse proxies or intelligent [Web Application Firewalls (WAF)](Web%20Application%20Security.md#Web%20Application%20Firewalls%20(WAF)).
+	* **United forces**: True defense requires to be unified, behavioral rate-limiting at both the transport and application layers simultaneously via reverse proxies or intelligent [Web Application Firewalls (WAF)](Security/04%20Application%20and%20API%20Security/Web%20Application%20Security.md#Web%20Application%20Firewalls%20%28WAF%29).

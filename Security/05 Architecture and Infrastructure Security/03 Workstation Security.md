@@ -25,7 +25,7 @@ Ransomware is a subset of malware that "kidnaps" data via encryption and demands
 - **Early Detection:** Identifies ransomware behavior before it begins the encryption process.
 - **Real-Time Blocking:** Stops active encryption attempts to prevent data loss.
 - **Adaptation:** Regularly updates to recognize the signatures of the latest emerging ransomware strains.
-- **Note:** While software is vital, it is not a complete solution; regular [backups](../03%20Cryptography%20and%20Data%20Protection/Backup%20and%20Restore.md) remain the most reliable recovery mechanism.
+- **Note:** While software is vital, it is not a complete solution; regular [backups](Security/03%20Cryptography%20and%20Data%20Protection/Backup%20and%20Restore.md) remain the most reliable recovery mechanism.
 
 #### **B. Phishing Prevention**
 

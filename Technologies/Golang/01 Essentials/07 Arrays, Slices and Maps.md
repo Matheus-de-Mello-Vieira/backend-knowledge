@@ -38,7 +38,7 @@ productNames = [4]string{"A book"}
 fmt.Println(productNames) // [A book   ]
 ```
 
-An [array value](../99%20Misc/Go%20Internals.md#Arrays) contains its elements, so assigning or passing the array copies those element values:
+An [array value](Technologies/Golang/99%20Misc/Go%20Internals.md#Arrays) contains its elements, so assigning or passing the array copies those element values:
 
 ```go
 A := [2]int{10, 20}
@@ -65,7 +65,7 @@ The same loop form works for slices. Use `_` in place of the index when only the
 
 ## Slices
 
-A slice is a view into a contiguous part of an array, called its **backing array**. The type `[]T` denotes a slice of elements of type `T`; it does not fix the length in the type. A [slice value](../99%20Misc/Go%20Internals.md#Slices) describes the view rather than containing the elements themselves.
+A slice is a view into a contiguous part of an array, called its **backing array**. The type `[]T` denotes a slice of elements of type `T`; it does not fix the length in the type. A [slice value](Technologies/Golang/99%20Misc/Go%20Internals.md#Slices) describes the view rather than containing the elements themselves.
 
 ### Slicing arrays and slices
 
@@ -262,7 +262,7 @@ A[0] = 99
 fmt.Println(copied, B) // 2 [10 20]
 ```
 
-`copy` returns the number of elements copied, limited by the smaller of the two lengths. Reserved capacity alone does not create destination elements. The operation copies element values; [cloning referenced state](../04%20Design%20Patterns/04%20Prototype.md#Copying%20slice%20fields) requires additional work when those elements contain pointers, slices, or maps.
+`copy` returns the number of elements copied, limited by the smaller of the two lengths. Reserved capacity alone does not create destination elements. The operation copies element values; [cloning referenced state](Technologies/Golang/04%20Design%20Patterns/04%20Prototype.md#Copying%20slice%20fields) requires additional work when those elements contain pointers, slices, or maps.
 
 ## Maps
 
@@ -293,7 +293,7 @@ courseRatings := make(map[string]float64, 20)
 fmt.Println(len(courseRatings)) // 0
 ```
 
-The hint does not insert entries, impose a maximum size, or guarantee twenty insertions without allocation. It guides the initial sizing of [runtime map storage](../99%20Misc/Go%20Internals.md#Maps).
+The hint does not insert entries, impose a maximum size, or guarantee twenty insertions without allocation. It guides the initial sizing of [runtime map storage](Technologies/Golang/99%20Misc/Go%20Internals.md#Maps).
 
 > [!warning] Nil maps
 > `var websites map[string]string` is nil. Reads return the value type's zero value and `len` returns zero, but inserting an entry panics. Initialize the map with a literal or `make` before writing.

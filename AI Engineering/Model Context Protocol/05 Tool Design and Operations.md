@@ -107,7 +107,7 @@ To enable autonomous recovery, your structured errors should classify failures i
 
 ##### Error Routing in Multi-Agent Architectures
 
-In a [Coordinator-Subagent architecture](Agents%20and%20Workflows.md#Multi-Agent%20Orchestration%20The%20Coordinator-Subagent%20Pattern), error handling becomes a distributed problem. You must strictly control how errors bubble up:
+In a [Coordinator-Subagent architecture](AI%20Engineering/LLM/Agents%20and%20Workflows.md#Multi-Agent%20Orchestration:%20The%20Coordinator-Subagent%20Pattern), error handling becomes a distributed problem. You must strictly control how errors bubble up:
 
 - **Local Subagent Recovery:** Subagents should attempt to handle `transient` and `validation` errors locally. If the Web Scraper subagent hits a 503, it should autonomously trigger its own retry loop without bothering the Coordinator.
 - **Coordinator Escalation:** If an error is `isRetryable: false` (or if the subagent exhausts its local retry limits), it must propagate the failure back up to the Coordinator.
@@ -142,7 +142,7 @@ LLMs are primarily trained on human knowledge, natural language, and raw code. M
 
 Because Large Language Models are fundamentally probabilistic text engines, they cannot be trusted to act as their own security control planes. They can be manipulated through prompt injection, or they can simply hallucinate a destructive action.
 
-In the MCP architecture, the system must operate on a [Zero-Trust](03%20Zero%20Trust%20Architecture.md) model. The MCP Server offers capabilities, but the Host Application (the client) acts as the absolute gatekeeper, deciding what the model is actually allowed to see and execute.
+In the MCP architecture, the system must operate on a [Zero-Trust](Security/02%20Identity%20and%20Access/03%20Zero%20Trust%20Architecture.md) model. The MCP Server offers capabilities, but the Host Application (the client) acts as the absolute gatekeeper, deciding what the model is actually allowed to see and execute.
 
 ### The Three Layers of Defense
 
@@ -228,7 +228,7 @@ Because logging can be incredibly noisy, the protocol places the Host Applicatio
 
 #### 1. Capability Handshake
 
-During the [initial connection](02%20Architecture.md#Capability%20Discovery), the server must explicitly declare that it supports structured logging: `{"capabilities": {"logging": {}}}`.
+During the [initial connection](AI%20Engineering/Model%20Context%20Protocol/02%20Architecture.md#Capability%20Discovery), the server must explicitly declare that it supports structured logging: `{"capabilities": {"logging": {}}}`.
 
 #### 2. The Client Configures Verbosity (`logging/setLevel`)
 
@@ -274,7 +274,7 @@ Once the level is set, the server pushes one-way JSON-RPC notifications down the
 
 ### Supported Severity Levels
 
-MCP uses the [RFC 5424](../../Backend%20Engineering/05%20Observability.md#RFC%205424%20/%20Syslog%20Severity%20Levels) syslog severity model for `logging/setLevel`. 
+MCP uses the [RFC 5424](Backend%20Engineering/05%20Observability.md#Syslog%20Severity%20Levels) syslog severity model for `logging/setLevel`.
 
 At the protocol boundary, the operational rule is simple: when the client sets a minimum level such as `warning`, the server must emit `warning` and anything more severe, while dropping lower-severity events like `notice`, `info`, and `debug`.
 

@@ -382,7 +382,7 @@ Missing appropriate security hardening across any part of the application stack 
         * Attackers exploit known CVEs immediately after disclosure.
         * Older frameworks introduce RCE or deserialization vulnerabilities.
         * Dependency versions are not tracked or monitored.
-        * See also: [Patch Management and Security Updates](../05%20Architecture%20and%20Infrastructure%20Security/Patch%20Management%20and%20Security%20Updates.md)
+        * See also: [Patch Management and Security Updates](Security/05%20Architecture%20and%20Infrastructure%20Security/Patch%20Management%20and%20Security%20Updates.md)
     * **Typical failures shown:**
         * Unsupported or end-of-life software used in production
         * Missing automated patching or dependency checks
@@ -426,7 +426,7 @@ The resource is vulnerable, **unsupported, or out of date**. This includes the O
 
 - If you do not know the versions of all components you use (both client-side and server-side). This includes components you directly use as well as nested dependencies.
 - If you do not scan for vulnerabilities regularly and subscribe to security bulletins related to the components you use.
-- If software developers do not test the compatibility of updated, upgraded, or [patched libraries](../05%20Architecture%20and%20Infrastructure%20Security/Patch%20Management%20and%20Security%20Updates.md).
+- If software developers do not test the compatibility of updated, upgraded, or [patched libraries](Security/05%20Architecture%20and%20Infrastructure%20Security/Patch%20Management%20and%20Security%20Updates.md).
 
 #### Attack scenarios
 
@@ -778,7 +778,7 @@ Software and data integrity failures relate to code and infrastructure that does
         * Large data transfers go unnoticed.
         * Malware persistence, privilege escalation, and lateral movement are undetected.
     * **Typical failures shown:**
-        * No [SIEM](Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM) rules for high-risk events
+        * No [SIEM](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM) rules for high-risk events
         * Alert thresholds too high or disabled
         * Critical logs not forwarded to monitoring tools
         * No correlation between different event sources
@@ -824,7 +824,7 @@ Software and data integrity failures relate to code and infrastructure that does
     * **Typical failures shown:**
         * Cloud audit trails disabled or never configured
         * Missing logs for object access, API calls, or network flows
-        * No export to [SIEM](Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM) or long-term storage
+        * No export to [SIEM](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM) or long-term storage
         * Overly permissive IAM denying access to logs indirectly
 
 9. Logs are **not reviewed or analyzed**
@@ -834,7 +834,7 @@ Software and data integrity failures relate to code and infrastructure that does
         * Lack of regular review allows silent persistence.
     * **Typical failures shown:**
         * No operational log review process
-        * [SIEM](Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM) alerts ignored or unassigned
+        * [SIEM](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM) alerts ignored or unassigned
         * Manual log review not part of incident response
         * No SLA for investigating security events
 

@@ -150,7 +150,7 @@ Examples:
 * Slow clients can be overrun.
 * Requires a transport that supports this model well.
 
-For transport-level examples, pair this with [Networking/02 Protocols/08 WebSockets](../Networking/02%20Protocols/08%20WebSockets.md).
+For transport-level examples, pair this with [Networking/02 Protocols/08 WebSockets](Networking/02%20Protocols/08%20WebSockets.md).
 
 ## Short Polling
 
@@ -222,8 +222,8 @@ This stays inside the HTTP request-response model.
 
 SSE works particularly well with HTTP/2, so this also connects to:
 
-* [Networking/02 Protocols/07 HTTP1.1](../Networking/02%20Protocols/07%20HTTP1.1.md)
-* [Networking/02 Protocols/09 HTTP2](../Networking/02%20Protocols/09%20HTTP2.md)
+* [Networking/02 Protocols/07 HTTP1.1](Networking/02%20Protocols/07%20HTTP1.1.md)
+* [Networking/02 Protocols/09 HTTP2](Networking/02%20Protocols/09%20HTTP2.md)
 
 ## Publish-Subscribe
 
@@ -281,8 +281,8 @@ Examples:
 
 For the protocol side of this, see:
 
-* [Networking/02 Protocols/07 HTTP1.1](../Networking/02%20Protocols/07%20HTTP1.1.md)
-* [Networking/02 Protocols/09 HTTP2](../Networking/02%20Protocols/09%20HTTP2.md)
+* [Networking/02 Protocols/07 HTTP1.1](Networking/02%20Protocols/07%20HTTP1.1.md)
+* [Networking/02 Protocols/09 HTTP2](Networking/02%20Protocols/09%20HTTP2.md)
 
 ### Connection pooling
 
@@ -328,8 +328,8 @@ You can still build:
 
 Relevant protocol references:
 
-* [Networking/02 Protocols/04 UDP](../Networking/02%20Protocols/04%20UDP.md)
-* [Networking/02 Protocols/05 TCP](../Networking/02%20Protocols/05%20TCP.md)
+* [Networking/02 Protocols/04 UDP](Networking/02%20Protocols/04%20UDP.md)
+* [Networking/02 Protocols/05 TCP](Networking/02%20Protocols/05%20TCP.md)
 
 ### Completely stateless systems
 
@@ -352,7 +352,7 @@ This turns one application-to-application interaction into a local application-t
 
 ### Local Proxy Connection
 
-A local proxy needs an endpoint through which the application can reach it. A [loopback TCP endpoint](../Operating%20Systems/08%20Inter-Process%20Communication.md#Loopback%20TCP%2FIP) is a common choice because it keeps the same Internet-domain address, port, and TCP model used for remote communication. Loopback traffic stays local, but it still uses the IP and TCP stacks. A [Unix-domain socket](../Operating%20Systems/08%20Inter-Process%20Communication.md#Unix-Domain%20Sockets%20and%20Socket%20Pairs) is an alternative when the connection is inherently host-local and does not need IP or TCP semantics.
+A local proxy needs an endpoint through which the application can reach it. A [loopback TCP endpoint](Operating%20Systems/08%20Inter-Process%20Communication.md#Loopback%20TCP%2FIP) is a common choice because it keeps the same Internet-domain address, port, and TCP model used for remote communication. Loopback traffic stays local, but it still uses the IP and TCP stacks. A [Unix-domain socket](Operating%20Systems/08%20Inter-Process%20Communication.md#Unix-Domain%20Sockets%20and%20Socket%20Pairs) is an alternative when the connection is inherently host-local and does not need IP or TCP semantics.
 
 `localhost` refers to loopback within a network namespace, not automatically to every process or container on the host. A deployment that uses loopback must make the proxy endpoint available in the application's network namespace; otherwise, it needs another reachable endpoint.
 
@@ -373,7 +373,7 @@ A local proxy needs an endpoint through which the application can reach it. A [l
 * **Additional hop:** Processing and communication through the local proxy add latency and resource overhead, even when the local connection uses loopback.
 
 > [!example] Linkerd and Tail Latency in Sidecar Proxies
-> Linkerd illustrates why latency behavior matters at a per-workload proxy boundary. Linkerd 1.x's proxy was written in Scala and ran on the JVM. A [garbage-collection pass](../Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Memory%20Leaks%20%26%20Garbage%20Collection) could delay proxy code that reads, routes, or writes a request. The [kernel's TCP stack](../Operating%20Systems/07%20Socket%20Management.md#Sockets%20as%20Kernel%20Objects) continues to receive traffic while the proxy is paused, but requests waiting for the proxy's CPU time acquire additional latency.
+> Linkerd illustrates why latency behavior matters at a per-workload proxy boundary. Linkerd 1.x's proxy was written in Scala and ran on the JVM. A [garbage-collection pass](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Memory%20Leaks%20%26%20Garbage%20Collection) could delay proxy code that reads, routes, or writes a request. The [kernel's TCP stack](Operating%20Systems/07%20Socket%20Management.md#Sockets%20as%20Kernel%20Objects) continues to receive traffic while the proxy is paused, but requests waiting for the proxy's CPU time acquire additional latency.
 >
 > Linkerd 2's data-plane proxy is written in Rust. Rust has no built-in garbage collector, so this removes garbage-collection pauses from proxy request processing; it does not eliminate other sources of latency. The choice is particularly valuable because a service mesh places a proxy alongside every workload and sends the workload's network traffic through it.
 

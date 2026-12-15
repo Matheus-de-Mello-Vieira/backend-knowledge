@@ -62,9 +62,9 @@ The important boundary is that asymmetric cryptography is often **part of a secu
 
 Common asymmetric algorithm families:
 
-- **[RSA](06%20TLS.md#TLS%201.2%20(The%20RSA%20Key%20Exchange)):** Traditionally used for encryption and signatures; security depends on the difficulty of factoring large integers.
-- **[Elliptic Curve Cryptography (ECC)](06%20TLS.md#Elliptic%20Curve%20Cryptography%20(ECC)):** Provides comparable security with much smaller keys, which reduces bandwidth and CPU pressure.
-- **[Diffie-Hellman (DH)](06%20TLS.md#The%20Diffie-Hellman%20Key%20Exchange):** Used to establish a shared secret over an insecure channel rather than to encrypt bulk data directly. 
+- **[RSA](Networking/02%20Protocols/06%20TLS.md#TLS%201.2%20%28The%20RSA%20Key%20Exchange%29):** Traditionally used for encryption and signatures; security depends on the difficulty of factoring large integers.
+- **[Elliptic Curve Cryptography (ECC)](Networking/02%20Protocols/06%20TLS.md#Elliptic%20Curve%20Cryptography%20%28ECC%29):** Provides comparable security with much smaller keys, which reduces bandwidth and CPU pressure.
+- **[Diffie-Hellman (DH)](Networking/02%20Protocols/06%20TLS.md#The%20Diffie-Hellman%20Key%20Exchange):** Used to establish a shared secret over an insecure channel rather than to encrypt bulk data directly.
 
 TLS is a good example of this division of labor:
 
@@ -84,7 +84,7 @@ Modern secure communication usually follows a hybrid pattern because neither mod
 
 **Why the split exists:** Asymmetric operations are relatively expensive, while symmetric operations are fast enough to protect large streams of data continuously.
 
-One of the clearest real-world examples is [TLS](../../Networking/02%20Protocols/06%20TLS.md): public-key cryptography authenticates the peer and helps establish shared secret material, then symmetric ciphers protect the rest of the connection.
+One of the clearest real-world examples is [TLS](Networking/02%20Protocols/06%20TLS.md): public-key cryptography authenticates the peer and helps establish shared secret material, then symmetric ciphers protect the rest of the connection.
 
 ## Encryption States
 
@@ -106,7 +106,7 @@ Encryption at rest protects stored data such as disks, databases, backups, and i
 - **Mechanism:** The stored bytes remain encrypted until an authorized component with the right key decrypts them.
 - **Practical consequence:** Physical theft and offline disk access become less useful to the attacker, though a live compromised system may still access the decrypted data.
 
-[Storage-layer controls around permissions, backups, and operational handling](File%20and%20Filesystem%20Security.md) still matter alongside encryption at rest.
+[Storage-layer controls around permissions, backups, and operational handling](Security/03%20Cryptography%20and%20Data%20Protection/File%20and%20Filesystem%20Security.md) still matter alongside encryption at rest.
 
 ### End-to-end encryption
 
@@ -125,4 +125,4 @@ Encryption is powerful but narrow. It solves some problems directly and leaves o
 - **Encryption does not fix key mismanagement:** Lost, leaked, or weakly generated keys defeat the whole design.
 - **Encryption at rest does not fully protect a live compromised host:** If malware gains access after the system decrypts the data legitimately, the attacker can often read the plaintext through the running process.
 
-[Identity binding](04%20Digital%20Certificates%20and%20PKI.md) and [key handling](Key%20Management%20Lifecycle.md) remain separate responsibilities around any encryption system.
+[Identity binding](Security/03%20Cryptography%20and%20Data%20Protection/04%20Digital%20Certificates%20and%20PKI.md) and [key handling](Security/03%20Cryptography%20and%20Data%20Protection/Key%20Management%20Lifecycle.md) remain separate responsibilities around any encryption system.

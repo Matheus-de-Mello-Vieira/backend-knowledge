@@ -21,7 +21,7 @@ A Promise has one of three states:
 
 ### Executor and handler timing
 
-Construction runs the executor immediately, but fulfillment and rejection handlers run asynchronously, after the current synchronous execution finishes. Promise reactions use [microtask queues](../01%20Basics/04%20Internals.md#Microtask%20Queues), not synchronous calls from `resolve()`.
+Construction runs the executor immediately, but fulfillment and rejection handlers run asynchronously, after the current synchronous execution finishes. Promise reactions use [microtask queues](Technologies/NodeJS/01%20Basics/04%20Internals.md#Microtask%20Queues), not synchronous calls from `resolve()`.
 
 ```javascript
 const promise = new Promise((resolve) => {

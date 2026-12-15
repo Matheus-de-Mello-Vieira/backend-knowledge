@@ -67,7 +67,7 @@ This is the most common transport for local integrations.
 This is the standard transport for remote or distributed integrations.
 
 - **How it works:** The MCP server runs as a web service, for example in Docker or on a cloud server.
-- **Communication:** The server pushes JSON-RPC messages down to the client using a persistent [SSE](#2.%20SSE%20(Server-Sent%20Events)%20over%20HTTP) connection. The client uses standard HTTP POST requests to send messages up to the server.
+- **Communication:** The server pushes JSON-RPC messages down to the client using a persistent [SSE](#2.%20SSE%20%28Server-Sent%20Events%29%20over%20HTTP) connection. The client uses standard HTTP POST requests to send messages up to the server.
 	- **The Downstream (Server $\to$ Client):** The client opens **one single, long-lived HTTP connection**. The server keeps this connection open indefinitely and streams JSON-RPC responses and notifications down to the client as events occur.
 	- **The Upstream (Client $\to$ Server):** Whenever the client needs to talk to the server (e.g., sending an `initialize` request or commanding a tool to run), it fires off a **standard, ephemeral HTTP POST request**. The server processes it, and typically pushes the ultimate result back down the persistent SSE channel.
 - **Use Case:** Enterprise deployments, cloud-hosted agents, or mixed-environment setups such as WSL vs. Windows.

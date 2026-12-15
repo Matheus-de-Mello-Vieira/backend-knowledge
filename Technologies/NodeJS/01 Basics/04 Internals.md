@@ -12,7 +12,7 @@ libuv is a cross-platform C library that supplies Node.js with an event loop, no
 
 ### Network I/O
 
-libuv performs network I/O through [non-blocking sockets](../../../Operating%20Systems/07%20Socket%20Management.md#Blocking%20and%20Non-Blocking%20Sockets) and delegates waiting to the operating system. One event-loop thread can therefore coordinate many sockets without blocking one thread for every connection.
+libuv performs network I/O through [non-blocking sockets](Operating%20Systems/07%20Socket%20Management.md#Blocking%20and%20Non-Blocking%20Sockets) and delegates waiting to the operating system. One event-loop thread can therefore coordinate many sockets without blocking one thread for every connection.
 
 A socket operation moves through the following path:
 
@@ -30,14 +30,14 @@ The kernel interaction depends on the platform:
 - **Solaris — Event Ports:** The backend associates sockets with event sources and consumes the resulting notifications.
 - **Windows — IOCP:** Libuv uses overlapped socket operations and receives their results through an I/O completion port.
 
-These backends span both [readiness and completion](../../../Operating%20Systems/07%20Socket%20Management.md#Readiness%20and%20Completion%20Compared), yet libuv presents a broadly consistent callback-oriented execution model. A callback that reports a completed read or write therefore does not imply that every platform used a completion-based kernel interface internally. Socket stream semantics also remain unchanged: reads and writes can be partial, buffers are finite, and backpressure still has to propagate through the application.
+These backends span both [readiness and completion](Operating%20Systems/07%20Socket%20Management.md#Readiness%20and%20Completion%20Compared), yet libuv presents a broadly consistent callback-oriented execution model. A callback that reports a completed read or write therefore does not imply that every platform used a completion-based kernel interface internally. Socket stream semantics also remain unchanged: reads and writes can be partial, buffers are finite, and backpressure still has to propagate through the application.
 
 > [!note] `io_uring` and libuv Networking
 > `io_uring` is not libuv's general Linux network backend. Libuv documents an optional `io_uring` loop configuration for filesystem operations; its ordinary Linux socket path remains based on non-blocking sockets and `epoll`.
 
 ### Child Processes and IPC
 
-`child_process.fork()` starts a specific Node.js program and gives the parent and child an IPC channel by default. Cluster uses this parent-child relationship for [process-based server scaling](07%20Process%20and%20Thread%20Parallelism.md#Cluster%20Module).
+`child_process.fork()` starts a specific Node.js program and gives the parent and child an IPC channel by default. Cluster uses this parent-child relationship for [process-based server scaling](Technologies/NodeJS/01%20Basics/07%20Process%20and%20Thread%20Parallelism.md#Cluster%20Module).
 
 ```javascript
 // parent.js
@@ -65,13 +65,13 @@ The parent sends through `subprocess.send()` and receives the child's replies th
 
 #### IPC Channel Implementation
 
-Node adds an `ipc` entry to the child's stdio configuration. On Unix, libuv turns that entry into an IPC pipe backed by a [Unix-domain socket pair](../../../Operating%20Systems/08%20Inter-Process%20Communication.md#Unix-Domain%20Sockets%20and%20Socket%20Pairs): it creates `socketpair(AF_UNIX, SOCK_STREAM, ...)` before the child starts, retains one endpoint in the parent, and makes the other endpoint available to the child as a file descriptor. The child learns which descriptor carries the channel during startup, and Node wraps both endpoints in its higher-level process IPC implementation.
+Node adds an `ipc` entry to the child's stdio configuration. On Unix, libuv turns that entry into an IPC pipe backed by a [Unix-domain socket pair](Operating%20Systems/08%20Inter-Process%20Communication.md#Unix-Domain%20Sockets%20and%20Socket%20Pairs): it creates `socketpair(AF_UNIX, SOCK_STREAM, ...)` before the child starts, retains one endpoint in the parent, and makes the other endpoint available to the child as a file descriptor. The child learns which descriptor carries the channel during startup, and Node wraps both endpoints in its higher-level process IPC implementation.
 
 A socket pair fits this parent-child relationship because the parent creates one specific peer and distributes an endpoint while starting it. No stable pathname, listener, `connect()`, or `accept()` rendezvous is necessary.
 
 ### Thread Pool
 
-[Regular-file readiness](../../../Operating%20Systems/06%20Storage%20Management.md#Readiness%20and%20Completion%20for%20Regular%20Files) does not reveal whether a read or write will wait for storage. Libuv therefore uses worker-thread offload for operations that cannot be integrated with the loop through non-blocking socket readiness.
+[Regular-file readiness](Operating%20Systems/06%20Storage%20Management.md#Readiness%20and%20Completion%20for%20Regular%20Files) does not reveal whether a read or write will wait for storage. Libuv therefore uses worker-thread offload for operations that cannot be integrated with the loop through non-blocking socket readiness.
 
 - **Internal Users:** Libuv uses the pool for filesystem operations, `getaddrinfo()`, `getnameinfo()`, and work submitted through `uv_queue_work()`.
 - **Node Users:** Node routes asynchronous filesystem APIs and selected DNS, cryptographic, and compression work through this facility.
@@ -126,7 +126,7 @@ UV_THREADPOOL_SIZE=8 node server.js
 The event loop repeatedly waits for events and dispatches the callbacks associated with them. Libuv provides the native loop and platform polling backend; Node integrates that loop with JavaScript callback execution, `process.nextTick()`, and V8's microtask processing.
 
 - **I/O Concurrency:** The loop can wait for activity across many sockets while executing JavaScript on one application thread.
-- **Application Execution:** Each JavaScript callback runs synchronously until it returns. A long callback therefore delays every other callback assigned to that loop, which is the central trade-off of a [single-threaded application execution model](../../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Single-Threaded%20Process).
+- **Application Execution:** Each JavaScript callback runs synchronously until it returns. A long callback therefore delays every other callback assigned to that loop, which is the central trade-off of a [single-threaded application execution model](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Single-Threaded%20Process).
 - **Callback Boundaries:** After a JavaScript callback returns, Node processes `process.nextTick()` callbacks and V8 microtasks before allowing the native loop to continue. These queues are not libuv phases.
 - **Loop Lifetime:** The default loop continues while it has active referenced handles, active requests, or handles that are still closing.
 

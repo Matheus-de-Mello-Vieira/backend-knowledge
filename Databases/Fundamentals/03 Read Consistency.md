@@ -22,8 +22,8 @@ The guarantee must specify which orderings and observations are allowed, rather 
 
 “Consistent” names different guarantees depending on the question:
 
-- **Validity:** [ACID consistency](01%20Transactions.md#Consistency%20and%20Application%20Invariants) concerns preserving application invariants across transactions. A valid earlier state is still older data; preserving its rules does not establish freshness.
-- **Transactional visibility:** [Transaction isolation](02%20Transaction%20Isolation.md) governs interactions among transactions and the views their reads observe. Under [snapshot isolation](02%20Transaction%20Isolation.md#Snapshot%20Isolation), a transaction retains its snapshot despite later commits. A coherent view and a continually refreshed view are different requirements.
+- **Validity:** [ACID consistency](Databases/Fundamentals/01%20Transactions.md#Consistency%20and%20Application%20Invariants) concerns preserving application invariants across transactions. A valid earlier state is still older data; preserving its rules does not establish freshness.
+- **Transactional visibility:** [Transaction isolation](Databases/Fundamentals/02%20Transaction%20Isolation.md) governs interactions among transactions and the views their reads observe. Under [snapshot isolation](Databases/Fundamentals/02%20Transaction%20Isolation.md#Snapshot%20Isolation), a transaction retains its snapshot despite later commits. A coherent view and a continually refreshed view are different requirements.
 - **Real-time ordering:** Serializability requires equivalence to some serial transaction order, not necessarily real-time order. By itself, it does not guarantee that a completed transaction precedes a subsequently started transaction in that order. **Strict serializability** adds real-time ordering to serializability.
 
 A **stale read** returns an older committed state despite a newer completed write. A **dirty read** observes another transaction's uncommitted changes. Preventing dirty reads does not, by itself, prevent stale reads: the old value was committed too.
@@ -56,4 +56,4 @@ sequenceDiagram
 - **No fixed deadline:** Eventual consistency alone specifies no maximum staleness interval.
 - **No immediate global freshness:** During propagation, different readers need not observe the same value.
 
-Returning reads before propagation completes avoids making those reads wait for convergence, but exposes applications to older state. Whether that is acceptable depends on the operation's correctness requirements; the same application decision arises when evaluating [cache staleness](../../Cache/Caching.md#Factors%20to%20Consider%20When%20Deciding%20Whether%20to%20Cache%20Data).
+Returning reads before propagation completes avoids making those reads wait for convergence, but exposes applications to older state. Whether that is acceptable depends on the operation's correctness requirements; the same application decision arises when evaluating [cache staleness](Cache/Caching.md#Factors%20to%20Consider%20When%20Deciding%20Whether%20to%20Cache%20Data).

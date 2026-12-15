@@ -15,6 +15,7 @@ REQUIRED = {
         "SKILL.md",
         "scripts/normalize_markdown_links.py",
         "scripts/validate_markdown_links.py",
+        "scripts/link_paths.py",
     ],
 }
 

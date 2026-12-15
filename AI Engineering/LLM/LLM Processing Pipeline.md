@@ -69,7 +69,7 @@ Caveats:
 - **Semantic Proximity:** After billions of adjustments, the vector space self-organizes so that human language translates perfectly into spatial geometry. The vector distance between "dog" and "puppy" is significantly shorter than "dog" and "calculator." This spatial relationship allows models to perform mathematical operations on language (e.g., `King - Man + Woman ≈ Queen` or mapping the parallel distance between "Paris/France" and "Tokyo/Japan").
 - **The Static Dictionary:** It is critical to understand that at this specific stage in the pipeline, the embedding lookup is completely context-free. It is a static 1:1 retrieval. The token for the word "bank" receives the exact same initial vector array whether your prompt says "sitting by the river bank" or "logging into my bank account."
 	- **The Pipeline Handoff:** Because this initial lookup only captures the isolated definition of a token, it is insufficient for true language comprehension. To resolve ambiguities (like the "bank" example), these static vectors must be passed to the next stages of the pipeline to receive positional awareness and contextual weighting.
-- **The RAG Distinction:** Do not conflate the LLM's internal embedding layer with the external vector embeddings used in Retrieval-Augmented Generation (RAG). Internal pipeline embeddings map _single, isolated tokens_ as raw material for the LLM. External [RAG embeddings](../RAG/02%20Vector%20Databases%20%26%20Embeddings.md) (like OpenAI's `text-embedding-3-small`) map _entire chunks of text_ to compress complex meaning into a single vector, optimized specifically for similarity search in a database.
+- **The RAG Distinction:** Do not conflate the LLM's internal embedding layer with the external vector embeddings used in Retrieval-Augmented Generation (RAG). Internal pipeline embeddings map _single, isolated tokens_ as raw material for the LLM. External [RAG embeddings](AI%20Engineering/RAG/02%20Vector%20Databases%20%26%20Embeddings.md) (like OpenAI's `text-embedding-3-small`) map _entire chunks of text_ to compress complex meaning into a single vector, optimized specifically for similarity search in a database.
 
 ### **Weight Tying: The Symmetric Optimization** 
 
@@ -176,7 +176,7 @@ Generation is strictly autoregressive: the model cannot plan a full sentence in 
 
 **The KV Cache (The Efficiency Engine):** Mathematically, self-attention requires comparing the Query vector of the newest token against the Key and Value vectors of _every single preceding token_. If a sequence is 10,000 tokens long, recalculating the Keys and Values for the first 9,999 tokens on every single generation step would be computationally disastrous. To solve this, engines use a **Key-Value (KV) Cache**. The system saves the computed Key and Value vectors of all past tokens in GPU memory. During the next loop, the model only computes the Query for the single new token, comparing it against the cached memory of the past. This turns an impossibly slow process into a rapid, scalable operation, though the KV cache size becomes the primary bottleneck for memory consumption in long-context tasks.
 
-**Streaming Output & Detokenization:** Because the loop generates exactly one token at a time, applications do not have to wait for the entire response to finish before showing it to the user. As each integer ID is selected, it is passed backward through the tokenizer (detokenization) to retrieve the text fragment (e.g., `"apple"`). This fragment is instantly streamed to the client via [Server-Sent Events (SSE)](01%20Communication%20Patterns.md#Server-Sent%20Events) or [WebSockets](08%20WebSockets.md#Web%20Sockets). This architectural trait is why optimizing for **Time to First Token (TTFT)** is a critical metric in AI engineering.
+**Streaming Output & Detokenization:** Because the loop generates exactly one token at a time, applications do not have to wait for the entire response to finish before showing it to the user. As each integer ID is selected, it is passed backward through the tokenizer (detokenization) to retrieve the text fragment (e.g., `"apple"`). This fragment is instantly streamed to the client via [Server-Sent Events (SSE)](Backend%20Engineering/01%20Communication%20Patterns.md#Server-Sent%20Events) or [WebSockets](Networking/02%20Protocols/08%20WebSockets.md#Web%20Sockets). This architectural trait is why optimizing for **Time to First Token (TTFT)** is a critical metric in AI engineering.
 
 **Response Truncation:** Truncation occurs when the generation loop is artificially severed before the model predicts an EOS token. This usually happens when the pipeline hits the `max_tokens` parameter set in the API request, or when the total sequence length (Prompt + Output) exceeds the model's absolute maximum context window limit. Truncated outputs often end mid-word or leave JSON objects unclosed, requiring application-layer logic to handle gracefully.
 
@@ -187,7 +187,7 @@ The entire pipeline operates within a finite token budget. Every single token su
 
 - **What it does:** Limits exactly how much prior text the model can mathematically attend to during inference.
 - **Why it matters:** Once the sequence exceeds this hardcoded limit, the system cannot process further tokens without dropping, diluting, or truncating instructions.
-- **See also:** [Context Engineering](Context%20Engineering.md), [RAG](01%20Fundamentals.md)
+- **See also:** [Context Engineering](AI%20Engineering/LLM/Context%20Engineering.md), [RAG](AI%20Engineering/RAG/01%20Fundamentals.md)
 ### The Hardware Bottleneck (The KV Cache Wall)
 
 Because the core math of self-attention scales quadratically ($O(N^2)$), running long contexts requires massive amounts of VRAM. To keep the auto-regressive generation loop efficient, the system must save the computed Keys and Values for all past tokens (the KV Cache). As the context grows, this cache balloons exponentially. It quickly exceeds the physical memory limits of the GPU hardware, causing Out-Of-Memory (OOM) crashes long before the compute processors max out.
@@ -244,9 +244,9 @@ Because the Self-Attention mechanism is incredibly powerful, the model doesn't n
 
 Several common LLM system components are *outside* the core processing pipeline but influence its inputs and outputs.
 
-- [**Prompt Engineering**](Prompt%20Engineering.md): Shapes the instruction payload before tokenization.
-- [**Context Engineering**](Context%20Engineering.md): Controls what information enters the context window.
-- [**RAG**](../RAG/01%20Fundamentals.md): Injects retrieved external information before or during generation.
+- [**Prompt Engineering**](AI%20Engineering/LLM/Prompt%20Engineering.md): Shapes the instruction payload before tokenization.
+- [**Context Engineering**](AI%20Engineering/LLM/Context%20Engineering.md): Controls what information enters the context window.
+- [**RAG**](AI%20Engineering/RAG/01%20Fundamentals.md): Injects retrieved external information before or during generation.
 - **Tool Calling:** Delegates precise actions outside the model's internal reasoning loop.
 
 ## Production Serving & Batching
@@ -279,7 +279,7 @@ Historically, batching LLM requests was highly inefficient because generation ta
 ### PagedAttention
 
 Even with Continuous Batching, production servers hit a massive memory wall. Because the exact length of a user's generated response is unknown, traditional systems had to pre-allocate massive, contiguous blocks of VRAM for each user's KV Cache just in case they generated a long response. This led to massive memory fragmentation (wasting up to 60% of available VRAM).
-- **The Solution:** Inspired by [how operating systems manage RAM](03%20Memory%20Management.md), engines like vLLM use **PagedAttention**. It chops the KV Cache into small, fixed-size blocks (pages). The system dynamically allocates new memory pages on the fly only as the model actually generates new tokens. This entirely eliminates fragmentation, allowing the server to squeeze significantly more concurrent users into the same GPU.
+- **The Solution:** Inspired by [how operating systems manage RAM](Operating%20Systems/03%20Memory%20Management.md), engines like vLLM use **PagedAttention**. It chops the KV Cache into small, fixed-size blocks (pages). The system dynamically allocates new memory pages on the fly only as the model actually generates new tokens. This entirely eliminates fragmentation, allowing the server to squeeze significantly more concurrent users into the same GPU.
 
 ### Security & Privacy
 
@@ -314,7 +314,7 @@ This is the architecture that powers the entire modern Generative AI boom. In a 
 - **Famous models:** GPT-4, Llama 3, Mistral, Claude.
 - **The math:** Strict causal masking / auto-regressive attention.
 - **Strengths:** It is the ultimate engine for generation. By forcing the model to strictly predict the future based only on the past, it becomes exceptionally skilled at fluent, open-ended text creation, coding, and reasoning.
-- **Weaknesses:** Because it reads prompts strictly left-to-right, the early tokens in a prompt cannot look ahead to see the end of the prompt. This is why [Chain of Thought Prompting](Prompt%20Engineering.md#Chain%20of%20Thought%20Prompting) is required for complex logic. You have to force the model to generate its own scratchpad text so it can "see" its own logic as past tokens. 
+- **Weaknesses:** Because it reads prompts strictly left-to-right, the early tokens in a prompt cannot look ahead to see the end of the prompt. This is why [Chain of Thought Prompting](AI%20Engineering/LLM/Prompt%20Engineering.md#Chain%20of%20Thought%20Prompting) is required for complex logic. You have to force the model to generate its own scratchpad text so it can "see" its own logic as past tokens.
 - **Primary use cases:** Chatbots, code generation, creative writing, and general-purpose reasoning agents.
 
 ### Encoder-Decoder (The Translators)
@@ -393,7 +393,7 @@ Quantization pushes this trade-off further by representing model weights and, in
 
 ### The Problem: The VRAM and Memory-Bandwidth Wall
 
-Model parameters must be stored in [VRAM](GPU.md#Global%20Memory%20/%20VRAM) while the model is running. Their numerical precision therefore directly affects the model's static memory footprint.
+Model parameters must be stored in [VRAM](Operating%20Systems/GPU.md#Global%20Memory%20%2F%20VRAM) while the model is running. Their numerical precision therefore directly affects the model's static memory footprint.
 
 For example, a parameter stored in FP16 or BF16 occupies 16 bits, or 2 bytes. A dense 70B-parameter model stored entirely at 16-bit precision therefore requires approximately:
 

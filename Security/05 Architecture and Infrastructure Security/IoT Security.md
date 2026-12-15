@@ -89,7 +89,7 @@ Finally, a strong IoT architecture must weave these requirements through _every_
 
 Applying defense-in-depth across the IoT ecosystem requires specific controls at every architectural layer:
 
-- **Device and Endpoint:** Implement unique identities, secure boot, a [Trusted Computing Base (TCB)](#Trusted%20Computing%20Base%20(TCB)), memory isolation, and remote recovery options.
+- **Device and Endpoint:** Implement unique identities, secure boot, a [Trusted Computing Base (TCB)](#Trusted%20Computing%20Base%20%28TCB%29), memory isolation, and remote recovery options.
 - **Gateway:** Enforce network segmentation, traffic mediation, anomaly detection, and centralized update policies.
 - **Network and Communication:** Require mutual authentication, encryption in transit, secure pairing, and protection against interception or Man-in-the-Middle attacks.
 - **Platform and Cloud:** Maintain least privilege access, encrypt data at rest, secure APIs, and ensure forensic visibility through logging.

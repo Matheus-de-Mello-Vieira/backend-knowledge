@@ -79,4 +79,4 @@ A **self-signed certificate** is signed by the same key whose public key it cont
 - **A certificate does not replace private-key protection:** If the private key leaks, the certificate-backed identity is compromised.
 - **A valid chain can still represent the wrong service if hostname or identity checks are skipped.**
 - **Trust stores become powerful control points:** Adding or removing a root certificate changes what the machine can trust.
-- **Certificate management is operational work:** Issuance, renewal, revocation, and replacement all depend on the broader [Key Management Lifecycle](Key%20Management%20Lifecycle.md).
+- **Certificate management is operational work:** Issuance, renewal, revocation, and replacement all depend on the broader [Key Management Lifecycle](Security/03%20Cryptography%20and%20Data%20Protection/Key%20Management%20Lifecycle.md).

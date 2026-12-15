@@ -8,7 +8,7 @@ IPsec relies on three fundamental sub-protocols to establish, manage, and protec
 
 - **ESP (Encapsulating Security Payload - RFC 4303):** The primary protocol used when data privacy is required. ESP encrypts the payload of the IP packet (and can also encrypt the original IP header depending on the mode). While its main job is confidentiality, it also provides data origin authentication, integrity verification, and anti-replay protection.
 - **AH (Authentication Header - RFC 4302):** A protocol designed strictly for integrity and authentication. It creates a cryptographic checksum over the payload _and_ the immutable fields of the IP header, proving the packet was not altered in transit. **Crucially, AH does not provide encryption.** Because it hashes the external IP header, AH is natively incompatible with Network Address Translation (NAT), which modifies header IP addresses.
-- **IKE (Internet Key Exchange - IKEv1 / IKEv2):** The control plane protocol. Before any encrypted data can flow, the two network endpoints must trust each other and agree on how to encrypt the data. IKE automates this by handling mutual authentication (via pre-shared keys or digital certificates), performing a [Diffie-Hellman](06%20TLS.md#Diffie-Hellman) key exchange to establish symmetric encryption keys, and negotiating the parameters of the connection.
+- **IKE (Internet Key Exchange - IKEv1 / IKEv2):** The control plane protocol. Before any encrypted data can flow, the two network endpoints must trust each other and agree on how to encrypt the data. IKE automates this by handling mutual authentication (via pre-shared keys or digital certificates), performing a [Diffie-Hellman](Networking/02%20Protocols/06%20TLS.md#The%20Diffie-Hellman%20Key%20Exchange) key exchange to establish symmetric encryption keys, and negotiating the parameters of the connection.
 
 ### Security Associations (SAs)
 
@@ -28,7 +28,7 @@ IPsec can package and route data packets using two entirely different structural
 - **Use Case:** Typically deployed for end-to-end communication directly between two specific servers or workstations on a local network. Because the original routing header is visible, routers can easily inspect the source and destination IPs to forward the packet normally.
 #### 2. Tunnel Mode (Gateway-to-Gateway)
 
-- **How it works:** The _entire_ original [IP packet](03%20Internet%20Protocol.md#Anatomy%20of%20the%20IP%20packet) (the data payload plus the internal source/destination IP header) is encrypted and fully encapsulated inside a brand-new, outer IP packet. This outer packet receives a new routing header with different source and destination IPs (typically the IPs of the VPN gateways).
+- **How it works:** The _entire_ original [IP packet](Networking/02%20Protocols/03%20Internet%20Protocol.md#Anatomy%20of%20the%20IP%20packet) (the data payload plus the internal source/destination IP header) is encrypted and fully encapsulated inside a brand-new, outer IP packet. This outer packet receives a new routing header with different source and destination IPs (typically the IPs of the VPN gateways).
 - **Use Case:** The architectural foundation of Virtual Private Networks (VPNs). It is used to connect two distant corporate offices over the untrusted public internet (Site-to-Site) or to connect a remote worker's laptop to a corporate firewall. It completely hides the internal network topology from anyone eavesdropping on the transit network.
 
 ### Architectural Agnosticism

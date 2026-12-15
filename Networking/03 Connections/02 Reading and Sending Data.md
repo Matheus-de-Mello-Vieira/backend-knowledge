@@ -1,6 +1,6 @@
 # Reading and Sending Data
 
-After a TCP connection is established, the application exchanges a byte stream through a [connected socket](../../Operating%20Systems/07%20Socket%20Management.md#Receiving%20Data). [Kernel send and receive buffering](../../Operating%20Systems/07%20Socket%20Management.md#Socket%20Buffers%20and%20Backpressure), blocking and non-blocking I/O, backpressure, and readiness determine when application I/O can make progress, while TCP provides the ordered-stream, reliability, flow-control, retransmission, and congestion-control behavior applied to those bytes.
+After a TCP connection is established, the application exchanges a byte stream through a [connected socket](Operating%20Systems/07%20Socket%20Management.md#Receiving%20Data). [Kernel send and receive buffering](Operating%20Systems/07%20Socket%20Management.md#Socket%20Buffers%20and%20Backpressure), blocking and non-blocking I/O, backpressure, and readiness determine when application I/O can make progress, while TCP provides the ordered-stream, reliability, flow-control, retransmission, and congestion-control behavior applied to those bytes.
 
 Buffer capacity applies to finite queued networking state rather than necessarily to one contiguous byte array. On Linux, that queued data is represented with [`sk_buff`](../../Operating%20Systems/07%20Socket%20Management.md#Linux%20sk_buff%20Objects) (`skb`) objects; the representation does not change the TCP semantics described here.
 
@@ -11,7 +11,7 @@ Buffer capacity applies to finite queued networking state rather than necessaril
     - The application may receive only part of one logical message or several logical messages in one `recv()`, depending on its framing protocol and the bytes currently available.
 - **Flow-Control Integration:** Receive-side buffering participates directly in TCP flow control.
     - As unread application data occupies receive-buffer capacity, the TCP implementation adjusts the receive window (`rwnd`) advertised to the peer.
-    - The sender must respect that [advertised capacity](../02%20Protocols/05%20TCP.md#1.%20Flow%20Control%20%28Receiver-Driven%29).
+    - The sender must respect that [advertised capacity](Networking/02%20Protocols/05%20TCP.md#1.%20Flow%20Control%20%28Receiver-Driven%29).
 - **Application-Speed Dependency:** Network progress depends partly on how quickly the receiving application consumes data.
     - If the application stops reading, kernel receive capacity becomes constrained.
     - TCP eventually slows or stops the peer rather than allowing receive memory to grow without bound.
@@ -22,7 +22,7 @@ Buffer capacity applies to finite queued networking state rather than necessaril
 - **Transport Processing:** TCP decides how accepted bytes are segmented and transmitted while respecting reliability, flow control, and congestion control.
 - **Retransmission State:** Sent bytes may need to remain represented in kernel state until TCP knows they no longer require retransmission.
 - **Drain Constraints:** A slow peer, packet loss, a small advertised receive window, or network congestion can prevent the sender from draining its local send-side state.
-- **Application Backpressure:** When that pressure reaches the application, [socket writes can block or report that they would block](../../Operating%20Systems/07%20Socket%20Management.md#Socket%20Buffers%20and%20Backpressure).
+- **Application Backpressure:** When that pressure reaches the application, [socket writes can block or report that they would block](Operating%20Systems/07%20Socket%20Management.md#Socket%20Buffers%20and%20Backpressure).
 
 ## Slow or Stalled Receivers
 
@@ -58,7 +58,7 @@ Nagle's algorithm reduces the number of very small TCP segments produced by appl
 - **No Outstanding Data:** If there is no unacknowledged data in flight, TCP can send new small data immediately.
 - **Outstanding Data:** While unacknowledged data exists, additional small writes can be buffered.
     - Transmission can resume when enough data accumulates for a full-sized segment or the outstanding data is acknowledged.
-- **Relevant Size Boundary:** The size boundary is the [Maximum Segment Size (MSS)](../02%20Protocols/05%20TCP.md#Maximum%20Segment%20Size%20%28MSS%29).
+- **Relevant Size Boundary:** The size boundary is the [Maximum Segment Size (MSS)](Networking/02%20Protocols/05%20TCP.md#Maximum%20Segment%20Size%20%28MSS%29).
 - **Latency Trade-off:** Because acknowledgments depend on network timing and the peer's ACK policy, Nagle's algorithm can introduce latency that is difficult for an application to predict.
 
 ### `TCP_NODELAY`

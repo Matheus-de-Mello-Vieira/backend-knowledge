@@ -4,7 +4,7 @@ A **distributed transaction** groups work at multiple transactional participants
 
 ## Transaction Boundaries and Partial Failure
 
-[Local atomicity](01%20Transactions.md#Atomicity) protects changes inside one transaction manager's recovery boundary. Running a local transaction in database A and another in database B does not combine those boundaries: committing A and then B leaves A committed if B aborts. Sending both commit requests concurrently does not remove that failure window.
+[Local atomicity](Databases/Fundamentals/01%20Transactions.md#Atomicity) protects changes inside one transaction manager's recovery boundary. Running a local transaction in database A and another in database B does not combine those boundaries: committing A and then B leaves A committed if B aborts. Sending both commit requests concurrently does not remove that failure window.
 
 Distribution introduces uncertainty because communication and execution fail independently:
 
@@ -27,10 +27,10 @@ These protocols assume transactional resources and the stated storage/failure mo
 Atomic commit establishes **one outcome**, not simultaneous physical application at every machine. Participants learn and apply a durable decision at different moments. Read and concurrency rules must prevent those intermediate implementation states from producing observations forbidden by the transaction's guarantees.
 
 - **Atomicity:** Participants do not reach conflicting final outcomes: one must not commit while another aborts.
-- **[Isolation](02%20Transaction%20Isolation.md):** Concurrent transactions have controlled visibility and interference. Agreement to commit does not itself establish serializability or a coherent cross-shard snapshot.
-- **[Strict serializability and read freshness](03%20Read%20Consistency.md):** Real-time order and the recency of reads impose requirements beyond an all-or-nothing outcome.
+- **[Isolation](Databases/Fundamentals/02%20Transaction%20Isolation.md):** Concurrent transactions have controlled visibility and interference. Agreement to commit does not itself establish serializability or a coherent cross-shard snapshot.
+- **[Strict serializability and read freshness](Databases/Fundamentals/03%20Read%20Consistency.md):** Real-time order and the recency of reads impose requirements beyond an all-or-nothing outcome.
 
-[Distributed isolation and timestamps](07%20Distributed%20Transaction%20Isolation.md) compose concurrency control, version visibility, and ordering across participants with atomic commit. Two-phase commit does not select an isolation level.
+[Distributed isolation and timestamps](Databases/Fundamentals/07%20Distributed%20Transaction%20Isolation.md) compose concurrency control, version visibility, and ordering across participants with atomic commit. Two-phase commit does not select an isolation level.
 
 Two different correctness questions matter during failure:
 
@@ -52,9 +52,9 @@ With several independent resources, a naive single round of commit requests is i
 
 **Two-phase commit (2PC)** separates willingness to commit from the irreversible decision. A **coordinator**, or transaction manager, gathers votes and records the decision. Each **participant**, or resource manager, controls its local changes and recovery.
 
-A **transaction recovery log** is a durable record of operations, protocol states, or decisions that a component uses to reconstruct a transaction after a crash. Unlike [observability logs](../../Backend%20Engineering/05%20Observability.md#Logs), which help operators inspect what happened, recovery records participate in correctness: a restarted component must recover the promises and decisions that earlier messages made binding.
+A **transaction recovery log** is a durable record of operations, protocol states, or decisions that a component uses to reconstruct a transaction after a crash. Unlike [observability logs](Backend%20Engineering/05%20Observability.md#Logs), which help operators inspect what happened, recovery records participate in correctness: a restarted component must recover the promises and decisions that earlier messages made binding.
 
-Participants and the coordinator need recoverable state, but they do not need one shared log. A database participant may use its [write-ahead log (WAL)](00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29) to preserve local changes and prepared state, while the coordinator preserves the participant set and global decision. The required durability and ordering matter, not whether these records occupy a human-readable file or a particular storage format.
+Participants and the coordinator need recoverable state, but they do not need one shared log. A database participant may use its [write-ahead log (WAL)](Databases/Fundamentals/00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29) to preserve local changes and prepared state, while the coordinator preserves the participant set and global decision. The required durability and ordering matter, not whether these records occupy a human-readable file or a particular storage format.
 
 ### Participant States
 
@@ -241,4 +241,4 @@ Distributed atomicity moves failure handling into a protocol, but does not remov
 
 Prefer a local transaction when the invariant fits one transactional boundary. Distributed atomic commit is appropriate when an operation genuinely requires one all-or-nothing outcome across resources that support participation, and the system accepts its coordination and recovery obligations.
 
-[Sagas and transactional-outbox workflows](../../Backend%20Engineering/Concurrency/04%20Distributed%20Concurrency.md) instead compose local commits with messages, retries, and, where appropriate, compensating actions. They expose intermediate committed states and do not provide the same global rollback boundary. An external action that cannot prepare or roll back must be handled through such application-level semantics rather than assumed to participate in atomic commit.
+[Sagas and transactional-outbox workflows](Backend%20Engineering/Concurrency/04%20Distributed%20Concurrency.md) instead compose local commits with messages, retries, and, where appropriate, compensating actions. They expose intermediate committed states and do not provide the same global rollback boundary. An external action that cannot prepare or roll back must be handled through such application-level semantics rather than assumed to participate in atomic commit.

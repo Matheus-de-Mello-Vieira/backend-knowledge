@@ -33,7 +33,7 @@ The choice among candidate keys gives them different roles:
 
 A **composite key** contains multiple attributes. For a composite candidate key, their combination is unique and every attribute is necessary: removing any attribute loses the uniqueness guarantee. A **composite primary key** is such a candidate key chosen as the primary key. Each column need not be unique on its own; uniqueness belongs to the combination.
 
-Keys and the functional dependencies they imply constrain how attributes belong together in a schema; [normalization](05%20Relational%20Schema%20Normalization.md) uses these dependencies to reduce redundancy and modification anomalies.
+Keys and the functional dependencies they imply constrain how attributes belong together in a schema; [normalization](Databases/Fundamentals/05%20Relational%20Schema%20Normalization.md) uses these dependencies to reduce redundancy and modification anomalies.
 
 A **foreign key** is a constraint requiring a reference to match an existing referenced key. This relationship enforces **referential integrity**: a non-null reference must not point to a nonexistent referenced row.
 
@@ -41,6 +41,6 @@ A database-enforced constraint rejects changes that violate its declared rule. I
 
 ## Logical Keys and Index Search Keys
 
-A logical key constrains identity or valid references; an [index](../Internals/01%20Tables,%20Pages,%20and%20Indexes.md#Indexes) organizes values for searching. These are different roles even when an index supports enforcement of a key constraint.
+A logical key constrains identity or valid references; an [index](Databases/Internals/01%20Tables,%20Pages,%20and%20Indexes.md#Indexes) organizes values for searching. These are different roles even when an index supports enforcement of a key constraint.
 
 A **secondary index key** is the column or combination of columns used to search by other values. It need not be unique; a unique secondary index enforces uniqueness separately. The word *key* here describes search values, not a second primary-key constraint.

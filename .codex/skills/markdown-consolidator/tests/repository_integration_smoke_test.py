@@ -89,6 +89,7 @@ def create_fake_companions(repo: Path) -> tuple[Path, Path]:
     (links / "scripts").mkdir(parents=True)
     (home / "SKILL.md").write_text("---\nname: note-home-finder\n---\n# Note Home Finder\n", encoding="utf-8")
     (links / "SKILL.md").write_text("---\nname: markdown-link-normalizer\n---\n# Link Normalizer\n", encoding="utf-8")
+    (links / "scripts" / "link_paths.py").write_text("", encoding="utf-8")
     (links / "scripts" / "normalize_markdown_links.py").write_text(
         "from pathlib import Path\nimport sys\np=Path(sys.argv[1])\nprint(p)\nprint('changed=0')\n",
         encoding="utf-8",

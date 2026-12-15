@@ -141,7 +141,7 @@ If `key` is unique, only one concurrent request can create the record. Other req
 
 The same principle can be implemented using an atomic conditional write in another database.
 
-This follows the same rule described in [Optimistic Concurrency Control](Concurrency/01%20Concurrency%20Fundamentals.md#Optimistic%20Concurrency%20Control): **validation and state transition must happen atomically**.
+This follows the same rule described in [Optimistic Concurrency Control](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Optimistic%20Concurrency%20Control): **validation and state transition must happen atomically**.
 
 ### Idempotency Key Scope
 

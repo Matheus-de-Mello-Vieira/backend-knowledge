@@ -1,14 +1,14 @@
 # Socket Management
 
-Socket management is how an operating system exposes network communication to user-space programs. The kernel owns socket objects, integrates them with transport protocols such as TCP and UDP, receives incoming packets, maintains protocol and queue state, and decides when I/O can make progress. User-space programs interact with that machinery through descriptors, [system calls](09%20Kernel%20and%20User%20Space.md#System%20Calls), and kernel-managed buffers.
+Socket management is how an operating system exposes network communication to user-space programs. The kernel owns socket objects, integrates them with transport protocols such as TCP and UDP, receives incoming packets, maintains protocol and queue state, and decides when I/O can make progress. User-space programs interact with that machinery through descriptors, [system calls](Operating%20Systems/09%20Kernel%20and%20User%20Space.md#System%20Calls), and kernel-managed buffers.
 
 Socket management is fundamental to backend engineering because backend software exists behind an interface consumed by another component rather than being the user-facing interface itself. In distributed systems, those consumers are commonly remote clients, frontends, or other services, so communication crosses a network and reaches the application through the operating system's socket abstraction. Some backend components instead communicate through queues, files, pipes, shared memory, or standard input/output, but for networked backends socket behavior underlies concerns such as connection concurrency, buffering, backpressure, readiness, timeouts, and server scaling.
 
-Unix-like systems commonly expose sockets through the [POSIX](01%20Why%20an%20OS.md#Software%2C%20Hardware%2C%20and%20POSIX) interface. Stream sockets commonly use [TCP](../Networking/02%20Protocols/05%20TCP.md) for ordered reliable transport, while datagram sockets commonly use [UDP](../Networking/02%20Protocols/04%20UDP.md) for message-orieblnted transport. Application servers compose listening sockets, connected sockets, descriptor sharing, and readiness mechanisms into [connection-distribution architectures](../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Connection%20Distribution%20Models).
+Unix-like systems commonly expose sockets through the [POSIX](Operating%20Systems/01%20Why%20an%20OS.md#Software,%20Hardware,%20and%20POSIX) interface. Stream sockets commonly use [TCP](Networking/02%20Protocols/05%20TCP.md) for ordered reliable transport, while datagram sockets commonly use [UDP](Networking/02%20Protocols/04%20UDP.md) for message-orieblnted transport. Application servers compose listening sockets, connected sockets, descriptor sharing, and readiness mechanisms into [connection-distribution architectures](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Connection%20Distribution%20Models).
 
 ## Sockets as Kernel Objects
 
-Network sockets are one important kind of resource referenced through a [file descriptor](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29). On Unix-like systems, the descriptor is a process-local handle rather than the network connection itself.
+Network sockets are one important kind of resource referenced through a [file descriptor](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29). On Unix-like systems, the descriptor is a process-local handle rather than the network connection itself.
 
 - **Descriptor Reference:** `socket()` returns an FD that refers through the process's descriptor machinery to kernel-maintained socket state.
 - **Kernel-Owned State:** The underlying socket object can contain the socket type and protocol, local and remote addresses, ports, transport connection state, receive and send queues, socket options, and waiters interested in I/O readiness.
@@ -33,11 +33,11 @@ The `socket()` interface exposes these dimensions separately:
 socket(domain, type, protocol);
 ```
 
-- **Domain / Address Family:** Selects the addressing model. `AF_INET` uses IPv4 addresses and ports, `AF_INET6` uses IPv6 addresses and ports, and `AF_UNIX` uses [local Unix-domain addresses](08%20Inter-Process%20Communication.md#Unix-Domain%20Sockets%20and%20Socket%20Pairs) for communication within one host.
+- **Domain / Address Family:** Selects the addressing model. `AF_INET` uses IPv4 addresses and ports, `AF_INET6` uses IPv6 addresses and ports, and `AF_UNIX` uses [local Unix-domain addresses](Operating%20Systems/08%20Inter-Process%20Communication.md#Unix-Domain%20Sockets%20and%20Socket%20Pairs) for communication within one host.
 - **Socket Type:** Selects communication semantics such as `SOCK_STREAM`, `SOCK_DGRAM`, or, where supported for the chosen family, `SOCK_SEQPACKET`.
 - **Protocol:** Selects a compatible concrete protocol when the family and type do not already determine it.
 
-The dimensions are related but not interchangeable. `SOCK_STREAM` does not mean TCP: an `AF_INET` stream socket commonly uses [TCP](../Networking/02%20Protocols/05%20TCP.md), while an `AF_UNIX` stream socket provides an ordered local byte stream without using TCP or IP.
+The dimensions are related but not interchangeable. `SOCK_STREAM` does not mean TCP: an `AF_INET` stream socket commonly uses [TCP](Networking/02%20Protocols/05%20TCP.md), while an `AF_UNIX` stream socket provides an ordered local byte stream without using TCP or IP.
 
 After the address family establishes how endpoints are addressed, the socket type establishes the data model exposed to the application. Internet-domain and Unix-domain sockets, for example, can both expose stream semantics.
 
@@ -46,7 +46,7 @@ The resulting concrete protocol must be compatible with the selected family and 
 ### Stream Sockets
 
 - **Data Model:** A stream socket exposes an ordered byte stream.
-- **Typical Internet Protocol:** With the Internet protocol family, stream sockets are commonly paired with [TCP](../Networking/02%20Protocols/05%20TCP.md).
+- **Typical Internet Protocol:** With the Internet protocol family, stream sockets are commonly paired with [TCP](Networking/02%20Protocols/05%20TCP.md).
 - **Boundary Semantics:** The application writes bytes into the stream and reads bytes from it; boundaries between individual `send()` or `write()` calls are not preserved.
     - If one side writes 100 bytes and then another 100 bytes, the peer may read 50, then 120, then 30 bytes depending on buffering and timing.
 - **Endpoint State:** TCP stream sockets normally become associated with both a local and remote endpoint.
@@ -55,7 +55,7 @@ The resulting concrete protocol must be compatible with the selected family and 
 ### Datagram Sockets
 
 - **Data Model:** A datagram socket preserves message boundaries.
-- **Typical Internet Protocol:** With the Internet protocol family, datagram sockets are commonly paired with [UDP](../Networking/02%20Protocols/04%20UDP.md).
+- **Typical Internet Protocol:** With the Internet protocol family, datagram sockets are commonly paired with [UDP](Networking/02%20Protocols/04%20UDP.md).
 - **Boundary Semantics:** One `sendto()` operation produces one transport datagram, and one `recvfrom()` consumes one datagram while also allowing the application to learn which peer sent it.
 - **Peer Model:** UDP does not require an `accept()` operation that creates a new socket for every remote peer.
     - A single bound datagram socket can receive messages from many different source addresses.
@@ -106,7 +106,7 @@ Creating the socket establishes the kernel object and its communication semantic
 
 - **Internet-Domain Address:** `AF_INET` and `AF_INET6` local addresses combine an IP address with a transport port.
     - **Interface Selection:** Binding to a specific local IP restricts the socket to traffic addressed to that interface or address.
-        - **Security Exposure:** The selected local address establishes the service's local listening scope and therefore affects its [security exposure](../Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md#Service%20Listening%20Scope%20and%20Network%20Reachability).
+        - **Security Exposure:** The selected local address establishes the service's local listening scope and therefore affects its [security exposure](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md#Service%20Listening%20Scope%20and%20Network%20Reachability).
     - **Wildcard Addresses:** The IPv4 wildcard `0.0.0.0` accepts traffic for the chosen port on all suitable local IPv4 interfaces. IPv6 uses the separate wildcard `::`; whether an IPv6 listener also accepts IPv4 traffic is platform- and socket-option-dependent.
 - **Unix-Domain Address:** `AF_UNIX` uses a local Unix-domain address. A common form is a filesystem pathname such as `/run/my-service.sock`.
 - **Server Use:** A server commonly binds explicitly because other participants need a stable local address through which to reach it.
@@ -152,7 +152,7 @@ A TCP server commonly follows this lifecycle:
 5. Completed connections wait until the application is ready to claim them.
 6. `accept()` returns a descriptor referring to a new connected socket.
 
-During TCP's [three-way handshake](../Networking/03%20Connections/01%20How%20Connections%20are%20Established.md#TCP%20Three-Way%20Handshake), the kernel processes the `SYN`, generates the `SYN-ACK`, and interprets the final `ACK`. User space receives the completed connection through `accept()` rather than constructing or consuming those handshake packets itself.
+During TCP's [three-way handshake](Networking/03%20Connections/01%20How%20Connections%20are%20Established.md#TCP%20Three-Way%20Handshake), the kernel processes the `SYN`, generates the `SYN-ACK`, and interprets the final `ACK`. User space receives the completed connection through `accept()` rather than constructing or consuming those handshake packets itself.
 
 #### Listening Socket vs. Connected Socket
 
@@ -288,7 +288,7 @@ Sockets participate in the common descriptor interface, but socket-specific call
 `shutdown()` and `close()` operate at different abstraction layers.
 
 - **`shutdown()` — Communication State:** Changes a connected socket's communication state, allowing reads, writes, or both directions to be disabled while the descriptor remains open.
-- **`close()` — Descriptor Lifetime:** Releases that descriptor's reference according to the general [descriptor lifetime](02%20The%20Anatomy%20of%20a%20Process.md#Descriptor%20Operations%20and%20Lifetime) rules.
+- **`close()` — Descriptor Lifetime:** Releases that descriptor's reference according to the general [descriptor lifetime](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Descriptor%20Operations%20and%20Lifetime) rules.
 - **TCP Termination:** For TCP, orderly or abortive closure can produce transport-state transitions involving `FIN` or `RST`.
 
 ## Listener, Acceptor, and Worker Roles
@@ -299,7 +299,7 @@ Three roles are useful when describing how application servers interact with TCP
 - **Acceptor:** Calls `accept()` and obtains connected sockets from the kernel.
 - **Worker:** Reads requests, performs application work, and writes responses through connected sockets.
 
-These are conceptual roles, not requirements for separate threads or processes. A single execution unit can perform all three, one acceptor can distribute connections to many workers, or many workers can accept directly. These roles can be combined in several [application-server concurrency models](../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Connection%20Distribution%20Models), including a single acceptor feeding multiple workers or several workers accepting directly.
+These are conceptual roles, not requirements for separate threads or processes. A single execution unit can perform all three, one acceptor can distribute connections to many workers, or many workers can accept directly. These roles can be combined in several [application-server concurrency models](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Connection%20Distribution%20Models), including a single acceptor feeding multiple workers or several workers accepting directly.
 
 ## User–Kernel Data Transfer
 
@@ -320,15 +320,15 @@ An skb has two conceptual parts:
 
 ## Receiving Data
 
-Incoming data reaches kernel-managed packet or page-backed memory, often through [NIC DMA](03%20Memory%20Management.md#Direct%20Memory%20Access%20%28DMA%29). The kernel processes the relevant transport protocol and makes the resulting application data available in the socket's receive state. On Linux, skbs represent the queued networking data while TCP processes, orders, and retains the appropriate bytes.
+Incoming data reaches kernel-managed packet or page-backed memory, often through [NIC DMA](Operating%20Systems/03%20Memory%20Management.md#Direct%20Memory%20Access%20%28DMA%29). The kernel processes the relevant transport protocol and makes the resulting application data available in the socket's receive state. On Linux, skbs represent the queued networking data while TCP processes, orders, and retains the appropriate bytes.
 
 - **Kernel Receive State:** The kernel retains application data until user space consumes it.
 - **Application Operation:** A conventional `read()`, `recv()`, or `recvfrom()` copies available data into user-space memory.
-- **Stream Semantics:** A stream-socket read exposes ordered bytes rather than application message boundaries; [application-level framing](../Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md#Receiving%20Data%20over%20TCP) determines when a complete message has arrived.
+- **Stream Semantics:** A stream-socket read exposes ordered bytes rather than application message boundaries; [application-level framing](Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md#Receiving%20Data%20over%20TCP) determines when a complete message has arrived.
 - **Unavailable Data:** When no bytes are available, `recv()` follows the socket's configured blocking mode.
 - **TCP End-of-Stream:** An orderly peer shutdown eventually appears as end-of-stream.
     - After already-buffered bytes have been consumed, a read returns zero bytes.
-    - The socket API surfaces [TCP](../Networking/02%20Protocols/05%20TCP.md) closure transitions such as `FIN` and `RST` as application-visible end-of-stream or error conditions.
+    - The socket API surfaces [TCP](Networking/02%20Protocols/05%20TCP.md) closure transitions such as `FIN` and `RST` as application-visible end-of-stream or error conditions.
 
 ## Sending Data
 
@@ -340,7 +340,7 @@ Incoming data reaches kernel-managed packet or page-backed memory, often through
 - **Cross-Resource Transfer:** Linux [`sendfile()`](02%20The%20Anatomy%20of%20a%20Process.md#Specialized%20Descriptor%20Transfers%20and%20Zero-Copy) can transfer regular-file data toward a socket without first routing the payload through an application buffer.
     - On Linux, queued skbs can reference page-cache-backed file fragments instead of requiring a separate kernel-owned payload copy for those fragments.
     - The socket remains the network destination, and the avoided user-space copy reduces data movement through application memory.
-- **TCP Processing:** Once bytes enter a TCP socket, [TCP](../Networking/02%20Protocols/05%20TCP.md) handles segmentation, acknowledgments, retransmissions, flow control, congestion control, and algorithms such as [Nagle's algorithm](../Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md#Nagle%27s%20Algorithm).
+- **TCP Processing:** Once bytes enter a TCP socket, [TCP](Networking/02%20Protocols/05%20TCP.md) handles segmentation, acknowledgments, retransmissions, flow control, congestion control, and algorithms such as [Nagle's algorithm](Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md#Nagle%27s%20Algorithm).
 
 ## Socket Buffers and Backpressure
 
@@ -357,7 +357,7 @@ Sockets separate application execution from network timing with finite kernel-ma
 - **Memory Consequence:** Every active socket consumes kernel state and potentially buffer memory, so very large connection counts are also a memory-management concern.
 
 > [!example] Inspecting Socket Queues with `ss`
-> On Linux, `ss` exposes parts of the kernel's socket state. Its [operational interpretation](../Backend%20Engineering/03%20Troubleshooting%20Performance.md) depends on socket state: for an established TCP socket, `Recv-Q` can show data waiting for the application to read, while `Send-Q` can show data that has not yet completed the relevant send/acknowledgment progress; for a listening socket, the same columns describe listening/backlog state instead.
+> On Linux, `ss` exposes parts of the kernel's socket state. Its [operational interpretation](Backend%20Engineering/03%20Troubleshooting%20Performance.md) depends on socket state: for an established TCP socket, `Recv-Q` can show data waiting for the application to read, while `Send-Q` can show data that has not yet completed the relevant send/acknowledgment progress; for a listening socket, the same columns describe listening/backlog state instead.
 
 ## Blocking and Non-Blocking Sockets
 
@@ -836,7 +836,7 @@ The application maintains timer ordering, but the kernel performs the blocking w
 
 When an abstraction requires every event source to be represented by a descriptor, a timer-management thread can wait for the next deadline and write to a pipe monitored by the event loop. The thread should wait directly using a monotonic-clock-based mechanism rather than create an `alarm()` only to receive `SIGALRM` and translate it into a pipe write.
 
-The same pipe bridge can translate a signal into readiness, but it inherits signal-handling constraints. [Signals in readiness-based event loops](05%20Process%20Management.md#Signals%20in%20Readiness-Based%20Event%20Loops) distinguishes a dedicated `sigwait()` thread from a self-pipe handler.
+The same pipe bridge can translate a signal into readiness, but it inherits signal-handling constraints. [Signals in readiness-based event loops](Operating%20Systems/05%20Process%20Management.md#Signals%20in%20Readiness-Based%20Event%20Loops) distinguishes a dedicated `sigwait()` thread from a self-pipe handler.
 
 #### Other Readiness Interfaces
 
@@ -917,7 +917,7 @@ One event-loop thread can coordinate many connections, but the Reactor pattern d
 >
 > The main difference is the **dispatch target**. Redis dispatches a ready descriptor to an application callback. Go instead associates readiness with a goroutine that was parked because its network operation could not progress; when the descriptor becomes ready, the runtime marks that goroutine runnable and lets the scheduler resume it on an available OS thread.
 >
-> This [runtime abstraction](../Technologies/Golang/99%20Misc/Go%20Internals.md#Network%20polling%20and%20I%2FO) lets Go expose apparently blocking network operations while internally using the same readiness-driven coordination that an explicit event loop such as Redis's `ae` performs.
+> This [runtime abstraction](Technologies/Golang/99%20Misc/Go%20Internals.md#Network%20polling%20and%20I%2FO) lets Go expose apparently blocking network operations while internally using the same readiness-driven coordination that an explicit event loop such as Redis's `ae` performs.
 >
 ### Completion-Based I/O
 
@@ -1502,7 +1502,7 @@ Readiness-based and completion-based I/O both allow one execution context to coo
 - **Mechanism and Architecture:** The operating-system mechanism and the application architecture should still be distinguished. A library can expose a Proactor-style completion API while internally using a readiness mechanism, and a readiness interface does not by itself determine how an application structures its handlers or concurrency.
 
 > [!example] libuv Across Readiness and Completion
-> - **Portable Abstraction:** [libuv](../Technologies/NodeJS/01%20Basics/04%20Internals.md#libuv) associates handles and requests with an event loop while hiding platform-specific polling APIs from higher-level runtime code.
+> - **Portable Abstraction:** [libuv](Technologies/NodeJS/01%20Basics/04%20Internals.md#libuv) associates handles and requests with an event loop while hiding platform-specific polling APIs from higher-level runtime code.
 > - **Readiness Backends:** On supported Unix-like systems, libuv coordinates non-blocking sockets through readiness facilities such as Linux `epoll`, BSD-derived `kqueue`, or Solaris event ports. The loop reacts to readiness by performing or continuing the relevant I/O operation.
 > - **Completion Backend:** On Windows, libuv submits overlapped socket operations and receives their results through IOCP.
 > - **Stable Execution Model:** Both paths feed a consistent callback-oriented loop. The public API can therefore report completed reads or writes even when the underlying Unix implementation first waited for readiness.

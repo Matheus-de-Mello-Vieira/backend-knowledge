@@ -284,7 +284,7 @@ Please generate 3 objects.
 ]
 ```
 
-> **Engineering Note:** To guarantee clean JSON parsing at scale without conversational leakage from your judge model, utilize native platform features like **Structured Outputs / JSON Mode** (or implement explicit [Response Priming](Prompt%20Engineering.md#Response%20Priming) in your API wrapper).
+> **Engineering Note:** To guarantee clean JSON parsing at scale without conversational leakage from your judge model, utilize native platform features like **Structured Outputs / JSON Mode** (or implement explicit [Response Priming](AI%20Engineering/LLM/Prompt%20Engineering.md#Response%20Priming) in your API wrapper).
 
 #### Step 3: Execute Inference
 

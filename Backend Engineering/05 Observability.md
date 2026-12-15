@@ -317,8 +317,8 @@ If telemetry is the raw data and observability is the diagnostic capability, ale
 
 The old way of alerting relied on static thresholds (e.g., "Alert if error rate > 5% for 10 minutes"). The modern, SRE-driven way uses your Service Level Objectives (SLOs) and Error Budgets to drive the math.
 
-- **[SLO](#SLO%20(Service%20Level%20Objective)%20The%20Target)-Based Alerts:** Instead of guessing arbitrary thresholds, you tie your alerts directly to your Error Budget. You ask the system: _"Is the current rate of failure threatening our 30-day reliability goal?"_
-- **Burn-Rate Alerts:** This is the most sophisticated way to trigger an alert. It calculates how fast you are consuming your [error budget](#Error%20Budget%20The%20Consequence).
+- **[SLO](#SLO%20%28Service%20Level%20Objective%29:%20The%20Target)-Based Alerts:** Instead of guessing arbitrary thresholds, you tie your alerts directly to your Error Budget. You ask the system: _"Is the current rate of failure threatening our 30-day reliability goal?"_
+- **Burn-Rate Alerts:** This is the most sophisticated way to trigger an alert. It calculates how fast you are consuming your [error budget](#Error%20Budget:%20The%20Consequence).
     - If you are burning your budget at a `1x` rate, you will run out of budget exactly at the end of the month. (No alert needed).
     - If a massive outage hits and you are burning your budget at a `100x` rate, your entire monthly budget will be gone in a few hours. This triggers an immediate, critical alert. Burn-rate alerting catches both sudden, catastrophic outages and slow, bleeding errors that static thresholds often miss.
 

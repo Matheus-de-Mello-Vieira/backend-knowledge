@@ -24,14 +24,14 @@ For ordinary gigabit links, Cat 5e is sufficient; Cat 6A is the usual choice whe
 
 ## Ethernet at Layer 2
 
-Ethernet is the foundational technology of modern Local Area Networks (LANs). While it has specifications that define the physical cables and signals (Layer 1), its logical operations are defined at the [**Data Link Layer (Layer 2)** of the OSI Model](../03%20Network%20Models.md#The%20OSI%20%28Open%20Systems%20Interconnection%29%20Model).
+Ethernet is the foundational technology of modern Local Area Networks (LANs). While it has specifications that define the physical cables and signals (Layer 1), its logical operations are defined at the [**Data Link Layer (Layer 2)** of the OSI Model](Networking/03%20Network%20Models.md#The%20OSI%20%28Open%20Systems%20Interconnection%29%20Model).
 
 Here is how Ethernet functions and governs the flow of data within a local network:
 
 - **Relationship with the OSI Data Link Layer:** The Data Link layer is responsible for node-to-node data transfer and detecting physical layer errors. Ethernet fulfills this role by defining the exact formatting of the data being transmitted, providing a hardware addressing system (MAC addresses), and implementing error checking (via a mathematical calculation called the Frame Check Sequence, or FCS) to ensure the data was not corrupted as it traveled over the wire.
-- **Frames, Not Packets:** In networking, the unit of data changes names depending on the OSI layer (known as the Protocol Data Unit, or PDU). At Layer 3 (Network Layer), data is called a [packet](03%20Internet%20Protocol.md#Anatomy%20of%20the%20IP%20packet) and uses IP addresses. When that packet moves down to Layer 2, Ethernet wraps it in its own structural container called a **Frame**.
+- **Frames, Not Packets:** In networking, the unit of data changes names depending on the OSI layer (known as the Protocol Data Unit, or PDU). At Layer 3 (Network Layer), data is called a [packet](Networking/02%20Protocols/03%20Internet%20Protocol.md#Anatomy%20of%20the%20IP%20packet) and uses IP addresses. When that packet moves down to Layer 2, Ethernet wraps it in its own structural container called a **Frame**.
 - **Local Delivery:** Ethernet is strictly designed for **local delivery**. It uses physical MAC addresses to move frames from one node to another _within the same local network segment_. Ethernet has no concept of the global internet or routing; if a computer needs to send data to a server in another country, Ethernet simply delivers the frame locally to the network's Router (the default gateway), and the Router's Layer 3 IP process takes over to navigate the global path.
-- **Switches:** The core device of Layer 2 Ethernet is [the switch](../02%20Network%20Components.md#The%20Switch).
+- **Switches:** The core device of Layer 2 Ethernet is [the switch](Networking/02%20Network%20Components.md#The%20Switch).
 - **Broadcast Domains:** A broadcast domain is the logical boundary of a network where all nodes can reach each other by sending a broadcast message at the Data Link layer. In Ethernet, if a device needs to send a message to everyone (e.g., an ARP request asking "Who has this IP address?"), it sends a frame with a special broadcast MAC address (`FF:FF:FF:FF:FF:FF`). A Layer 2 switch will forward this broadcast frame out of every single port (except the one it came from). Therefore, a switch _extends_ a broadcast domain. To stop broadcasts from flooding everywhere and separate the network into multiple broadcast domains, a Layer 3 device, like a Router, is required
 ## The History of the Ethernet Frame: The "Frame Wars"
 
@@ -75,7 +75,7 @@ While the diagram above shows the logical Layer 2 structure, a complete transmis
 
 **1. Physical Layer Overhead (Not technically part of the Layer 2 frame)**
 
-Ethernet uses synchronous block-level transmission, where the receiver must align its clock before reading the frame, as in [synchronous transmission](../01%20Introduction.md#2.%20Synchronous%20Transmission%20%28Block-Level%20Sync%29).
+Ethernet uses synchronous block-level transmission, where the receiver must align its clock before reading the frame, as in [synchronous transmission](Networking/01%20Introduction.md#2.%20Synchronous%20Transmission%20%28Block-Level%20Sync%29).
 
 In Ethernet specifically, this synchronization is implemented with:
 - **Preamble (7 bytes):** clock alignment pattern.
@@ -100,13 +100,13 @@ In Ethernet specifically, this synchronization is implemented with:
 
 MAC stands for **Media Access Control**. A MAC address is the Layer 2 identifier used inside a local network segment so switches and network interface cards can decide where an Ethernet frame should go.
 
-At the [Data Link layer](../03%20Network%20Models.md#The%207%20Layers%20of%20OSI), communication happens with **frames**, not IP packets. This is why Layer 2 devices reason about MAC addresses instead of IP addresses.
+At the [Data Link layer](Networking/03%20Network%20Models.md#The%207%20Layers%20of%20OSI), communication happens with **frames**, not IP packets. This is why Layer 2 devices reason about MAC addresses instead of IP addresses.
 
  It is a **physical address** in the sense of Layer 2 addressing, even though many systems allow it to be changed in software
 
 ### Anatomy of the MAC Address
 
-A MAC (Media Access Control) address is a **48-bit (6-byte)** physical hardware identifier assigned to a Network Interface Card ([NIC](../02%20Network%20Components.md#The%20Network%20Interface%20Card%20%28NIC%29)). Because it is permanently burned into the hardware during manufacturing, it is often referred to as a "Burned-In Address" (BIA).
+A MAC (Media Access Control) address is a **48-bit (6-byte)** physical hardware identifier assigned to a Network Interface Card ([NIC](Networking/02%20Network%20Components.md#The%20Network%20Interface%20Card%20%28NIC%29)). Because it is permanently burned into the hardware during manufacturing, it is often referred to as a "Burned-In Address" (BIA).
 
 **1. The Formatting (Hexadecimal)** Because reading 48 binary 1s and 0s is impossible for humans, MAC addresses are written in **hexadecimal**. They are most commonly represented as six octets (pairs of characters) separated by colons or hyphens:
 
@@ -269,7 +269,7 @@ If nothing is done, that high-priority voice packet suddenly becomes standard, u
 
 **The Solution: Mapping to DSCP** To ensure that Quality of Service (QoS) survives the jump across routers, network administrators use a technique called **Trust and Mapping** to link Layer 2 CoS with Layer 3 **DSCP (Differentiated Services Code Point)**.
 
-Because DSCP lives inside the [Layer 3 IP Header](03%20Internet%20Protocol.md#Anatomy%20of%20the%20IP%20packet), it travels with the packet all the way to its final destination.
+Because DSCP lives inside the [Layer 3 IP Header](Networking/02%20Protocols/03%20Internet%20Protocol.md#Anatomy%20of%20the%20IP%20packet), it travels with the packet all the way to its final destination.
 
 - **The Process:** As the priority frame enters the router, the router reads the Layer 2 CoS value (e.g., CoS 5 for Voice). Before it destroys the Ethernet header, it translates that value into the corresponding Layer 3 DSCP value (e.g., DSCP EF - Expedited Forwarding) and stamps it into the IP header.
 - **The Result:** The packet is routed across the internet with its high-priority status intact. When it arrives at a switch on the destination network, that switch reads the IP header's DSCP value, maps it _back_ to a Layer 2 CoS tag, and delivers it locally with the proper priority.

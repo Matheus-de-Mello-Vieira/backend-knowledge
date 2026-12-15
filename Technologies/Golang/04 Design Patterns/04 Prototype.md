@@ -309,7 +309,7 @@ In Go, serialization-based copying should be treated as a **convenience techniqu
 
 ### Prototype Factory
 
-This section is a complement to [Prototype factory](03%20Factories.md#Prototype%20factory), where will be used many utilities functions.
+This section is a complement to [Prototype factory](Technologies/Golang/04%20Design%20Patterns/03%20Factories.md#Prototype%20factory), where will be used many utilities functions.
 
 ```go
 func newPerson(proto *Person, name, street, city string) *Person {
@@ -351,7 +351,7 @@ func main() {
 
 ## Go-Idiomatic Alternatives
 
-* [Functional Options](98%20Go-Idiomatic%20patterns.md#Functional%20Options): Prefer when you mostly need flexible configuration (not copying existing state) and want a single constructor without “constructor explosion.”
+* [Functional Options](Technologies/Golang/04%20Design%20Patterns/98%20Go-Idiomatic%20patterns.md#Functional%20Options): Prefer when you mostly need flexible configuration (not copying existing state) and want a single constructor without “constructor explosion.”
 
 * **Plain constructors with explicit params**: Prefer when initialization is cheap and there are only a few stable variants; it keeps intent obvious and avoids copy semantics entirely.
 

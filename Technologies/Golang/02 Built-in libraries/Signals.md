@@ -1,12 +1,12 @@
 # Signals in Go
 
-Operating systems use [POSIX signals](../../../Operating%20Systems/05%20Process%20Management.md#POSIX%20Signals) to notify a process about events such as an interactive interrupt or a termination request. The `os/signal` package turns selected incoming signals into ordinary Go control flow, so an application can begin a deliberate shutdown rather than executing cleanup in a low-level signal handler.
+Operating systems use [POSIX signals](Operating%20Systems/05%20Process%20Management.md#POSIX%20Signals) to notify a process about events such as an interactive interrupt or a termination request. The `os/signal` package turns selected incoming signals into ordinary Go control flow, so an application can begin a deliberate shutdown rather than executing cleanup in a low-level signal handler.
 
 On Unix-like systems, `SIGINT` normally comes from `Ctrl-C`, and process managers commonly use `SIGTERM` to request a cooperative shutdown. Go exits by default for both signals. `SIGKILL` and `SIGSTOP` cannot be caught, blocked, or redirected, so they cannot trigger cleanup code.
 
 ## Signal-triggered cancellation
 
-`signal.NotifyContext` derives a [context](../01%20Essentials/09%20Concurrency.md#Context) that becomes done when one of the selected signals arrives. It is the usual boundary between a process-level shutdown request and work that already accepts context cancellation.
+`signal.NotifyContext` derives a [context](Technologies/Golang/01%20Essentials/09%20Concurrency.md#Context) that becomes done when one of the selected signals arrives. It is the usual boundary between a process-level shutdown request and work that already accepts context cancellation.
 
 ```go
 ctx, stop := signal.NotifyContext(

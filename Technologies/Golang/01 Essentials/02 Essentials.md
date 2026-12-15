@@ -182,7 +182,7 @@ If `range` encounters invalid UTF-8, it yields the replacement rune U+FFFD and a
 
 #### Immutability, assignment, and concatenation
 
-String contents cannot be changed through indexing: `s[0] = 'g'` is invalid. A variable holding a string can still be assigned a different value. Assignment does not require duplicating the bytes because the [string representation](../99%20Misc/Go%20Internals.md#Strings) refers to immutable storage.
+String contents cannot be changed through indexing: `s[0] = 'g'` is invalid. A variable holding a string can still be assigned a different value. Assignment does not require duplicating the bytes because the [string representation](Technologies/Golang/99%20Misc/Go%20Internals.md#Strings) refers to immutable storage.
 
 ```go
 A := "Go"

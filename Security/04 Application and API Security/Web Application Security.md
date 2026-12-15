@@ -4,7 +4,7 @@
 
 ## The Paradigm Shift in Defense
 
-Traditional [network security](01%20Network%20Security.md) tools (like the [IPsec](16%20IPsec.md) tunnels or standard [firewalls](Firewall%20Technologies.md)) are largely designed to block unauthorized traffic at the perimeter. However, web applications fundamentally change this dynamic:
+Traditional [network security](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md) tools (like the [IPsec](Networking/02%20Protocols/16%20IPsec.md) tunnels or standard [firewalls](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/Firewall%20Technologies.md)) are largely designed to block unauthorized traffic at the perimeter. However, web applications fundamentally change this dynamic:
 
 - **The "Port 443" Problem:** Web applications operate on standard web ports (HTTP port 80 and HTTPS port 443) that _must_ remain open to the public. Traditional network firewalls cannot blindly block this traffic without taking the application offline. This means attackers can send malicious payloads directly through the front door, bypassing traditional Layer 3 and Layer 4 defenses.
 - **Complexity and Custom Code:** Unlike standardized network protocols, web applications are built using massive amounts of custom code, third-party libraries, and complex business logic. This bespoke nature drastically increases the likelihood of human error, logic flaws, and hidden vulnerabilities.
@@ -108,11 +108,11 @@ Your browser would automatically include your cookies, and the attacker could re
 
 **Attacks CORS Helps Prevent**
 
-1. [Cross-Site Request Forgery (CSRF)](03%20Common%20Threats%20and%20Attacks.md#Cross-Site%20Request%20Forgery%20(CSRF)): CORS blinds the attacker, but it doesn't prevent them from making an action. So additional protections as [**`SameSite` cookie attributes**](#`SameSite`%20Policies) and [Anti-CSRF Tokens](#Anti-CSRF%20Tokens) are necessary. 
-2. [Cross-Site Data Theft](03%20Common%20Threats%20and%20Attacks.md#Cross-Site%20Data%20Theft): This is exactly what CORS prevents. Browsers block access to the response unless the target site explicitly allows it with `Access-Control-Allow-Origin`.
+1. [Cross-Site Request Forgery (CSRF)](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Cross-Site%20Request%20Forgery%20%28CSRF%29): CORS blinds the attacker, but it doesn't prevent them from making an action. So additional protections as [**`SameSite` cookie attributes**](#`SameSite`%20Policies) and [Anti-CSRF Tokens](#Anti-CSRF%20Tokens) are necessary.
+2. [Cross-Site Data Theft](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Cross-Site%20Data%20Theft): This is exactly what CORS prevents. Browsers block access to the response unless the target site explicitly allows it with `Access-Control-Allow-Origin`.
 ## Anti-CSRF Tokens
 
-`X-CSRF-TOKEN` is a custom HTTP header used to protect against [Cross-Site Request Forgery (CSRF)](03%20Common%20Threats%20and%20Attacks.md#Cross-Site%20Request%20Forgery%20(CSRF)). It is a token, usually a random unique string, that helps ensure a request to a server actually comes from a legitimate authenticated user rather than a malicious site.
+`X-CSRF-TOKEN` is a custom HTTP header used to protect against [Cross-Site Request Forgery (CSRF)](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Cross-Site%20Request%20Forgery%20%28CSRF%29). It is a token, usually a random unique string, that helps ensure a request to a server actually comes from a legitimate authenticated user rather than a malicious site.
 
 Here is the general flow:
 
@@ -162,7 +162,7 @@ When a server issues a cookie via the `Set-Cookie` HTTP response header, it can 
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Secure`      | Prevents interception via eavesdropping.                                                                                         | Forces the browser to _only_ transmit the cookie over encrypted `https://` connections, protecting it from network sniffing.                                                                                         |
 | `HttpOnly`    | Mitigates Cross-Site Scripting (XSS) data theft.                                                                                 | Blocks client-side scripts (like JavaScript's `document.cookie`) from accessing the cookie. Even if an application suffers from an XSS vulnerability, the attacker cannot programmatically scrape the session token. |
-| `SameSite`    | Mitigates [Cross-Site Request Forgery (CSRF)](03%20Common%20Threats%20and%20Attacks.md#Cross-Site%20Request%20Forgery%20(CSRF)). | Controls whether cookies are sent along with cross-site requests, preventing malicious third-party sites from abusing an active session.                                                                             |
+| `SameSite`    | Mitigates [Cross-Site Request Forgery (CSRF)](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Cross-Site%20Request%20Forgery%20%28CSRF%29). | Controls whether cookies are sent along with cross-site requests, preventing malicious third-party sites from abusing an active session.                                                                             |
 
 ### `SameSite` Policies
 

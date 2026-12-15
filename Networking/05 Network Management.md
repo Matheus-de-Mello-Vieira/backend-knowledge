@@ -3,8 +3,8 @@
 Network management is the broader administrative discipline responsible for keeping a network available, secure, correctly configured, and aligned with business needs.
 
 * It includes planning, configuration, fault handling, performance oversight, accounting, and security control.
-* [Monitoring](06%20Network%20Monitoring.md) is one part of network management, not a synonym for it.
-* In practice, [monitoring](06%20Network%20Monitoring.md) provides the visibility that management uses to make operational and architectural decisions.
+* [Monitoring](Networking/06%20Network%20Monitoring.md) is one part of network management, not a synonym for it.
+* In practice, [monitoring](Networking/06%20Network%20Monitoring.md) provides the visibility that management uses to make operational and architectural decisions.
 
 ### **The ISO Network Management Model**
 
@@ -52,7 +52,7 @@ A Network Operations Center (NOC) is a dedicated engineering unit tasked with mo
 The primary responsibilities of a NOC encompass:
 
 * Tracking throughput, latency, and packet performance across data and VoIP networks.
-* Managing critical storage and recovery infrastructure, including [Network-Attached Storage (NAS)](../Operating%20Systems/06%20Storage%20Management.md#Network-Attached%20Storage%20(NAS)) and Disaster Recovery (DR) systems.
+* Managing critical storage and recovery infrastructure, including [Network-Attached Storage (NAS)](Operating%20Systems/06%20Storage%20Management.md#Network-Attached%20Storage%20%28NAS%29) and Disaster Recovery (DR) systems.
 * Preventing downtime and link saturation through real-time traffic analysis and active load balancing.
 
 Organizations lacking the resources to sustain a 24/7 internal network infrastructure team frequently utilize outsourced NOC providers to maintain operational availability.

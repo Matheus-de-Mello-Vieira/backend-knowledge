@@ -301,7 +301,7 @@ client := &http.Client{
 
 ### Custom decorations
 
-To add cross-cutting behavior to outbound requests (logging, tracing, metrics, retries, circuit breaking, headers, etc.), decorate `http.RoundTripper` (the interface `Transport` implements). This is a direct application of the [Decorator](../04%20Design%20Patterns/09%20Decorator.md) pattern at a stable interface seam.
+To add cross-cutting behavior to outbound requests (logging, tracing, metrics, retries, circuit breaking, headers, etc.), decorate `http.RoundTripper` (the interface `Transport` implements). This is a direct application of the [Decorator](Technologies/Golang/04%20Design%20Patterns/09%20Decorator.md) pattern at a stable interface seam.
 
 `http.Client.Transport` expects an `http.RoundTripper`:
 

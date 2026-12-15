@@ -1,6 +1,6 @@
 # NGINX Internals
 
-NGINX combines a [multi-process execution model](../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multi-Process) with [event-driven connection handling](../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Event-Driven%20Connection%20Handling). Workers provide CPU parallelism across processes, while each worker coordinates many network connections without creating one thread per connection.
+NGINX combines a [multi-process execution model](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multi-Process) with [event-driven connection handling](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Event-Driven%20Connection%20Handling). Workers provide CPU parallelism across processes, while each worker coordinates many network connections without creating one thread per connection.
 
 The architecture separates a data plane from a control plane. Workers accept and process client and upstream traffic through listening and connected sockets. The master changes process topology and lifecycle without carrying request payloads itself.
 
@@ -16,7 +16,7 @@ An NGINX instance normally consists of one master process and one or more worker
 
 The worker count sets the available worker-level CPU parallelism. The default is one worker process; `worker_processes auto` attempts to detect the available processors. Matching workers to processors is a starting point, not an invariant, because workload and surrounding resources also affect the appropriate count.
 
-NGINX request-processing workers are primarily single-threaded, not because [threads cannot execute in parallel on different CPU cores](../../Operating%20Systems/05%20Process%20Management.md#Threads), but because separate worker processes provide both parallelism and isolation. Each worker owns private request state, so concurrent request handlers within that worker do not need to coordinate ordinary mutable state. If a worker exits unexpectedly, its failure does not directly overwrite sibling workers' private state, and the master can create a replacement. In contrast, threads share one address space: shared mutable state requires synchronization, memory corruption can affect other threads, and a process-fatal fault in one thread normally terminates the entire process. This isolation costs duplicated per-process state and explicit coordination for state that workers must share.
+NGINX request-processing workers are primarily single-threaded, not because [threads cannot execute in parallel on different CPU cores](Operating%20Systems/05%20Process%20Management.md#Threads), but because separate worker processes provide both parallelism and isolation. Each worker owns private request state, so concurrent request handlers within that worker do not need to coordinate ordinary mutable state. If a worker exits unexpectedly, its failure does not directly overwrite sibling workers' private state, and the master can create a replacement. In contrast, threads share one address space: shared mutable state requires synchronization, memory corruption can affect other threads, and a process-fatal fault in one thread normally terminates the entire process. This isolation costs duplicated per-process state and explicit coordination for state that workers must share.
 
 ### Configuration Cycle, Runtime Resources, and Child Creation
 
@@ -42,14 +42,14 @@ When reverse-proxy caching is configured, NGINX creates two helpers that maintai
 
 When a connection becomes available, a worker accepts it and receives a connected socket. That worker owns the client-side transport I/O until the connection closes, although it can coordinate separate upstream connections while processing a request.
 
-NGINX uses either [multiple workers sharing one listener](../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multiple%20Workers%2C%20Single%20Shared%20Listening%20Socket) or [multiple listeners with `SO_REUSEPORT`](../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multiple%20Listeners%20with%20%60SO_REUSEPORT%60). Its NGINX-specific controls are:
+NGINX uses either [multiple workers sharing one listener](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multiple%20Workers,%20Single%20Shared%20Listening%20Socket) or [multiple listeners with `SO_REUSEPORT`](../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multiple%20Listeners%20with%20%60SO_REUSEPORT%60). Its NGINX-specific controls are:
 
 - **`accept_mutex`:** Serializes acceptance among workers sharing a listener. It has been off by default since NGINX 1.11.3 and is unnecessary on systems that support `EPOLLEXCLUSIVE` or when `reuseport` is in use.
 - **`reuseport`:** A `listen` directive with this parameter creates one independent listener per worker. It was introduced in NGINX 1.9.1 and requires operating-system support.
 
 ### Event Loop and Connection Lifecycle
 
-A worker advances connections through three event sources: [readiness-based I/O](../../Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO), timer expirations, and posted events deferred by a handler. [Timeout directives](03%20Nginx%20Configuration.md#Timeout%20Boundaries) choose deadlines for connection and request phases; the event loop stores the resulting active timer events in a timer tree and schedules their handlers. A timer measures a deadline independently of socket readiness—it does not inspect a receive buffer.
+A worker advances connections through three event sources: [readiness-based I/O](Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO), timer expirations, and posted events deferred by a handler. [Timeout directives](Technologies/NGINX/03%20Nginx%20Configuration.md#Timeout%20Boundaries) choose deadlines for connection and request phases; the event loop stores the resulting active timer events in a timer tree and schedules their handlers. A timer measures a deadline independently of socket readiness—it does not inspect a receive buffer.
 
 Each event-loop iteration follows this ordered cycle:
 
@@ -70,7 +70,7 @@ Each handler returns when its connection must wait for a later event, allowing t
 
 ### Reverse-Proxy Cache Execution
 
-For a [cache-enabled proxy request](03%20Nginx%20Configuration.md#Reverse-Proxy%20Caching), the worker evaluates the configured cache key, hashes it with MD5, and derives the cache-file path from that digest and the configured directory levels. The shared zone provides a mutex-protected, [slab-allocated](../../Operating%20Systems/03%20Memory%20Management.md#Slab%20Allocation) metadata index.
+For a [cache-enabled proxy request](Technologies/NGINX/03%20Nginx%20Configuration.md#Reverse-Proxy%20Caching), the worker evaluates the configured cache key, hashes it with MD5, and derives the cache-file path from that digest and the configured directory levels. The shared zone provides a mutex-protected, [slab-allocated](Operating%20Systems/03%20Memory%20Management.md#Slab%20Allocation) metadata index.
 
 - **Red-black tree:** The upstream implementation uses a red-black tree to find cache entries from their MD5 digests. Each node represents one known entry: its tree key stores part of the digest, and the node retains the remainder together with file-existence, validity, error, active-use, update, body-offset, and file-size metadata.
 - **Maintenance queue:** An ordered queue connects nodes for expiration and least-recently-used (LRU)-oriented work. It keeps recently used nodes near its front, so cleanup can consider the least recently used nodes first when reclaiming cache space.
@@ -85,7 +85,7 @@ With that metadata and file layout, a request follows this path:
 
 During a coordinated cache fill, a worker briefly locks shared metadata, marks one node as updating, then releases the mutex. Equivalent requests wait through event timers instead of blocking the event-loop thread while a conventional mutex is held.
 
-The response cache and the [page cache](../../Operating%20Systems/06%20Storage%20Management.md#Caching) operate in sequence but answer different questions. NGINX first decides whether an HTTP response is usable from its key, freshness, `Vary`, authorization policy, and upstream state. If it is usable, NGINX reads the response body from its cache file. The kernel then decides whether the required file pages are already in RAM or must be read from storage. A valid NGINX cache hit therefore does not guarantee a RAM-only read: the response can remain fresh in NGINX after the kernel has evicted its file pages.
+The response cache and the [page cache](Operating%20Systems/06%20Storage%20Management.md#Caching) operate in sequence but answer different questions. NGINX first decides whether an HTTP response is usable from its key, freshness, `Vary`, authorization policy, and upstream state. If it is usable, NGINX reads the response body from its cache file. The kernel then decides whether the required file pages are already in RAM or must be read from storage. A valid NGINX cache hit therefore does not guarantee a RAM-only read: the response can remain fresh in NGINX after the kernel has evicted its file pages.
 
 During a cache fill, NGINX normally writes the temporary cache file through buffered I/O. The kernel first holds those bytes as dirty page-cache pages and persists them later through writeback. After NGINX receives the complete upstream response, `rename()` publishes the file under its final cache pathname, making it available to later cache lookups. That publication does not force dirty bytes to storage, because the cache is reconstructible performance state rather than a database recovery protocol with an [`fsync()`-style durability boundary](../../Operating%20Systems/06%20Storage%20Management.md#Write%20Durability%20and%20Synchronization).
 
@@ -99,12 +99,12 @@ Cache files are regular files, so a cold file read can occupy a worker unless an
 
 ### Direct I/O for Large Static Files
 
-The static-file handler normally uses buffered I/O, allowing the kernel [page cache](../../Operating%20Systems/06%20Storage%20Management.md#Caching) to retain reusable file pages. With `directio` configured, NGINX uses a platform-specific direct-I/O mechanism for static files at or above the configured threshold—`O_DIRECT` on Linux, for example. This bypasses or minimizes page-cache use for that transfer, which prevents a large, low-reuse file from evicting more useful cached pages. The trade-off is that repeated reads of the same file no longer benefit from ordinary page-cache reuse.
+The static-file handler normally uses buffered I/O, allowing the kernel [page cache](Operating%20Systems/06%20Storage%20Management.md#Caching) to retain reusable file pages. With `directio` configured, NGINX uses a platform-specific direct-I/O mechanism for static files at or above the configured threshold—`O_DIRECT` on Linux, for example. This bypasses or minimizes page-cache use for that transfer, which prevents a large, low-reuse file from evicting more useful cached pages. The trade-off is that repeated reads of the same file no longer benefit from ordinary page-cache reuse.
 
 - **Suitable workload:** A large download or media file that a client reads once is unlikely to be reused soon. Keeping its pages in RAM after the transfer offers little benefit, while it can displace hot pages belonging to more frequently requested files. Direct I/O avoids that cache-pollution trade-off.
 - **Poor fit:** A frequently requested static file benefits when its first buffered read leaves file pages in the page cache for later requests. Direct I/O removes that ordinary reuse path, so repeated requests must use the direct-I/O path again instead of reusing hot kernel pages.
 
-Direct I/O applies to static-file serving rather than to the reverse-proxy response cache. It changes the file-data path, not durability: [direct-I/O semantics](../../Operating%20Systems/06%20Storage%20Management.md#Direct%20I%2FO%20%28%60O_DIRECT%60%29) do not make writes persistent or replace `fsync()`.
+Direct I/O applies to static-file serving rather than to the reverse-proxy response cache. It changes the file-data path, not durability: [direct-I/O semantics](Operating%20Systems/06%20Storage%20Management.md#Direct%20I%2FO%20%28O_DIRECT%29) do not make writes persistent or replace `fsync()`.
 
 On Linux, native AIO and NGINX's thread-pool I/O follow different paths.
 
@@ -115,7 +115,7 @@ On Linux, native AIO and NGINX's thread-pool I/O follow different paths.
 
 ## Master Control Plane
 
-The master coordinates workers and helpers through process lifecycle state and compact control messages. Those messages are distinct from the request and upstream payloads carried by [listening and connected sockets](../../Operating%20Systems/07%20Socket%20Management.md#Listening%20Socket%20vs.%20Connected%20Socket).
+The master coordinates workers and helpers through process lifecycle state and compact control messages. Those messages are distinct from the request and upstream payloads carried by [listening and connected sockets](Operating%20Systems/07%20Socket%20Management.md#Listening%20Socket%20vs.%20Connected%20Socket).
 
 ### Process Control Channels
 
@@ -127,7 +127,7 @@ Current lifecycle messages flow from the master to its children. These channels 
 
 The master runs a control loop for worker and helper lifecycle management rather than the client-I/O event loop. It normally waits in `sigsuspend()` until a signal wakes it, then evaluates the recorded control state and performs the required lifecycle work.
 
-[POSIX signals](../../Operating%20Systems/05%20Process%20Management.md#POSIX%20Signals) change that state; the signal handler does not perform reload, shutdown, or worker-management work directly. Most handlers only set the associated flag. `SIGCHLD` also starts nonblocking status collection:
+[POSIX signals](Operating%20Systems/05%20Process%20Management.md#POSIX%20Signals) change that state; the signal handler does not perform reload, shutdown, or worker-management work directly. Most handlers only set the associated flag. `SIGCHLD` also starts nonblocking status collection:
 
 1. Its handler sets the reap flag and calls `ngx_process_get_status()`.
 2. That function loops over `waitpid(..., WNOHANG)`, records collected status, marks matching process entries as exited, and releases locks held by dead processes.
@@ -162,13 +162,13 @@ Workers and helper processes share spawning, channel, and reaping infrastructure
 
 ### Configuration Reload and Worker Generations
 
-On a [reload signal](../../Operating%20Systems/05%20Process%20Management.md#POSIX%20Process-Control%20Interface), the master builds and validates a candidate configuration cycle before disturbing the running generation. Preparation opens resources required by the candidate and reuses compatible resources from the current cycle; it does not blindly reopen every listener, file, or shared object.
+On a [reload signal](Operating%20Systems/05%20Process%20Management.md#POSIX%20Process-Control%20Interface), the master builds and validates a candidate configuration cycle before disturbing the running generation. Preparation opens resources required by the candidate and reuses compatible resources from the current cycle; it does not blindly reopen every listener, file, or shared object.
 
 1. The master parses the candidate configuration and prepares its logs, listening sockets, shared state, and other cycle resources.
 2. If preparation fails, it discards the candidate and leaves the old cycle and workers running.
 3. If preparation succeeds, it commits the new cycle and starts a new worker and helper generation.
 4. Only after starting the new generation does it send graceful `QUIT` commands to the old generation.
-5. Old workers [close their listening sockets](../../Operating%20Systems/07%20Socket%20Management.md#Shutdown%20and%20Descriptor%20Closure), close idle connections, stop accepting new connections, and drain active work and outstanding timers.
+5. Old workers [close their listening sockets](Operating%20Systems/07%20Socket%20Management.md#Shutdown%20and%20Descriptor%20Closure), close idle connections, stop accepting new connections, and drain active work and outstanding timers.
 6. Drained workers exit, and the master cleans up their process entries without respawning that exiting generation.
 
 When `worker_shutdown_timeout` is configured, its expiration triggers attempts to close connections that remain open. It bounds graceful worker shutdown instead of allowing an indefinite drain.
@@ -221,7 +221,7 @@ NGINX cannot decide whether a new executable is acceptable. A human operator—o
 
 `USR2` starts a new executable alongside the old generation rather than replacing the running master in place. Sending it to the old master initiates this sequence:
 
-1. The old master renames its [PID file](../../Operating%20Systems/05%20Process%20Management.md#PID%20Files) with the `.oldbin` suffix and prepares the `NGINX` environment variable with inherited listening-descriptor numbers.
+1. The old master renames its [PID file](Operating%20Systems/05%20Process%20Management.md#PID%20Files) with the `.oldbin` suffix and prepares the `NGINX` environment variable with inherited listening-descriptor numbers.
 2. It starts a detached child, which calls `execve()` and becomes the new master.
 3. The new master reconstructs access to the inherited listeners and starts its workers. The old master and workers continue to exist alongside them.
 

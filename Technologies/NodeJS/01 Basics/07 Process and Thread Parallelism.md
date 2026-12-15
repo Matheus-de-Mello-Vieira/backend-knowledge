@@ -9,7 +9,7 @@ These mechanisms do not make one synchronous callback execute on several cores. 
 
 ## Cluster Module
 
-The `node:cluster` module starts several Node.js worker processes under a primary process. The workers can share a server port, allowing the operating system to schedule their application threads on different CPU cores. This is a process-based form of the [multi-process application-server model](../../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multi-Process).
+The `node:cluster` module starts several Node.js worker processes under a primary process. The workers can share a server port, allowing the operating system to schedule their application threads on different CPU cores. This is a process-based form of the [multi-process application-server model](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multi-Process).
 
 ### Primary and Worker Responsibilities
 
@@ -53,7 +53,7 @@ Every Cluster worker executes the same `server.listen(3000)` call, but that sour
 
 #### Primary-Distributed Connections
 
-The default policy on platforms other than Windows follows the [single-acceptor, multiple-worker model](../../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Single%20Acceptor,%20Multiple%20Workers):
+The default policy on platforms other than Windows follows the [single-acceptor, multiple-worker model](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Single%20Acceptor,%20Multiple%20Workers):
 
 1. A worker calls `listen(3000)`.
 2. Cluster sends that request to the primary through its internal IPC channel.
@@ -65,7 +65,7 @@ The worker's `listen()` call therefore requests access to a shared server; it do
 
 #### Direct Worker Acceptance
 
-Cluster also supports the [multiple-workers, shared-listening-socket model](../../../Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multiple%20Workers,%20Single%20Shared%20Listening%20Socket). The primary creates the listening socket and makes it available to workers, which then accept connections directly. The operating-system scheduler can distribute connections unevenly, so neither mode guarantees that expensive requests are balanced across workers.
+Cluster also supports the [multiple-workers, shared-listening-socket model](Backend%20Engineering/Concurrency/02%20Application%20Server%20Concurrency.md#Multiple%20Workers,%20Single%20Shared%20Listening%20Socket). The primary creates the listening socket and makes it available to workers, which then accept connections directly. The operating-system scheduler can distribute connections unevenly, so neither mode guarantees that expensive requests are balanced across workers.
 
 Set `cluster.schedulingPolicy` to `cluster.SCHED_NONE` in the primary before creating any workers or calling `cluster.setupPrimary()`:
 

@@ -4,9 +4,9 @@ Network security encompasses a comprehensive set of technologies and practices d
 
 ## Service Listening Scope and Network Reachability
 
-Socket binding establishes a service's local acceptance scope; [a wildcard listener](../../../Operating%20Systems/07%20Socket%20Management.md#Binding) can make an unintended network-facing or management interface part of that scope. It is not, however, an access-control policy and does not itself make the service reachable from a remote network.
+Socket binding establishes a service's local acceptance scope; [a wildcard listener](Operating%20Systems/07%20Socket%20Management.md#Binding) can make an unintended network-facing or management interface part of that scope. It is not, however, an access-control policy and does not itself make the service reachable from a remote network.
 
-Network reachability requires both a path to the host and permission for traffic to traverse it. Routing, NAT or other ingress controls, and [firewall rules](Firewall%20Technologies.md#Firewalls%20Across%20the%20OSI%20Model%20Layers) determine which sources can reach a service; segmentation constrains which network paths exist. Binding to loopback or an intended internal address is therefore a defense-in-depth control that limits the service's local exposure, while network policy protects the permitted service path.
+Network reachability requires both a path to the host and permission for traffic to traverse it. Routing, NAT or other ingress controls, and [firewall rules](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/Firewall%20Technologies.md#Firewalls%20Across%20the%20OSI%20Model%20Layers) determine which sources can reach a service; segmentation constrains which network paths exist. Binding to loopback or an intended internal address is therefore a defense-in-depth control that limits the service's local exposure, while network policy protects the permitted service path.
 
 > [!example] Public Proxy, Internal Backend
 > A reverse proxy may accept public traffic on a network-facing address and forward selected requests to a backend bound only to loopback or an internal address. The backend's bind prevents direct delivery through the public address, while the proxy's ingress policy, authentication, encryption, and firewall rules protect the exposed service path.
@@ -17,17 +17,17 @@ Network segmentation is one of the most effective ways to stop a cyberattack fro
 
 ## VLAN Segmentation (Layer 2)
 
-- It uses [Virtual Local Area Networks (VLANs)](02%20Ethernet.md#VLAN%20Tagging) to segment a network at the Layer 2
+- It uses [Virtual Local Area Networks (VLANs)](Networking/02%20Protocols/02%20Ethernet.md#VLAN%20Tagging) to segment a network at the Layer 2
 - **Best Used For:** Internal departmental separation (e.g., keeping Guest Wi-Fi, HR, and Engineering traffic completely isolated from each other on the same physical hardware).
 
 ## Subnet Segmentation (Layer 3)
 
-- **How it works:** It uses [Subnetting](03%20Internet%20Protocol.md#Subnetting) to segment a network at the Layer 2
+- **How it works:** It uses [Subnetting](Networking/02%20Protocols/03%20Internet%20Protocol.md#Subnetting) to segment a network at the Layer 2
 - **Best Used For:** Creating distinct boundaries for different types of infrastructure—for example, putting all IP security cameras on one subnet, VoIP phones on another, and critical database servers on a highly restricted third subnet.
 
 ### Demilitarized Zones (DMZ)
 
-A DMZ (`/ˌdiː ɛm ˈziː/`) stands for Demilitarized Zone. In the physical world, it refers to an area where military presence is forbidden; in computing, it acts as a perimeter network or neutral buffer zone between an untrusted public internet and a highly trusted internal corporate network. It improves security by physically or logically segregating devices on opposite sides of a [firewall](Firewall%20Technologies.md).
+A DMZ (`/ˌdiː ɛm ˈziː/`) stands for Demilitarized Zone. In the physical world, it refers to an area where military presence is forbidden; in computing, it acts as a perimeter network or neutral buffer zone between an untrusted public internet and a highly trusted internal corporate network. It improves security by physically or logically segregating devices on opposite sides of a [firewall](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/Firewall%20Technologies.md).
 
 **The Security Problem**: If a company places public-facing resources (like web or email servers) inside its private network, it must allow untrusted internet traffic through the firewall. This creates a severe security vulnerability. If hackers compromise those public servers, they are already past the firewall and can easily pivot to access sensitive internal devices—like database servers—or plant viruses on the corporate network.
 
@@ -55,7 +55,7 @@ While enterprise DMZs create segmented subnets, many home routers feature an adv
 ZTNA shifts the focus from _network location_ to _identity and context_. Traditional segmentation assumes that if you are inside the network, you are safe. ZTNA assumes the network is already hostile, whether you are sitting in the office or at a coffee shop.
 
 - **How it works:** ZTNA creates a "dark network"—infrastructure is invisible to the public internet until a user is authenticated. It uses a trust broker to verify the user's identity, multi-factor authentication (MFA), device health, and location _before_ granting a temporary, encrypted tunnel to just **one specific application**, rather than the whole network.
-- This is part of the broader [Zero Trust Architecture](03%20Zero%20Trust%20Architecture.md).
+- This is part of the broader [Zero Trust Architecture](Security/02%20Identity%20and%20Access/03%20Zero%20Trust%20Architecture.md).
 - **Best Used For:** Remote workforces, third-party vendor access, and replacing traditional, overly permissive corporate VPNs.
 
 ## Micro-Segmentation
@@ -67,7 +67,7 @@ Micro-segmentation is advanced network segmentation that creates granular securi
 - **Container Network Security:** Specialized segmentation for containerized applications and microservices architectures.
 - **East-West Traffic Control:** Monitoring, inspecting, and controlling lateral (internal) traffic between internal systems, not just north-south traffic crossing the perimeter.
 - **Application-Centric Policies:** Security policies that follow applications regardless of their network location.
-- **Encrypted Communication:** Internal traffic should be [encrypted in transit](../../03%20Cryptography%20and%20Data%20Protection/02%20Encryption.md#Encryption%20States), including service-to-service communication inside the network.
+- **Encrypted Communication:** Internal traffic should be [encrypted in transit](Security/03%20Cryptography%20and%20Data%20Protection/02%20Encryption.md#Encryption%20States), including service-to-service communication inside the network.
 
 ## Wireless Network Security Standards
 
@@ -100,9 +100,9 @@ Continuous surveillance of network traffic for security threats and performance 
 
 Network defense can be understood in three complementary categories. The goal is not to rely on only one of them, but to combine them so the network can prevent known attacks, identify early warning signs, and reduce damage when an incident succeeds.
 
-- **Preventive Defense:** Used when a type of attack is already known and there are established controls to reduce the probability of compromise. Firewalls, [segmentation](#Micro-Segmentation), [access control](../../02%20Identity%20and%20Access/02%20Authorization%20and%20Access%20Control.md), [hardening](../../01%20Foundations%20and%20Risk/01%20Security%20Principles.md#System%20Hardening), and patching are preventive because they aim to stop the attack before it succeeds.
-- **Predictive Defense:** Used when there is still no confirmed breach, but there are early indicators, anomalies, or suspicious patterns that suggest a potential attack. This includes behavioral baselines, anomaly monitoring, reconnaissance detection, and systems such as [Intrusion Detection and Prevention](Intrusion%20Detection%20and%20Prevention.md).
-- **Reactive Defense:** Used after the attack has already happened and the focus shifts to containment, impact reduction, service restoration, and learning. This includes isolating compromised systems, preserving evidence, and following formal [Incident Response and Recovery](Incident%20Response%20and%20Recovery.md) procedures.
+- **Preventive Defense:** Used when a type of attack is already known and there are established controls to reduce the probability of compromise. Firewalls, [segmentation](#Micro-Segmentation), [access control](Security/02%20Identity%20and%20Access/02%20Authorization%20and%20Access%20Control.md), [hardening](Security/01%20Foundations%20and%20Risk/01%20Security%20Principles.md#System%20Hardening), and patching are preventive because they aim to stop the attack before it succeeds.
+- **Predictive Defense:** Used when there is still no confirmed breach, but there are early indicators, anomalies, or suspicious patterns that suggest a potential attack. This includes behavioral baselines, anomaly monitoring, reconnaissance detection, and systems such as [Intrusion Detection and Prevention](Security/06%20Security%20Operations%20and%20Governance/Intrusion%20Detection%20and%20Prevention.md).
+- **Reactive Defense:** Used after the attack has already happened and the focus shifts to containment, impact reduction, service restoration, and learning. This includes isolating compromised systems, preserving evidence, and following formal [Incident Response and Recovery](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#Incident%20Response%20Lifecycle) procedures.
 
 In practice, mature network security combines all three approaches. Preventive controls reduce exposure, predictive controls improve detection speed, and reactive controls limit blast radius and support recovery.
 

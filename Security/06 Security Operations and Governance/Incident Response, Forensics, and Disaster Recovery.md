@@ -11,16 +11,16 @@ The core cybersecurity lifecycle transforms "emergency mode" into a structured, 
 2. [**Detect**](#Identification,%20Detection,%20and%20Analysis): Detection involves identifying abnormal behavior patterns across IT assets, including cloud resources and internal networks.
 3. [**Containment**](#Containment): Once a threat is identified, the primary goal is to stop its effects before it causes further damage.
 4. [**Investigate**](#Digital%20Forensics): Investigation, or digital forensics, focuses on discovering and interpreting electronic data to reconstruct past events.
-	- [**Evidence Preservation**](#Evidence%20Preservation%20During%20Incidents): Creating "bit-for-bit" forensic images of affected storage devices while maintaining a strict [**chain of custody**](#Chain%20of%20custody) for legal admissibility.
-	- [**Live Analysis**](#Volatile%20evidence): Extracting volatile data from RAM (like active network connections) before a system is shut down and the evidence is lost.
+	- [**Evidence Preservation**](#4.%20Preservation:%20The%20Race%20Against%20Time): Creating "bit-for-bit" forensic images of affected storage devices while maintaining a strict [**chain of custody**](#3.%20Chain%20of%20Custody:%20The%20Paper%20Trail) for legal admissibility.
+	- [**Live Analysis**](#The%20Forensic%20Dilemma:%20Isolation%20vs.%20Shutdown): Extracting volatile data from RAM (like active network connections) before a system is shut down and the evidence is lost.
 5. [**Recover**](#Recovery): Recovery focuses on returning systems to normal operations safely and with minimal loss.
 6. [**Improve**](#Lessons%20Learned%20and%20Documentation): The lifecycle is only complete when the organization turns the failure into a learning opportunity, for example with [**Post-Mortem Analysis**](#Post-mortem%20analysis) and [**Plan Updates**](#Preventing%20recurrence)
 ### Why organizations need formal plans
 
 Organizations need formal plans because incidents create time pressure, uncertainty, and competing priorities.
-* [Cybersecurity Governance](../01%20Foundations%20and%20Risk/04%20Cybersecurity%20Governance.md) defines who can escalate decisions and lead crisis communications
-* [Risk Management and Threat Modeling](../01%20Foundations%20and%20Risk/02%20Risk%20Management%20and%20Threat%20Modeling.md) helps prioritize the systems and business functions that matter most.
-* Formal plans also support [Data Privacy and Compliance.bkp](Data%20Privacy%20and%20Compliance.md) by documenting notification duties, evidence handling, and recovery accountability so the response is coordinated, defensible, and repeatable.
+* [Cybersecurity Governance](Security/01%20Foundations%20and%20Risk/04%20Cybersecurity%20Governance.md) defines who can escalate decisions and lead crisis communications
+* [Risk Management and Threat Modeling](Security/01%20Foundations%20and%20Risk/02%20Risk%20Management%20and%20Threat%20Modeling.md) helps prioritize the systems and business functions that matter most.
+* Formal plans also support [Data Privacy and Compliance.bkp](Security/06%20Security%20Operations%20and%20Governance/Data%20Privacy%20and%20Compliance.md) by documenting notification duties, evidence handling, and recovery accountability so the response is coordinated, defensible, and repeatable.
 
 ## Events, Incidents, and Disasters
 
@@ -33,13 +33,13 @@ Distinguishing between these three terms is essential for determining the approp
 * **Security Incident**: An incident is a specific type of event that actively disrupts normal operations or violates computer security policies.
 	* The key differentiator between an event and an incident is the degree of severity and the potential risk to the organization.
 	* If the previous example of a login failure escalated into a Distributed Denial of Service (DDoS) attack that blocked access for many users, it would be reclassified as a security incident due to its damaging impact.
-	* See the most [common type of threats](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md).
+	* See the most [common type of threats](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md).
 * **Disaster**: A disaster is a serious event of any nature—natural, physical, or technological—that negatively affects operations and the business life cycle. Unlike a standard incident, a disaster is significant enough to completely disrupt critical business operations for an unmeasured period.
 	- **Natural Disasters**: Events like fires, floods, or pandemics that often require changes to workflow and infrastructure.
 	- **Physical Disasters**: Incidents such as power loss, structural failure, or terrorism that may require relocating personnel and technology.
 	- **Technological Disasters**: Large-scale failures such as ransomware attacks or hardware failures that require a high degree of expertise to mitigate.
 
-While incidents are managed through an **[Incident Response Plan (IRP)](#Incident%20Response%20Plan)**, disasters require a formal [Disaster Recovery Plan (DRP)](#Disaster%20Recovery%20Plan) to regain the use of [critical IT infrastructure](Critical%20Infrastructure%20Security.md) as quickly as possible.
+While incidents are managed through an **[Incident Response Plan (IRP)](#Incident%20Response%20Plan)**, disasters require a formal [Disaster Recovery Plan (DRP)](#Disaster%20Recovery%20Plan%20%28DRP%29) to regain the use of [critical IT infrastructure](Security/05%20Architecture%20and%20Infrastructure%20Security/Critical%20Infrastructure%20Security.md) as quickly as possible.
 
 ## Categories of Security Disasters
 ### Natural disasters
@@ -65,12 +65,12 @@ Technology-driven outage or destructive compromise.
 
 - **High Probability**: These are statistically the most likely disasters an organization will face.
 - **Management Complexity**: They vary in impact and typically require a high level of technical expertise to plan for, control, and mitigate effectively.
-- **Cyberattack Integration**: This category includes a broad range of malicious activities that have become increasingly common and easier to execute, including [Ransomware](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Ransomware), [Phishing](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Phishing), and [Man-in-the-Middle (MitM)](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Man-in-the-Middle%20%28MitM%29) attacks.
+- **Cyberattack Integration**: This category includes a broad range of malicious activities that have become increasingly common and easier to execute, including [Ransomware](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Ransomware), [Phishing](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Phishing), and [Man-in-the-Middle (MitM)](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Man-in-the-Middle%20%28MitM%29) attacks.
 - **Comprehensive Examples**:
-    - **Malware-based Attacks**: [Ransomware](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Ransomware), [Spyware](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Spyware), and [Computer Viruses](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Computer%20Viruses) designed to steal or encrypt data.
-    - **Infrastructure Failures**: [Hardware and Power Failures](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Hardware%20and%20Power%20Failures) and network infrastructure collapses.
-    - **Network Attacks**: [DoS (Denial of Service)](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#DoS%20%28Denial%20of%20Service%29), [DDoS (Distributed Denial of Service)](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#DDoS%20%28Distributed%20Denial%20of%20Service%29), and [Injection Attacks](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Injection%20Attacks) that overwhelm or compromise databases.
-    - **Modern Threats**: [Zero-Day Vulnerabilities](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Zero-Day%20Vulnerabilities), IoT device compromises, and intentional [Insider Threats](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Insider%20Threats).
+    - **Malware-based Attacks**: [Ransomware](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Ransomware), [Spyware](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Spyware), and [Computer Viruses](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Computer%20Viruses) designed to steal or encrypt data.
+    - **Infrastructure Failures**: [Hardware and Power Failures](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Hardware%20and%20Power%20Failures) and network infrastructure collapses.
+    - **Network Attacks**: [DoS (Denial of Service)](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#DoS%20%28Denial%20of%20Service%29), [DDoS (Distributed Denial of Service)](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#DDoS%20%28Distributed%20Denial%20of%20Service%29), and [Injection Attacks](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Injection%20Attacks) that overwhelm or compromise databases.
+    - **Modern Threats**: [Zero-Day Vulnerabilities](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Zero-Day%20Vulnerabilities), IoT device compromises, and intentional [Insider Threats](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Insider%20Threats).
 
 ---
 ## Incident Response Plan
@@ -136,9 +136,9 @@ Effective communication prevents panic and preserves the organization's reputati
 
 The IRP references specialized playbooks that provide step-by-step instructions for common scenarios:
 
-* **[Malware](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Malware) & [Ransomware](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Ransomware)**: Steps for isolating infected segments and restoring from offsite backups.
-* **[DDoS](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#DDoS%20%28Distributed%20Denial%20of%20Service%29) Attacks**: Procedures for filtering malicious traffic and maintaining service availability.
-* **Data Leaks/[Phishing](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Phishing)**: Methods for containing compromised credentials and identifying the extent of data exfiltration.
+* **[Malware](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Malware) & [Ransomware](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Ransomware)**: Steps for isolating infected segments and restoring from offsite backups.
+* **[DDoS](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#DDoS%20%28Distributed%20Denial%20of%20Service%29) Attacks**: Procedures for filtering malicious traffic and maintaining service availability.
+* **Data Leaks/[Phishing](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Phishing)**: Methods for containing compromised credentials and identifying the extent of data exfiltration.
 * **Post-Mortem Analysis**: Standardized procedures for a "lessons learned" meeting to refine the IRP after an incident is resolved.
 ## Incident Response Lifecycle
 
@@ -153,7 +153,7 @@ The lifecycle typically revolves around several core functional goals:
 - **Forensic Preservation**: Balancing the need to stop an attack with the preservation of volatile data (like RAM) necessary for a proper root cause analysis.
 - **Continuous Improvement**: Conducting post-incident reviews to ensure the same vulnerability cannot be exploited twice.
 
-The following sections detail the specific phases of the lifecycle, as defined by industry standards such as the [NIST Cybersecurity Framework](#NIST%20Cybersecurity%20Framework) and [ISO 22301](#ISO%2022301).
+The following sections detail the specific phases of the lifecycle, as defined by industry standards such as the [NIST Cybersecurity Framework](#Standards%20and%20Frameworks) and [ISO 22301](#Standards%20and%20Frameworks).
 
 ## Preparation
 
@@ -168,7 +168,7 @@ The **Preparation** phase is the foundational stage of the Incident Response Lif
 ### Essential Preparatory Activities
 
 - **Defining Scope and Objectives**: Outlining exactly which assets, structures, and services require protection and identifying the critical needs of each department.
-- [**Risk & Impact Analysis**](#Risk%20Analysis%20and%20Business%20Impact%20Analysis): Evaluating potential hazards and quantifying the maximum tolerable downtime through Business Impact Analysis (BIA).
+- [**Risk & Impact Analysis**](#Business%20Impact%20Analysis%20%28BIA%29): Evaluating potential hazards and quantifying the maximum tolerable downtime through Business Impact Analysis (BIA).
 - **Team Assembly**: Appointing a planning commission or a cross-functional IRT that includes security analysts, system administrators, legal counsel, and management.
 - **Management Involvement**: Securing the support and involvement of senior management to coordinate the planning process and ensure it is effective organization-wide.
 - **Preventive Security Measures**: Implementing controls to minimize the likelihood of an incident, such as:
@@ -176,7 +176,7 @@ The **Preparation** phase is the foundational stage of the Incident Response Lif
     - Implementing and constantly updating security patches.
     - Monitoring and logging user and data activity across the network.
     - Encrypting mobile devices and laptops.
-- **Documentation**: Creating a formal [Disaster Recovery Plan](#Disaster%20Recovery%20Plan) (DRP), [Incident Response Plan](#Incident%20Response%20Plan) (IRP) and [**Communication Plan**](#Communication%20Plan) that outline specific responsibilities.
+- **Documentation**: Creating a formal [Disaster Recovery Plan](#Disaster%20Recovery%20Plan%20%28DRP%29) (DRP), [Incident Response Plan](#Incident%20Response%20Plan) (IRP) and [**Communication Plan**](#Communication%20Plan) that outline specific responsibilities.
 	- **Testing**: Evaluate the documentation regularly—at least annually—to ensure all necessary steps are functional.
 - [**Training**](#Standards%20and%20Frameworks): Regularly educating employees on security standards to reduce human error.
 ---
@@ -218,7 +218,7 @@ Malware analysis determines whether a suspicious file or artifact is malicious, 
 - **Dynamic analysis**: When necessary, observe the sample only in an isolated sandbox to identify process, file-system, and network behavior.
 - **Response outcome**: Use the resulting indicators and observed behavior to scope the incident, guide containment and eradication, and escalate advanced reverse engineering to specialist responders when needed.
 
-[NGAV/EDR behavioral detection, cloud sandboxing, quarantine, and automatic host isolation](../05%20Architecture%20and%20Infrastructure%20Security/NGAV,%20EDR,%20and%20XDR.md.md#Behavioral%20Analysis%20and%20Cloud%20Integration) are endpoint capabilities that support this work.
+[NGAV/EDR behavioral detection, cloud sandboxing, quarantine, and automatic host isolation](Security/05%20Architecture%20and%20Infrastructure%20Security/NGAV,%20EDR,%20and%20XDR.md.md#Behavioral%20Analysis%20and%20Cloud%20Integration) are endpoint capabilities that support this work.
 
 ## Containment
 
@@ -388,7 +388,7 @@ To ensure that digital evidence is reliable, credible, and admissible in a profe
 
 Integrity ensures that the evidence analyzed in the lab is an identical replica of the data found at the scene.
 
-- **[Hashing](../03%20Cryptography%20and%20Data%20Protection/03%20Hashing%20and%20Password%20Storage.md#Hash%20Properties%20and%20Common%20Uses)**: Investigators use mathematical algorithms (like SHA-256) to create a "digital fingerprint" of the original drive. If even a single character changes, the hash will fail, signaling that the evidence has been tampered with.
+- **[Hashing](Security/03%20Cryptography%20and%20Data%20Protection/03%20Hashing%20and%20Password%20Storage.md#Hash%20Properties%20and%20Common%20Uses)**: Investigators use mathematical algorithms (like SHA-256) to create a "digital fingerprint" of the original drive. If even a single character changes, the hash will fail, signaling that the evidence has been tampered with.
 - **Write Blockers**: During collection, specialized hardware is used to prevent the investigator's computer from accidentally writing any data back to the original device.
 
 #### 2. Authenticity: Proving the Source
@@ -520,7 +520,7 @@ Business continuity plans (BCP) are primarily business-oriented, focusing on how
 
 **Note on Workarounds vs. Recovery:** A clear distinction must be made between **continuity workarounds** and **technical recovery milestones**:
 - Continuity workarounds are designed to allow the business to function in a degraded state temporarily.
-- In contrast, technical recovery milestones—often defined within a **[Disaster Recovery Plan (DRP)](#Disaster%20Recovery%20Plan%20(DRP))**—dictate the specific sequence and timing for bringing actual IT systems back online.
+- In contrast, technical recovery milestones—often defined within a **[Disaster Recovery Plan (DRP)](#Disaster%20Recovery%20Plan%20%28DRP%29)**—dictate the specific sequence and timing for bringing actual IT systems back online.
 
 ## Business Impact Analysis (BIA)
 

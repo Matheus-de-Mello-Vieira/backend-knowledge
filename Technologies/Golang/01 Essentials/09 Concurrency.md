@@ -609,7 +609,7 @@ Most Go code should use explicit control flow, `defer`, `context`, channels, and
 
 ### Object-lifetime hooks
 
-`defer` releases a resource at a known control-flow boundary. By contrast, [the runtime's cleanup mechanisms](../99%20Misc/Go%20Internals.md#Finalizers%20and%20cleanups) depend on garbage-collector reachability, so they are fallback mechanisms rather than deterministic resource management.
+`defer` releases a resource at a known control-flow boundary. By contrast, [the runtime's cleanup mechanisms](Technologies/Golang/99%20Misc/Go%20Internals.md#Finalizers%20and%20cleanups) depend on garbage-collector reachability, so they are fallback mechanisms rather than deterministic resource management.
 
 - **`runtime.AddCleanup` (Go 1.24+):** Attaches `cleanup(arg)` to an object. After the object becomes unreachable, the runtime may run the cleanup in a separate goroutine. The cleanup is not guaranteed to run before program exit, so resource-owning types still need an explicit, appropriately scoped `Close`.
 - **`runtime.Cleanup.Stop`:** Cancels a cleanup that has not already been queued. Keep the original object reachable through the call when cancellation must take effect.

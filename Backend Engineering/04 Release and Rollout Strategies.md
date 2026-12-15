@@ -23,7 +23,7 @@ The core goals center around minimizing risk, maintaining visibility, and ensuri
 - **Balance speed of delivery against confidence and cost:** An effective rollout process finds the sweet spot between deploying features quickly to stay competitive, building enough automated testing and infrastructure to be confident in the code's stability, and avoiding unnecessarily expensive or overly complex deployment pipelines.
 ## Prerequisites for Safe Rollouts
 	
-* [05 Observability](05%20Observability.md)
+* [05 Observability](Backend%20Engineering/05%20Observability.md)
 	* Health checks, alerts, and service-level indicators.
 	- Request tracing, metrics, structured logs, and dashboards.
 * Versioned deployments and automated rollback hooks

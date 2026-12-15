@@ -1,6 +1,6 @@
 # Redis Search
 
-Redis Search adds **secondary indexes** over [Hashes](../02%20Data%20Types/Hashes.md) and [JSON documents](../02%20Data%20Types/JSON.md). Instead of retrieving a value only by its exact Redis key, applications query indexed fields to find matching documents.
+Redis Search adds **secondary indexes** over [Hashes](Databases/Engines/Redis/02%20Data%20Types/Hashes.md) and [JSON documents](Databases/Engines/Redis/02%20Data%20Types/JSON.md). Instead of retrieving a value only by its exact Redis key, applications query indexed fields to find matching documents.
 
 A **document** is a hash or JSON value identified by its Redis key, such as `product:123`. Documents contain multiple fields and do not need identical field sets. The source value remains in Redis; the search index is an additional structure built from selected fields, not a replacement for that value.
 

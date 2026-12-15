@@ -136,7 +136,7 @@ Instead of letting a program see the actual physical hardware, the OS provides e
 
 - **The MMU Interception (Security & Isolation):** When a program attempts to execute a command at a specific virtual address, a hardware component inside the CPU core called the **Memory Management Unit (MMU)** intercepts the request. Because of this constant translation layer, every program operates under the illusion that it has the computer's memory entirely to itself. This completely prevents address conflicts and secures the data of individual applications from spying or corruption.
 
-The process's virtual address space also distinguishes ordinary application mappings from privileged kernel mappings. Page-table permissions prevent user-mode code from accessing privileged mappings even when they are present in that address-space layout. [User and kernel space](09%20Kernel%20and%20User%20Space.md#Privilege%20Boundary) explains how that memory-protection boundary combines with CPU privilege modes and system calls.
+The process's virtual address space also distinguishes ordinary application mappings from privileged kernel mappings. Page-table permissions prevent user-mode code from accessing privileged mappings even when they are present in that address-space layout. [User and kernel space](Operating%20Systems/09%20Kernel%20and%20User%20Space.md#Privilege%20Boundary) explains how that memory-protection boundary combines with CPU privilege modes and system calls.
 
 ### Common Address-Space Mappings
 
@@ -214,7 +214,7 @@ While increasing the page size can reduce the total number of required entries�
 
 #### Multi-Level Paging as a Sparse Radix Tree
 
-Multi-level paging solves the sparsity problem by splitting the VPN into smaller indexes and organizing the mappings using the same mechanism as a [Radix Tree](../Data%20Structures.md#Radix%20Tree).
+Multi-level paging solves the sparsity problem by splitting the VPN into smaller indexes and organizing the mappings using the same mechanism as a [Radix Tree](Data%20Structures.md#Radix%20Tree).
 
 Each group of VPN bits selects an entry at one level of the hierarchy. That entry either points to the next page-table level or indicates that no mappings exist for the entire virtual-address range represented by that branch.
 
@@ -913,7 +913,7 @@ The page-table data-structure update itself is bounded by the hierarchy depth, b
 Because the OS controls the map, it can intentionally point multiple virtual pages from entirely different programs to the exact _same_ physical page. This solves the shared memory nightmare, enabling instant, secure Inter-Process Communication (IPC) without the programs ever needing to coordinate physical addresses.
 
 - **Deduplicating Executables:** If you spin up ten instances of the exact same program, the OS does not copy the binary into RAM ten times. It loads the read-only code and fixed data sections into physical memory just once, and maps the virtual pages of all ten processes to those exact same physical frames.
-- **[Shared Libraries](Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Dynamic%20Linking) (`.so` / `.dll`):** Standard libraries such as C's `libc` can be mapped into multiple processes. Each process retains a separate virtual address space, while compatible read-only library mappings can refer to the same physical frames.
+- **[Shared Libraries](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Dynamic%20Linking) (`.so` / `.dll`):** Standard libraries such as C's `libc` can be mapped into multiple processes. Each process retains a separate virtual address space, while compatible read-only library mappings can refer to the same physical frames.
 - **Threads vs. Processes:** This highlights the core difference in concurrency: while separate processes have independent Page Tables (isolated memory), multi-threading works by spawning execution threads that utilize the _exact same Page Table_, giving them native, shared access to the entire virtual address space.
 - **Process Forking & Copy-on-Write (CoW):** When a program spawns a child process using the `fork()` system call, the OS does not waste time copying the gigabytes of physical RAM. Instead, it instantly duplicates the _Page Table_, pointing the child to the exact same physical pages as the parent, and temporarily marks them as Read-Only. The exact millisecond either process attempts to modify a variable, the MMU triggers a fault, and the OS creates a private, independent 4KB copy of _just that specific page_.
     - **Backend Architecture:** Modern infrastructure relies entirely on these OS tricks. Databases like PostgreSQL allocate massive shared memory buffers so all isolated worker processes can read the exact same database cache. Proxies like NGINX use `fork()` to spawn worker processes, relying entirely on Copy-on-Write to instantly boot new workers without duplicating the massive master configuration data in physical RAM.
@@ -922,10 +922,10 @@ Because the OS controls the map, it can intentionally point multiple virtual pag
 > You don't have to guess how the OS is routing your memory. You can physically look at the active virtual memory map for any running process in Linux by reading the file at [`/proc/[pid]/maps`](06%20Storage%20Management.md#%60/proc%60%20%E2%80%94%20Process%20and%20Kernel%20Information). It will show you the exact virtual address boundaries where your shared libraries, heap, and stack have been parachuted into your application!
 <!-- -->
 > [!example] Python’s `None` and the Copy-on-Write Penalty
-> An interesting case related to it is how Python’s reference-counting singletons (`None`, `True`, `False`) silently defeated Copy-on-Write in multi-process deployments: every assignment to `None` incremented its refcount, triggering CoW faults that forced the OS to duplicate memory pages across worker processes. Python fixed this with [immortal objects](../Technologies/Python/Python%20Internals.md#Interning%20and%20immortality).
+> An interesting case related to it is how Python’s reference-counting singletons (`None`, `True`, `False`) silently defeated Copy-on-Write in multi-process deployments: every assignment to `None` incremented its refcount, triggering CoW faults that forced the OS to duplicate memory pages across worker processes. Python fixed this with [immortal objects](Technologies/Python/Python%20Internals.md#Interning%20and%20immortality).
 <!-- -->
 > [!example] Redis snapshots: copying eagerly versus copying on write
-> Redis needs a stable dataset view for [background snapshotting](../Databases/Engines/Redis/05%20Architecture%20and%20Reliability/Persistence.md#RDB%20Snapshots) while continuing to process updates.
+> Redis needs a stable dataset view for [background snapshotting](Databases/Engines/Redis/05%20Architecture%20and%20Reliability/Persistence.md#RDB%20Snapshots) while continuing to process updates.
 >
 > - **Naive approach—pause processing:** Serialize the live dataset while preventing changes. This preserves a stable view, but requests wait for the save to finish.
 > - **Eager-copy approach:** Copy the entire dataset for a background worker first. Saving then proceeds independently, but creating the copy requires upfront time and memory proportional to the dataset.
@@ -970,7 +970,7 @@ To understand why this matters, think of the CPU and RAM as a frontend and backe
 
 - **The Concept:** If a program accesses a specific memory address, there is a very high probability it will access the immediately adjacent memory addresses next.
 - **The Benefit:** Because CPUs fetch data in cache lines, sequential accesses can reuse a line that was fetched for a previous access. These cache hits have lower latency than fetching the same data from RAM.
-- **Where it Applies:** Arrays (on the [Heap](02%20The%20Anatomy%20of%20a%20Process.md#The%20Heap) and [static storage](02%20The%20Anatomy%20of%20a%20Process.md#Static%20Storage%20in%20a%20Process)) and sequential local variables (packed tightly on the [Stack](02%20The%20Anatomy%20of%20a%20Process.md#The%20Stack)) can be processed with fewer cache misses than scattered data.
+- **Where it Applies:** Arrays (on the [Heap](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#The%20Heap) and [static storage](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Static%20Storage%20in%20a%20Process)) and sequential local variables (packed tightly on the [Stack](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#The%20Stack)) can be processed with fewer cache misses than scattered data.
 
 > [!example] Sequential Reads
 >
@@ -1075,12 +1075,12 @@ While saving memory footprint is good, prioritizing CPU cache efficiency is ofte
 
 > **Optimization 1: Spatial Locality (Ignoring the Size Rule)**
 > If variables are frequently accessed together in the same loop (e.g., `x_velocity` and `y_velocity`), they should be placed next to each other in the struct—even if it means intentionally wasting a few bytes of padding. This guarantees one cache fetch brings all necessary data to the CPU, preventing expensive secondary memory reads.
-> **Optimization 2: Preventing [False Sharing](04%20Inside%20The%20CPU.md#The%20Developer%20Trap:%20False%20Sharing) (Intentional Wasting)**
+> **Optimization 2: Preventing [False Sharing](Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Developer%20Trap:%20False%20Sharing) (Intentional Wasting)**
 > In multithreaded environments, if Thread A modifies `Var1` and Thread B modifies `Var2`, placing them on the _same_ 64-byte cache line will cause the CPU cores to constantly invalidate each other's caches, severely degrading performance. Engineers will intentionally insert large blocks of padding (e.g., `char padding[64];`) between these variables to force them onto separate cache lines. Se more at
 
 ### Direct Memory Access (DMA)
 
-As described in the physical [RAM](03%20Memory%20Management.md#RAM), memory access is highly complex. Normally, if the system needs to copy a large block of data from the hard drive into RAM (or send a file out to the Network Interface Card), the CPU has to act as the middleman. It reads the data from the disk into its own internal registers, and then writes it back out to the RAM.
+As described in the physical [RAM](Operating%20Systems/03%20Memory%20Management.md#RAM), memory access is highly complex. Normally, if the system needs to copy a large block of data from the hard drive into RAM (or send a file out to the Network Interface Card), the CPU has to act as the middleman. It reads the data from the disk into its own internal registers, and then writes it back out to the RAM.
 
 For small transfers, CPU-mediated copying may be appropriate. For large transfers, using the CPU as an intermediary consumes cycles and memory bandwidth that could otherwise be used for computation.
 
@@ -1113,7 +1113,7 @@ Because traditional Direct Memory Access (DMA) operates purely on physical addre
 - **Bypassing the Operating System:** Because the malicious device talks directly to the physical RAM via the DMA controller, the Operating System is completely blind to the attack. The OS cannot log the event, antivirus software cannot scan it, and lock screens cannot block it.
 - **The Impact (Total System Compromise):**
        - **Key Extraction:** The attacker can instruct the device to silently read the physical memory to find full-disk encryption keys (like BitLocker or FileVault) or plain-text passwords stored in RAM.
-    - **Code Injection:** The device can overwrite kernel memory space to inject a malicious [rootkits](../Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Rootkits) or instantly disable the operating system's lock screen password check.
+    - **Code Injection:** The device can overwrite kernel memory space to inject a malicious [rootkits](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md#Rootkits) or instantly disable the operating system's lock screen password check.
 
 To prevent someone from completely compromising a locked laptop just by plugging a rogue device into a Thunderbolt port, hardware and software engineers had to combine forces:
 - **The Hardware Sandbox (IOMMU):** As mentioned earlier, the IOMMU (Input/Output Memory Management Unit) acts as a bouncer for hardware devices. Instead of letting a Thunderbolt device see raw physical RAM, the IOMMU forces the device to use virtual addresses. If the malicious device tries to read memory outside its strictly assigned sandbox, the IOMMU blocks the request at the hardware level.
@@ -1123,7 +1123,7 @@ To prevent someone from completely compromising a locked laptop just by plugging
 
 Memory PSI ([`/proc/pressure/memory`](06%20Storage%20Management.md#%60/proc%60%20%E2%80%94%20Process%20and%20Kernel%20Information)) measures the time threads spend stalled waiting for the OS to organize RAM—such as waiting for page faults, page reclaims, or swapping to disk. It goes beyond simply asking "How much RAM is free?" by measuring actual performance degradation.
 
-Unlike the [CPU](04%20Inside%20The%20CPU.md#CPU%20Pressure%20Stall%20Information), Memory PSI tracks two distinct metrics:
+Unlike the [CPU](Operating%20Systems/04%20Inside%20The%20CPU.md#CPU%20Pressure%20Stall%20Information), Memory PSI tracks two distinct metrics:
 
 - **`some` (Partial Starvation):** At least one thread is stalled waiting for memory operations, but the CPU is still executing other threads. The system is "thrashing" slightly (swapping or clearing page cache), which hurts latency, but the app is surviving.
 - **`full` (Total Lockup):** **ALL** runnable threads are stalled waiting for memory. The CPU has absolutely no work to do and is sitting idle.

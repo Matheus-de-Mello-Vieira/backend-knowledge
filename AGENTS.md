@@ -170,7 +170,7 @@ Repository mutation requires explicit user intent. Conceptual questions, searche
 - Do not invent versions, figures, limits, commands, paths, quotations, or implementation details.
 - Qualify claims that vary by platform, version, implementation, jurisdiction, or context.
 - Preserve valid internal links and create new links only when the destination is known to exist.
-- Use paths relative to the current note and update affected links or anchors when moving content.
+- Use vault-root-relative paths for internal Markdown links, with spaces encoded as `%20` and commas kept literal in paths and heading anchors; update affected links or anchors when moving content.
 - Preserve useful existing content. Integrate missing explanations where the reader first needs them, then remove nearby repetition or contradiction.
 - Preserve supported technical claims, relationships, qualifiers, examples, and scope during structural rewrites; source paragraphing, list structure, labels, grouping, and taxonomy are not fidelity requirements when a different representation preserves the knowledge more accurately.
 - Make the smallest coherent edit that resolves the request **after** determining the correct conceptual home.

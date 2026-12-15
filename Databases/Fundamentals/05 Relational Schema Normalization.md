@@ -11,7 +11,7 @@ A **functional dependency** `X → Y` means that, in every valid instance of a r
 For example, `course_id → course_title` states that a course identifier determines one course title. Several courses may share a title; the reverse dependency does not follow.
 
 - **Superkey:** An attribute set that functionally determines every attribute of the relation.
-- **[Candidate key](04%20Relational%20Model.md#Keys%20and%20Referential%20Integrity):** A minimal superkey: removing any attribute makes it cease to be a superkey. Any candidate key is eligible to be selected as the primary key; normalization considers all candidate keys, not only the selected one.
+- **[Candidate key](Databases/Fundamentals/04%20Relational%20Model.md#Keys%20and%20Referential%20Integrity):** A minimal superkey: removing any attribute makes it cease to be a superkey. Any candidate key is eligible to be selected as the primary key; normalization considers all candidate keys, not only the selected one.
 - **Prime attribute:** An attribute belonging to at least one candidate key. A **non-prime attribute** belongs to none.
 - **Trivial dependency:** A dependency whose right-hand attributes are already contained in its left-hand set, such as `{student_id, course_id} → course_id`. It adds no constraint beyond agreement on the determinant itself.
 - **Extraneous determinant attribute:** An attribute in the left-hand side of a dependency that can be removed without changing the dependencies implied by the full set. For `X → A`, an attribute `b ∈ X` is extraneous when replacing that dependency with `(X − {b}) → A` leaves the set equivalent.

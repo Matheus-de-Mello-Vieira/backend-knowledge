@@ -2,9 +2,9 @@
 
 **Distributed transaction isolation** constrains concurrent transactions whose reads and writes span database partitions. A partition is a subset of the data managed separately; replication creates copies of that data. Cross-partition isolation requires a coherent transaction history, not merely correct concurrency control within each partition.
 
-- **Atomic commit:** All participants agree whether a transaction commits or aborts. [Distributed atomic commit](06%20Distributed%20Transactions.md) prevents a transaction from committing on only some participants.
-- **Isolation:** Reads and conflicts across those participants obey the promised [isolation level](02%20Transaction%20Isolation.md). An all-or-nothing outcome does not by itself prevent incompatible concurrent decisions.
-- **Real-time ordering:** [Strict serializability](03%20Read%20Consistency.md#Validity%2C%20Isolation%2C%20and%20Freshness) additionally requires the serial transaction order to respect non-overlapping transactions in real time. Serializability alone does not impose this freshness condition.
+- **Atomic commit:** All participants agree whether a transaction commits or aborts. [Distributed atomic commit](Databases/Fundamentals/06%20Distributed%20Transactions.md) prevents a transaction from committing on only some participants.
+- **Isolation:** Reads and conflicts across those participants obey the promised [isolation level](Databases/Fundamentals/02%20Transaction%20Isolation.md). An all-or-nothing outcome does not by itself prevent incompatible concurrent decisions.
+- **Real-time ordering:** [Strict serializability](Databases/Fundamentals/03%20Read%20Consistency.md#Validity,%20Isolation,%20and%20Freshness) additionally requires the serial transaction order to respect non-overlapping transactions in real time. Serializability alone does not impose this freshness condition.
 
 Two transactions might each have an atomic outcome yet jointly violate an invariant because both acted on outdated reads. Conversely, assigning both transactions an ordered timestamp does not establish that every participant durably accepted their outcomes.
 
@@ -12,7 +12,7 @@ Two transactions might each have an atomic outcome yet jointly violate an invari
 
 A transaction reading several partitions needs a view permitted by its isolation contract. Independently reading each partition's latest available value does not establish a transaction-wide snapshot: another transaction might commit between the reads, or one replica might lag behind another.
 
-With [MVCC](02%20Transaction%20Isolation.md#Multi-Version%20Concurrency%20Control), partitions retain multiple versions. A distributed snapshot uses a common visibility boundary, such as a read timestamp, to select compatible committed versions across partitions. The timestamp identifies the intended view; the read protocol must establish that the selected data is safe to return.
+With [MVCC](Databases/Fundamentals/02%20Transaction%20Isolation.md#Multi-Version%20Concurrency%20Control), partitions retain multiple versions. A distributed snapshot uses a common visibility boundary, such as a read timestamp, to select compatible committed versions across partitions. The timestamp identifies the intended view; the read protocol must establish that the selected data is safe to return.
 
 - **Committed visibility:** A reader must resolve or wait for relevant provisional writes rather than treating every stored version as committed.
 - **Snapshot completeness:** A partition must establish that no still-unresolved transaction will subsequently commit a version belonging in the requested snapshot. A replica also needs the necessary updates applied locally.
@@ -23,7 +23,7 @@ These conditions distinguish choosing a snapshot from making that snapshot avail
 ### Read-Only and Read-Write Transactions
 
 - **Read-only transaction:** Has no writes to atomically commit across participants, but its reads still require a coherent view. A safe MVCC snapshot permits reads without locking against newer writes. Whether a read waits depends on snapshot availability and the requested freshness, not simply on being read-only. Spanner's timestamped read-only transactions illustrate this distinction. [Spanner paper](https://www.usenix.org/system/files/conference/osdi12/osdi12-final-16.pdf)
-- **Read-write transaction:** Also needs its decisions to remain valid relative to concurrent transactions. Under distributed [snapshot isolation](02%20Transaction%20Isolation.md#Snapshot%20Isolation), a coherent snapshot and write-conflict detection still permit **write skew**: transactions read overlapping facts but update different items, even when those items reside on different partitions. Serializable isolation must prevent incompatible dependency cycles rather than only simultaneous writes to the same key. [Berenson et al.](https://15721.courses.cs.cmu.edu/spring2019/papers/02-transactions/p1-berenson.pdf)
+- **Read-write transaction:** Also needs its decisions to remain valid relative to concurrent transactions. Under distributed [snapshot isolation](Databases/Fundamentals/02%20Transaction%20Isolation.md#Snapshot%20Isolation), a coherent snapshot and write-conflict detection still permit **write skew**: transactions read overlapping facts but update different items, even when those items reside on different partitions. Serializable isolation must prevent incompatible dependency cycles rather than only simultaneous writes to the same key. [Berenson et al.](https://15721.courses.cs.cmu.edu/spring2019/papers/02-transactions/p1-berenson.pdf)
 
 ## Concurrency Control Across Partitions
 
@@ -43,7 +43,7 @@ For transactions spanning partitions, the rule applies across all their locks, n
 - **Commit coupling:** A prepared participant that still holds locks continues blocking conflicts while the outcome is unresolved. Network delay therefore extends lock holding beyond local execution time.
 
 > [!warning] Two different “two-phase” protocols
-> 2PL governs conflicting access; [two-phase commit](06%20Distributed%20Transactions.md) governs agreement on commit or abort. Acquiring a distributed lock is not automatically 2PL, and completing 2PC is not automatically serializable isolation.
+> 2PL governs conflicting access; [two-phase commit](Databases/Fundamentals/06%20Distributed%20Transactions.md) governs agreement on commit or abort. Acquiring a distributed lock is not automatically 2PL, and completing 2PC is not automatically serializable isolation.
 
 ### MVCC and Optimistic Validation
 

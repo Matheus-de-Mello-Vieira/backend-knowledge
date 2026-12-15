@@ -93,7 +93,7 @@ graph TD
      * `255.255.255.0 & 192.168.1.3 = 192.168.1.0`
      * `255.255.255.0 & 192.168.1.2 = 192.168.1.0`
      * Both equals, so they belongs on the same subnets
-  2) When the source and destination are on the same subnet, they communicate through the [switch](../02%20Network%20Components.md#The%20Switch) using MAC addresses.
+  2) When the source and destination are on the same subnet, they communicate through the [switch](Networking/02%20Network%20Components.md#The%20Switch) using MAC addresses.
 * Host `192.168.1.3` wants to talk to `192.168.2.2`
   1) `192.168.1.3` applies subnet mask to itself and the destination IP `192.168.2.2`
      * `255.255.255.0 & 192.168.1.3 = 192.168.1.0`

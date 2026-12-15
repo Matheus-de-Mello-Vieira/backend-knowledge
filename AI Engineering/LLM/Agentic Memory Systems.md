@@ -4,7 +4,7 @@ Large Language Models (LLMs) are exceptionally powerful reasoning engines, but f
 
 > [!note] Design Boundary
 >
-> Use [**Context Engineering**](Context%20Engineering.md#Context%20Engineering) when the main problem is prompt composition, token budgeting, compression, retrieval selection, or context isolation.
+> Use [**Context Engineering**](AI%20Engineering/LLM/Context%20Engineering.md#Context%20Engineering) when the main problem is prompt composition, token budgeting, compression, retrieval selection, or context isolation.
 >
 > Use **Agentic Memory Systems** when the main problem is how an agent stores, updates, retrieves, and coordinates memory beyond the context window.
 
@@ -18,13 +18,13 @@ Building a durable memory architecture solves three primary engineering problems
 * **Selective Recall:** Allows the system to retrieve only the specific, relevant data fragments needed for a given task, rather than wastefully pinning the entire system history into the prompt.
 * **Stateful Behavior:** Transforms the agent from a stateless request handler into a dynamic entity that can continuously update and refine its internal knowledge base over time.
 
-*(Note: For techniques on prompt assembly, compression, and context budgeting, refer to your notes on [Context Engineering](Context%20Engineering.md).)*
+*(Note: For techniques on prompt assembly, compression, and context budgeting, refer to your notes on [Context Engineering](AI%20Engineering/LLM/Context%20Engineering.md).)*
 
 ## The Operating System Mental Model
 
 **Agentic memory behaves like application-level virtual memory for a stateless model.** The model's context window is the scarce execution workspace, while the surrounding agent runtime acts as the memory manager that decides what stays resident, what gets evicted, and what must be fetched back from slower storage.
 
-The useful comparison is not raw RAM alone, but the full virtual-memory stack from [Memory Management](../../Operating%20Systems/03%20Memory%20Management.md): RAM pressure, page tables, page faults, swapping, locality, and isolation.
+The useful comparison is not raw RAM alone, but the full virtual-memory stack from [Memory Management](Operating%20Systems/03%20Memory%20Management.md): RAM pressure, page tables, page faults, swapping, locality, and isolation.
 
 * **Context Window as RAM / Resident Set:** The active prompt is the only memory directly visible during inference. Like physical RAM, it is fast, scarce, and expensive. Anything needed for immediate reasoning must be resident before the model can use it.
 * **Core Memory as Pinned Pages:** Stable user preferences, active goals, and critical constraints behave like pinned pages that should not be casually evicted. They consume precious context space, so the system must keep them compact and high-signal.
@@ -43,7 +43,7 @@ Durable memories persist beyond the current execution, allowing an agent to evol
 
 > [!note] **Architectural Distinction**
 > 
-> [Scratchpads](Context%20Engineering.md#Scratchpads) represent temporary, session-scoped working state used for immediate context engineering. Durable memory begins when state must survive beyond the current task and become searchable, editable, and reusable across future interactions.
+> [Scratchpads](AI%20Engineering/LLM/Context%20Engineering.md#Scratchpads) represent temporary, session-scoped working state used for immediate context engineering. Durable memory begins when state must survive beyond the current task and become searchable, editable, and reusable across future interactions.
 
 ### Why Durable Memories Matter
 

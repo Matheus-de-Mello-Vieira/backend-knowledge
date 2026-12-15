@@ -4,7 +4,7 @@
 
 The Go runtime is implementation-provided code and state linked into a Go executable. After the operating system loads the process and transfers control to its entry point, the runtime initializes Go-specific state and ultimately invokes `main.main`. It remains active while the program runs, supplying mechanisms required beyond the program's compiled instructions.
 
-The runtime operates inside an operating-system process; it is neither the operating system nor an interpreter or virtual machine. Go code is compiled to native instructions, while the runtime coordinates those instructions with [operating-system threads](../../../Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads), memory, timers, signals, and I/O. In particular, it schedules [goroutines](../../../Operating%20Systems/05%20Process%20Management.md#User-Space%20Threads%20%28Green%20Threads%20%26%20Coroutines%29), manages their movable stacks and heap allocation, performs garbage collection, parks and readies blocked work, and integrates pollable network I/O with scheduling. These mechanisms make lightweight concurrency and automatic memory management practical without changing Go's language-level semantics.
+The runtime operates inside an operating-system process; it is neither the operating system nor an interpreter or virtual machine. Go code is compiled to native instructions, while the runtime coordinates those instructions with [operating-system threads](Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads), memory, timers, signals, and I/O. In particular, it schedules [goroutines](Operating%20Systems/05%20Process%20Management.md#User-Space%20Threads%20%28Green%20Threads%20%26%20Coroutines%29), manages their movable stacks and heap allocation, performs garbage collection, parks and readies blocked work, and integrates pollable network I/O with scheduling. These mechanisms make lightweight concurrency and automatic memory management practical without changing Go's language-level semantics.
 
 The implementation details below are pinned to the upstream `gc` compiler and runtime in Go 1.26.6, at commit `1ea5a71ad8ceb7b9f16b4b6f8ea4739a4327dd6e`. Internal layouts, scheduling policies, and performance heuristics are implementation details. Programs rely on the Go specification and documented APIs; language-level guarantees are identified separately where they matter.
 
@@ -12,9 +12,9 @@ The implementation details below are pinned to the upstream `gc` compiler and ru
 
 ### SSA lowering and executable metadata
 
-The compiler lowers typed Go through static single assignment (SSA), an intermediate representation in which each computed value is assigned once, into machine code. Alongside instructions, it emits metadata that maps program counters and stack locations to live Go pointers and identifies safe points where execution state is inspectable. The linker combines package code with the runtime and preserves the resulting function, pointer-map, stack-map, and relocation metadata. The resulting executable relies on object-file, loader, and [ABI mechanics](../../../Operating%20Systems/Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#ABI%20and%20Separate%20Compilation).
+The compiler lowers typed Go through static single assignment (SSA), an intermediate representation in which each computed value is assigned once, into machine code. Alongside instructions, it emits metadata that maps program counters and stack locations to live Go pointers and identifies safe points where execution state is inspectable. The linker combines package code with the runtime and preserves the resulting function, pointer-map, stack-map, and relocation metadata. The resulting executable relies on object-file, loader, and [ABI mechanics](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#ABI%20and%20Separate%20Compilation).
 
-That metadata lets the runtime find pointers, copy stacks, unwind panics, construct profiles, and print stack traces without treating arbitrary machine words as pointers. The broader [language-runtime model](../../../Operating%20Systems/Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Runtime%20Environments) separates this responsibility from the standard library and the operating system.
+That metadata lets the runtime find pointers, copy stacks, unwind panics, construct profiles, and print stack traces without treating arbitrary machine words as pointers. The broader [language-runtime model](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Runtime%20Environments) separates this responsibility from the standard library and the operating system.
 
 ### Internal ABI and call metadata
 
@@ -39,13 +39,13 @@ The scheduler maps many goroutines onto operating-system threads through the fol
 
 The components have distinct responsibilities rather than being analogues of OS process structures.
 
-- **G — goroutine:** A goroutine's execution state: stack bounds, status, saved scheduling context such as [SP](../../../Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Stack%20Pointer%20%28sp%29) and [PC](../../../Operating%20Systems/04%20Inside%20The%20CPU.md#Registers), waiting reason, and links to structures on which it waits. A `g` is not a [PCB](../../../Operating%20Systems/05%20Process%20Management.md#The%20Process%20Control%20Block%20%28PCB%29) or a complete architectural register file.
+- **G — goroutine:** A goroutine's execution state: stack bounds, status, saved scheduling context such as [SP](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Stack%20Pointer%20%28sp%29) and [PC](Operating%20Systems/04%20Inside%20The%20CPU.md#Registers), waiting reason, and links to structures on which it waits. A `g` is not a [PCB](Operating%20Systems/05%20Process%20Management.md#The%20Process%20Control%20Block%20%28PCB%29) or a complete architectural register file.
 - **M — machine:** An OS thread plus runtime state. Each M has a system stack represented by `g0`; `gsignal` is a separate runtime G and stack used while that M handles a delivered signal.
 - **P — logical processor:** Permission and per-processor runtime state needed to execute ordinary Go code: a run queue, allocator cache, timers, GC-worker state, and related caches. A P is neither a CPU nor permanently attached to one.
 
 During bootstrap, the runtime creates the initial M (`m0`), its system G (`g0`), and the initial Ps before it can schedule ordinary Go code.
 
-An M needs a P to execute ordinary Go code, and a P executes at most one G at a time. An M can exist without a P while it blocks in a syscall or performs runtime or foreign work. `GOMAXPROCS` limits the number of Ps that execute Go code concurrently, not the number of goroutines or OS threads. On Linux, Go 1.25's defaults can account for [cgroup CPU-bandwidth limits](../../../Operating%20Systems/10%20Virtualization%20and%20Containerization.md#Cgroups:%20Resource%20Governance) and update as limits change; configuration can override that default, and the policy does not create CPU affinity.
+An M needs a P to execute ordinary Go code, and a P executes at most one G at a time. An M can exist without a P while it blocks in a syscall or performs runtime or foreign work. `GOMAXPROCS` limits the number of Ps that execute Go code concurrently, not the number of goroutines or OS threads. On Linux, Go 1.25's defaults can account for [cgroup CPU-bandwidth limits](Operating%20Systems/10%20Virtualization%20and%20Containerization.md#Cgroups:%20Resource%20Governance) and update as limits change; configuration can override that default, and the policy does not create CPU affinity.
 
 #### Runtime scheduler control paths
 
@@ -60,13 +60,13 @@ The scheduler uses internal runtime functions to make these execution-state tran
 
 #### Goroutine creation and G reuse
 
-A finished [G](#G%2C%20M%2C%20and%20P) enters the terminal `_Gdead` state before its record is put on a free list for reuse; it no longer represents executing work. Each [P](#G%2C%20M%2C%20and%20P) keeps a local free cache of `_Gdead` records. If that cache is empty and the shared global free cache has records, the runtime refills the local cache in a batch. If neither cache supplies a record, it allocates a new G.
+A finished [G](#G,%20M,%20and%20P) enters the terminal `_Gdead` state before its record is put on a free list for reuse; it no longer represents executing work. Each [P](#G,%20M,%20and%20P) keeps a local free cache of `_Gdead` records. If that cache is empty and the shared global free cache has records, the runtime refills the local cache in a batch. If neither cache supplies a record, it allocates a new G.
 
 A [`go` statement](../01%20Essentials/09%20Concurrency.md#Goroutine) is lowered to `newproc`, which calls the lower-level helper `newproc1`. It obtains a reusable G or allocates one, supplies a starting stack, and configures its initial execution context. When the goroutine function returns, that context continues through `goexit`, the runtime's goroutine-exit path. For an ordinary `go` statement, `newproc1` returns the configured G in the runnable state.
 
 #### Runnable queues and work discovery
 
-`newproc` preferentially places a new [G](#G%2C%20M%2C%20and%20P) in `runnext`, the current [P](#G%2C%20M%2C%20and%20P)'s single-G priority slot. Otherwise it enters that P's regular local run queue. `wakep` may arrange for another [M](#G%2C%20M%2C%20and%20P) to execute runnable work. `runnext` reduces handoff latency; it does not promise immediate execution.
+`newproc` preferentially places a new [G](#G,%20M,%20and%20P) in `runnext`, the current [P](#G,%20M,%20and%20P)'s single-G priority slot. Otherwise it enters that P's regular local run queue. `wakep` may arrange for another [M](#G,%20M,%20and%20P) to execute runnable work. `runnext` reduces handoff latency; it does not promise immediate execution.
 
 Each P has its own `runnext` slot and a local run queue whose current capacity is 256. `runnext` and the regular queue are separate: a G placed in an empty `runnext` slot does not consume a regular-queue entry. When a `runnext` placement replaces an existing G, the displaced G is enqueued on the regular queue instead.
 
@@ -90,10 +90,10 @@ Some checks restart the search when they make work available. A local-queue over
 
 #### Parking, readying, syscalls, and timers
 
-Parking is the common transition for a [G](#G%2C%20M%2C%20and%20P) that cannot proceed. It records a wait state and calls `gopark`; the [M](#G%2C%20M%2C%20and%20P) switches through `g0` to the scheduler, and the [P](#G%2C%20M%2C%20and%20P) can run another G. The responsible subsystem later uses a readying path such as `goready`, which makes the G runnable. A ready G need not resume immediately, on the same M, or on the same P.
+Parking is the common transition for a [G](#G,%20M,%20and%20P) that cannot proceed. It records a wait state and calls `gopark`; the [M](#G,%20M,%20and%20P) switches through `g0` to the scheduler, and the [P](#G,%20M,%20and%20P) can run another G. The responsible subsystem later uses a readying path such as `goready`, which makes the G runnable. A ready G need not resume immediately, on the same M, or on the same P.
 
 - **G-blocking operations:** A channel wait, contended mutex, or pollable socket operation parks a G while leaving the P available.
-- **M-blocking operations:** Many syscalls, cgo calls, and some file operations block the M. cgo is the generated Go/C boundary, including its ABI and stack transitions. On a blocking [syscall](../../../Operating%20Systems/09%20Kernel%20and%20User%20Space.md#System%20Calls), the runtime detaches or hands off the P so another M can execute Go work; the returning M must acquire a P before returning to ordinary Go code.
+- **M-blocking operations:** Many syscalls, cgo calls, and some file operations block the M. cgo is the generated Go/C boundary, including its ABI and stack transitions. On a blocking [syscall](Operating%20Systems/09%20Kernel%20and%20User%20Space.md#System%20Calls), the runtime detaches or hands off the P so another M can execute Go work; the returning M must acquire a P before returning to ordinary Go code.
 
 Per-P timer structures make work runnable at expiry. Scheduler sleep decisions and netpoll waits account for the next deadline.
 
@@ -112,24 +112,24 @@ stateDiagram-v2
 
 #### Preemption and safe points
 
-Safe points are places where the runtime can account for a [G](#G%2C%20M%2C%20and%20P)'s state. They support fairness, stack scanning, stop-the-world coordination, stack growth, and runtime bookkeeping.
+Safe points are places where the runtime can account for a [G](#G,%20M,%20and%20P)'s state. They support fairness, stack scanning, stop-the-world coordination, stack growth, and runtime bookkeeping.
 
 - **Blocked safe points:** A parked G no longer executes user instructions and has an inspectable state.
 - **Synchronous safe points:** Compiler-generated checks, including stack-growth checks, provide places where a running G can enter runtime control.
 - **Asynchronous safe points:** Instructions whose interrupted state the runtime can safely recover.
 
-`sysmon` is a dedicated monitor in the `gc` runtime. It executes on an [M](#G%2C%20M%2C%20and%20P) without a [P](#G%2C%20M%2C%20and%20P), so it does not run ordinary Go code. It periodically observes scheduler state to reclaim a P from an M stalled in a syscall, request preemption after a P has made no scheduling progress for a time slice, and perform related runtime maintenance such as network polling and force-GC checks.
+`sysmon` is a dedicated monitor in the `gc` runtime. It executes on an [M](#G,%20M,%20and%20P) without a [P](#G,%20M,%20and%20P), so it does not run ordinary Go code. It periodically observes scheduler state to reclaim a P from an M stalled in a syscall, request preemption after a P has made no scheduling progress for a time slice, and perform related runtime maintenance such as network polling and force-GC checks.
 
 Preemption then proceeds as follows:
 
 1. **Request:** When a P's scheduling tick does not advance for a time slice, `sysmon` requests preemption of its running G. The current `forcePreemptNS` value is 10 ms, but it is a best-effort scheduling target, not a latency SLA.
 2. **Synchronous path:** The request marks the G, and a later stack check takes the preemption path.
-3. **Asynchronous path:** Go 1.14 added asynchronous preemption, so a tight loop need not wait for a [function-prologue](../../../Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Function%20Prologue%20and%20Epilogue) check. On Unix-like platforms, this may use a [delivered signal](../../../Operating%20Systems/05%20Process%20Management.md#POSIX%20Signals) such as `SIGURG`; the runtime consumes it through its [signal machinery](#Signal%20handling) as an internal interruption mechanism rather than for socket urgent-data handling by the Go program. The exact interruption mechanism is platform-specific and not a language contract.
+3. **Asynchronous path:** Go 1.14 added asynchronous preemption, so a tight loop need not wait for a [function-prologue](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Function%20Prologue%20and%20Epilogue) check. On Unix-like platforms, this may use a [delivered signal](Operating%20Systems/05%20Process%20Management.md#POSIX%20Signals) such as `SIGURG`; the runtime consumes it through its [signal machinery](#Signal%20handling) as an internal interruption mechanism rather than for socket urgent-data handling by the Go program. The exact interruption mechanism is platform-specific and not a language contract.
 4. **Fallback and pointer handling:** An asynchronous interruption succeeds only at an asynchronous safe point. The runtime preserves the interrupted context and may conservatively treat register or stack contents as possible pointers when precise compiler-map positions are unavailable. Otherwise, the pending synchronous request remains effective.
 
 ## Synchronization and wait records
 
-The language defines [channels](../01%20Essentials/09%20Concurrency.md#Channel) and synchronization semantics; the following data structures and transitions are upstream `gc` implementation details. A blocked G must become visible to a future waker before it parks, without holding the lock that waker needs. The runtime first places a reusable wait record on the relevant queue, then uses a parking commit routine to release that queue's lock as the G parks.
+The language defines [channels](Technologies/Golang/01%20Essentials/09%20Concurrency.md#Channel) and synchronization semantics; the following data structures and transitions are upstream `gc` implementation details. A blocked G must become visible to a future waker before it parks, without holding the lock that waker needs. The runtime first places a reusable wait record on the relevant queue, then uses a parking commit routine to release that queue's lock as the G parks.
 
 ### Channel state and wait records
 
@@ -154,7 +154,7 @@ The buffer is a circular FIFO queue, not a collection of independently synchroni
 
 A `sudog` is a reusable runtime record for one G's participation in a channel or another runtime synchronization wait. It is not the G itself. For a channel operation, it links the waiting G into `recvq` or `sendq`, identifies the channel, and records either the destination for a receive or the source for a send. It also records whether a communication succeeded or the channel was closed. A `select` creates one such queue participation for each blocking case.
 
-The record's element address can point into the waiting G's stack. The channel lock therefore protects both queue membership and the parts of the record that a [stack copy](#Stack%20growth%2C%20copying%2C%20pointer%20adjustment%2C%20and%20shrinking) must inspect or adjust. This connection lets goroutine stacks remain movable while another G completes a channel transfer.
+The record's element address can point into the waiting G's stack. The channel lock therefore protects both queue membership and the parts of the record that a [stack copy](#Stack%20growth,%20copying,%20pointer%20adjustment,%20and%20shrinking) must inspect or adjust. This connection lets goroutine stacks remain movable while another G completes a channel transfer.
 
 ### Unbuffered and buffered channel operations
 
@@ -180,7 +180,7 @@ The goroutine that completes the operation removes the `sudog`, performs the tra
 
 #### Direct transfer and movable stacks
 
-Direct handoff copies between memory owned by two goroutines, so a `sudog` can temporarily point into a parked goroutine's stack. The runtime performs the copy while holding the channel lock and uses type-aware barrier work for the transfer. Its [stack-copying machinery](#Stack%20growth%2C%20copying%2C%20pointer%20adjustment%2C%20and%20shrinking) uses the same wait-record and channel-lock coordination before it adjusts such pointers. This preserves both the element transfer and the garbage collector's view of pointer-containing values while goroutine stacks move.
+Direct handoff copies between memory owned by two goroutines, so a `sudog` can temporarily point into a parked goroutine's stack. The runtime performs the copy while holding the channel lock and uses type-aware barrier work for the transfer. Its [stack-copying machinery](#Stack%20growth,%20copying,%20pointer%20adjustment,%20and%20shrinking) uses the same wait-record and channel-lock coordination before it adjusts such pointers. This preserves both the element transfer and the garbage collector's view of pointer-containing values while goroutine stacks move.
 
 ### Runtime semaphore parking
 
@@ -195,7 +195,7 @@ The waiter count makes release and park compose correctly: once an acquirer has 
 
 ### Close and `select` queue resolution
 
-[Closing a channel](../01%20Essentials/09%20Concurrency.md#Closing%20channels) takes its lock, rejects an already closed channel, and marks the channel closed. Buffered elements remain in `buf`, so later receives drain them before observing closure. The runtime then removes every waiting receiver and sender from the respective queues while still holding the channel lock.
+[Closing a channel](Technologies/Golang/01%20Essentials/09%20Concurrency.md#Closing%20channels) takes its lock, rejects an already closed channel, and marks the channel closed. Buffered elements remain in `buf`, so later receives drain them before observing closure. The runtime then removes every waiting receiver and sender from the respective queues while still holding the channel lock.
 
 - **Waiting receivers:** Their destinations are cleared to the element type's zero value, and they resume with an unsuccessful communication result.
 - **Waiting senders:** Their values are not inserted; they resume and the send path panics because the channel is closed.
@@ -216,7 +216,7 @@ The language-level ordering does not depend on `hchan`. These are [Go memory-mod
 
 [`sync.Mutex`](../01%20Essentials/09%20Concurrency.md#Mutex) maintains an internal state word with lock, wake, starvation, and waiter-count bits. Its uncontended `Lock` path atomically changes an unlocked state to locked. When that change fails, the slow path decides whether to spin, join the semaphore wait queue, or accept a direct handoff; the runtime semaphore supplies the park/wake mechanics but does not decide mutex ownership.
 
-- **Bounded spinning:** A contender may use bounded active [spinning](../../../Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Spinlocks) before parking when the mutex is locked but not starving. A spinning G can mark itself as woken, preventing `Unlock` from waking another waiter unnecessarily.
+- **Bounded spinning:** A contender may use bounded active [spinning](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Spinlocks) before parking when the mutex is locked but not starving. A spinning G can mark itself as woken, preventing `Unlock` from waking another waiter unnecessarily.
 - **Normal mode:** A woken waiter competes with newly arriving goroutines for the lock. This favors throughput because an already-running goroutine can acquire the mutex without a scheduler handoff, but a waiter that repeatedly loses requeues near the front.
 - **Starvation mode:** A sufficiently delayed waiter switches the mutex into starvation mode. `Unlock` then uses a semaphore handoff to transfer ownership to the waiter at the front; new arrivals neither spin nor acquire an apparently unlocked mutex ahead of it. The mutex returns to normal mode when the handoff no longer has a long-waiting queue to protect.
 
@@ -252,7 +252,7 @@ Goroutine stacks therefore provide dynamically resizable backing for function fr
 
 ### Defer implementation
 
-The compiler does not universally implement [`defer`](../01%20Essentials/09%20Concurrency.md#Defer) as a heap list of [closures](../01%20Essentials/08%20Functions%20Deep%20Dive.md#Closure).
+The compiler does not universally implement [`defer`](../01%20Essentials/09%20Concurrency.md#Defer) as a heap list of [closures](Technologies/Golang/01%20Essentials/08%20Functions%20Deep%20Dive.md#Closure).
 
 - **Open-coded defers:** Eligible functions use function-local state and metadata.
 - **Record-based defers:** Other paths use stack-allocated records or heap-backed records when lifetime or control flow requires them.
@@ -280,7 +280,7 @@ The following constraints determine where recovery applies and how termination d
 
 ### Escape analysis and object placement
 
-Escape analysis is compile-time dataflow analysis over aliases, assignments, calls, closures, [interfaces](../01%20Essentials/06%20Interfaces%20and%20Generic%20Code.md#Interface), and lifetimes. It makes a placement decision: a value can reside in a goroutine's movable stack frame only when the compiler proves that its lifetime and references fit there safely. Stack-resident locals occupy space described by the compiled frame layout; ordinary locals do not make a general runtime allocation call analogous to a heap allocation.
+Escape analysis is compile-time dataflow analysis over aliases, assignments, calls, closures, [interfaces](Technologies/Golang/01%20Essentials/06%20Interfaces%20and%20Generic%20Code.md#Interface), and lifetimes. It makes a placement decision: a value can reside in a goroutine's movable stack frame only when the compiler proves that its lifetime and references fit there safely. Stack-resident locals occupy space described by the compiled frame layout; ordinary locals do not make a general runtime allocation call analogous to a heap allocation.
 
 When that proof fails or heap storage is otherwise required, generated code requests storage from the runtime allocator. Taking an address alone does not force a heap allocation; returned or stored references, captured variables, interface conversions, indirect calls, dynamically sized values, inlining, and interprocedural analysis can all affect the result. Inlining substitutes a call's body at a call site; interprocedural analysis follows facts across call boundaries.
 
@@ -290,16 +290,16 @@ Escape decisions are compiler- and version-dependent. `go build -gcflags=-m` rep
 
 The runtime allocator supplies heap storage dynamically. Its layers cooperate to move from a P-local fast path toward runtime-wide page management; they are allocator state and coordination layers, not separate kinds of memory.
 
-- **`mcache`:** Per-P fast-path allocation state that supplies small-object slots from current spans. It is not per-thread or per-core state: it reduces allocator contention but cannot promise [L1/L2 residency](../../../Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Cache%20Hierarchy), because Ms and Ps move across CPUs.
+- **`mcache`:** Per-P fast-path allocation state that supplies small-object slots from current spans. It is not per-thread or per-core state: it reduces allocator contention but cannot promise [L1/L2 residency](Operating%20Systems/04%20Inside%20The%20CPU.md#The%20Cache%20Hierarchy), because Ms and Ps move across CPUs.
 - **`mcentral`:** Shared span supply for a size class. It refills an `mcache` when its current span cannot satisfy another small allocation.
 - **`mheap`:** The runtime-wide heap manager. It manages heap pages and spans, supplies and reclaims spans, and tracks their allocation and mark metadata.
 
 Heap storage has a nested physical-and-logical relationship: an object occupies a slot; a slot belongs to a span; a span consists of heap pages; and the runtime manages those pages through virtual-memory operations ultimately implemented by the OS. An arena is a runtime-managed partition of the Go heap address space. `mheap` uses the platform-memory abstraction to reserve address space and obtain or release physical backing, so reserved virtual address space does not necessarily have physical backing yet; committed or otherwise physically backed pages are usable for allocations.
 
 > [!note] Go Heap Arenas and the Arena Pattern
-> An [arena pattern](../../../Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#The%20Arena%20Pattern) is an application allocation strategy: a program reserves a region, allocates from it—often by advancing a bump pointer—and reuses or discards the region as one lifetime unit. A Go heap arena instead partitions the runtime-managed heap. Although `mheap` acquires and releases physical backing through [mapping and unmapping pages](../../../Operating%20Systems/03%20Memory%20Management.md#Mapping%20and%20Unmapping%20Pages), the application neither resets a Go heap arena nor frees its objects as a unit; the runtime allocates through spans and reclaims unreachable objects through garbage collection.
+> An [arena pattern](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#The%20Arena%20Pattern) is an application allocation strategy: a program reserves a region, allocates from it—often by advancing a bump pointer—and reuses or discards the region as one lifetime unit. A Go heap arena instead partitions the runtime-managed heap. Although `mheap` acquires and releases physical backing through [mapping and unmapping pages](Operating%20Systems/03%20Memory%20Management.md#Mapping%20and%20Unmapping%20Pages), the application neither resets a Go heap arena nor frees its objects as a unit; the runtime allocates through spans and reclaims unreachable objects through garbage collection.
 
-For small objects, a size class rounds a request to a reusable slot size, and a scan class distinguishes spans whose objects contain heap pointers from noscan spans whose objects do not. A span is a contiguous allocator unit: it provides equal-sized slots for one size and scan class, or it backs a large object. This span-and-size-class design is [slab-like](../../../Operating%20Systems/03%20Memory%20Management.md#Slab%20Allocation), but unlike a classical type-specific slab cache, Go classifies slots primarily by allocation size and pointer-scanning requirements.
+For small objects, a size class rounds a request to a reusable slot size, and a scan class distinguishes spans whose objects contain heap pointers from noscan spans whose objects do not. A span is a contiguous allocator unit: it provides equal-sized slots for one size and scan class, or it backs a large object. This span-and-size-class design is [slab-like](Operating%20Systems/03%20Memory%20Management.md#Slab%20Allocation), but unlike a classical type-specific slab cache, Go classifies slots primarily by allocation size and pointer-scanning requirements.
 
 ### Tiny, small, and large allocation paths
 
@@ -395,9 +395,9 @@ A finalizer becomes eligible only after the runtime determines that its object i
 
 ### Pointer liveness and `runtime.KeepAlive`
 
-`unsafe.Pointer` is a pointer representation subject to Go's pointer rules; an ordinary [Go pointer](../01%20Essentials/04%20Understanding%20Pointers.md#Creating%20a%20pointer) keeps its reachable object alive. By contrast, `uintptr` is an integer and not a GC-visible reference. Converting a pointer to `uintptr`, retaining it, and later converting it back can lose liveness and violate pointer rules. Some conversions are valid only within one expression because the compiler and runtime recognize that pattern.
+`unsafe.Pointer` is a pointer representation subject to Go's pointer rules; an ordinary [Go pointer](Technologies/Golang/01%20Essentials/04%20Understanding%20Pointers.md#Creating%20a%20pointer) keeps its reachable object alive. By contrast, `uintptr` is an integer and not a GC-visible reference. Converting a pointer to `uintptr`, retaining it, and later converting it back can lose liveness and violate pointer rules. Some conversions are valid only within one expression because the compiler and runtime recognize that pattern.
 
-Pointers into goroutine stacks require additional care because [stack copying](#Stack%20growth%2C%20copying%2C%20pointer%20adjustment%2C%20and%20shrinking) changes their addresses. The current heap is non-moving, but that implementation detail does not grant unrestricted pointer use as a language guarantee. `checkptr` detects selected invalid pointer arithmetic and conversions but cannot prove arbitrary unsafe code correct.
+Pointers into goroutine stacks require additional care because [stack copying](#Stack%20growth,%20copying,%20pointer%20adjustment,%20and%20shrinking) changes their addresses. The current heap is non-moving, but that implementation detail does not grant unrestricted pointer use as a language guarantee. `checkptr` detects selected invalid pointer arithmetic and conversions but cannot prove arbitrary unsafe code correct.
 
 The required liveness boundary for a foreign call is:
 
@@ -414,7 +414,7 @@ Representation affects copying, aliasing, scanning, and escape decisions. It doe
 
 ### Arrays
 
-An [array](../01%20Essentials/07%20Arrays%2C%20Slices%20and%20Maps.md#Arrays) stores its elements within the array value rather than in storage reached through a slice descriptor. Its fixed length and element type determine its storage size and layout. Copying the array copies its element representations; pointers contained in those elements still refer to the same objects.
+An [array](Technologies/Golang/01%20Essentials/07%20Arrays,%20Slices%20and%20Maps.md#Arrays) stores its elements within the array value rather than in storage reached through a slice descriptor. Its fixed length and element type determine its storage size and layout. Copying the array copies its element representations; pointers contained in those elements still refer to the same objects.
 
 Array storage follows the same placement and scanning rules as other typed values:
 
@@ -423,7 +423,7 @@ Array storage follows the same placement and scanning rules as other typed value
 
 ### Strings
 
-A [string value](../01%20Essentials/02%20Essentials.md#Strings) is represented by a **descriptor** containing a pointer to its backing bytes and a length in bytes. The immutable data lives separately from the descriptor; the layout does not require UTF-8 validation or code point metadata.
+A [string value](Technologies/Golang/01%20Essentials/02%20Essentials.md#Strings) is represented by a **descriptor** containing a pointer to its backing bytes and a length in bytes. The immutable data lives separately from the descriptor; the layout does not require UTF-8 validation or code point metadata.
 
 That separation determines copying and storage lifetime:
 
@@ -434,11 +434,11 @@ That separation determines copying and storage lifetime:
 Conversions between `string` and `[]byte` normally use distinct backing storage to preserve string immutability while allowing slice mutation. The compiler eliminates copies in selected contexts where aliasing cannot change observable behavior. Semantic independence does not require a physical copy in every generated-code path.
 
 > [!warning] Concurrent descriptor access
-> Immutable bytes do not make assignment to a shared string variable synchronized. Reading or writing that variable concurrently with an unsynchronized assignment is a [data race](../../../Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Race%20Conditions). The descriptor spans multiple words, so a reader can observe an inconsistent pointer-and-length pair rather than one complete string value.
+> Immutable bytes do not make assignment to a shared string variable synchronized. Reading or writing that variable concurrently with an unsynchronized assignment is a [data race](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Race%20Conditions). The descriptor spans multiple words, so a reader can observe an inconsistent pointer-and-length pair rather than one complete string value.
 
 ### Slices
 
-A [slice](../01%20Essentials/07%20Arrays%2C%20Slices%20and%20Maps.md#Slices) separates the value copied by assignment from the array holding its elements. The descriptor has three fields:
+A [slice](Technologies/Golang/01%20Essentials/07%20Arrays,%20Slices%20and%20Maps.md#Slices) separates the value copied by assignment from the array holding its elements. The descriptor has three fields:
 
 - **Pointer:** The start of the view in the backing array.
 - **Length:** The number of elements in the view.
@@ -455,7 +455,7 @@ Heap backing arrays have different GC requirements according to their element ty
 
 ### Interfaces, boxing, and type metadata
 
-An [interface value](../01%20Essentials/06%20Interfaces%20and%20Generic%20Code.md#Interface) carries a concrete dynamic type and its payload. In the standard Go runtime, two representations provide that information:
+An [interface value](Technologies/Golang/01%20Essentials/06%20Interfaces%20and%20Generic%20Code.md#Interface) carries a concrete dynamic type and its payload. In the standard Go runtime, two representations provide that information:
 
 - **Empty interface (`eface`):** A type-descriptor pointer and a data word. `any` and `interface{}` use the same representation.
 - **Non-empty interface (`iface`):** An `itab` pointer and a data word. The `itab` describes a particular interface/concrete-type pair and provides method-dispatch entries; its concrete-type descriptor identifies the dynamic type. Changing the static interface type does not change the concrete dynamic type. [Runtime representation](https://raw.githubusercontent.com/golang/go/go1.26.6/src/runtime/runtime2.go)
@@ -494,7 +494,7 @@ Dynamic inspection and calls can inhibit compiler optimization, interface conver
 
 ### Maps
 
-A [map value](07%20Arrays,%20Slices%20and%20Maps.md#Maps) refers to runtime-managed lookup state; copying it does not duplicate that state. Its language behavior does not depend on the storage layout below. Swiss tables became the default upstream `gc` map implementation in [Go 1.24](https://go.dev/blog/swisstable), replacing the older bucket-and-overflow-bucket design. The Go 1.26.6 layout is documented by the pinned [`internal/runtime/maps/map.go`](https://github.com/golang/go/blob/go1.26.6/src/internal/runtime/maps/map.go).
+A [map value](Technologies/Golang/01%20Essentials/07%20Arrays,%20Slices%20and%20Maps.md#Maps) refers to runtime-managed lookup state; copying it does not duplicate that state. Its language behavior does not depend on the storage layout below. Swiss tables became the default upstream `gc` map implementation in [Go 1.24](https://go.dev/blog/swisstable), replacing the older bucket-and-overflow-bucket design. The Go 1.26.6 layout is documented by the pinned [`internal/runtime/maps/map.go`](https://github.com/golang/go/blob/go1.26.6/src/internal/runtime/maps/map.go).
 
 #### Earlier bucket-and-overflow-bucket implementation
 
@@ -531,7 +531,7 @@ Growth replaces a table or splits it into two tables, bounding the size of an in
 
 #### Iteration semantics
 
-The implementation randomizes iteration order. Map [iteration rules](../01%20Essentials/07%20Arrays%2C%20Slices%20and%20Maps.md#Map%20iteration) must still hold when growth replaces the tables beneath an active iterator.
+The implementation randomizes iteration order. Map [iteration rules](Technologies/Golang/01%20Essentials/07%20Arrays,%20Slices%20and%20Maps.md#Map%20iteration) must still hold when growth replaces the tables beneath an active iterator.
 
 An iterator retains the original table to select keys without returning entries twice. It consults replacement tables for current values and deletion status, so table replacement does not expose stale values or already-deleted entries. Entries added only to replacement tables are skipped by that traversal, which is permitted by the language's insertion rule.
 
@@ -553,7 +553,7 @@ cgo crosses Go and platform ABIs and stacks. A blocking C call blocks an M rathe
 
 ### Signal handling
 
-The kernel delivers [POSIX signals](../../../Operating%20Systems/05%20Process%20Management.md#POSIX%20Signals). The runtime owns the in-process machinery that installs or cooperates with handlers, classifies a delivered signal, and chooses its low-level disposition.
+The kernel delivers [POSIX signals](Operating%20Systems/05%20Process%20Management.md#POSIX%20Signals). The runtime owns the in-process machinery that installs or cooperates with handlers, classifies a delivered signal, and chooses its low-level disposition.
 
 - **Runtime control:** The runtime consumes signals for asynchronous preemption, CPU profiling, diagnostics, and platform-specific coordination.
 - **Synchronous faults:** A fault such as an invalid memory access becomes a Go panic when it corresponds to recoverable Go behavior. A fault in runtime-critical or foreign code can instead be fatal or delegated.
@@ -566,13 +566,13 @@ With cgo, the alternate signal stack is where a handler runs, and an inherited s
 
 ### Network polling and I/O
 
-Go’s runtime network poller (`netpoll`) lets goroutines wait for network progress without dedicating an operating-system thread to every blocked socket operation. It abstracts over platform-specific mechanisms: readiness pollers such as [`epoll`](../../../Operating%20Systems/07%20Socket%20Management.md#epoll%20Readiness%20Cycle) on Linux, [kqueue](../../../Operating%20Systems/07%20Socket%20Management.md#kqueue%20Readiness%20Cycle) on BSD-derived systems, event ports, and AIX polling; Windows uses completion machinery.
+Go’s runtime network poller (`netpoll`) lets goroutines wait for network progress without dedicating an operating-system thread to every blocked socket operation. It abstracts over platform-specific mechanisms: readiness pollers such as [`epoll`](../../../Operating%20Systems/07%20Socket%20Management.md#epoll%20Readiness%20Cycle) on Linux, [kqueue](Operating%20Systems/07%20Socket%20Management.md#kqueue%20Readiness%20Cycle) on BSD-derived systems, event ports, and AIX polling; Windows uses completion machinery.
 
-The operating system remains responsible for socket state and reporting readiness or completion. The runtime is responsible for associating that signal with a goroutine, parking that goroutine when progress is unavailable, and making it runnable when progress becomes possible. This builds on [non-blocking socket and readiness semantics](../../../Operating%20Systems/07%20Socket%20Management.md#Blocking%20and%20Non-Blocking%20Sockets) rather than replacing them.
+The operating system remains responsible for socket state and reporting readiness or completion. The runtime is responsible for associating that signal with a goroutine, parking that goroutine when progress is unavailable, and making it runnable when progress becomes possible. This builds on [non-blocking socket and readiness semantics](Operating%20Systems/07%20Socket%20Management.md#Blocking%20and%20Non-Blocking%20Sockets) rather than replacing them.
 
 #### Poll descriptors and waiting state
 
-A runtime `pollDesc` associates a pollable [file descriptor](../../../Operating%20Systems/07%20Socket%20Management.md#Sockets%20as%20Kernel%20Objects) with poller state. It tracks read and write progress independently because a connected socket can be blocked waiting for input while remaining writable, or vice versa.
+A runtime `pollDesc` associates a pollable [file descriptor](Operating%20Systems/07%20Socket%20Management.md#Sockets%20as%20Kernel%20Objects) with poller state. It tracks read and write progress independently because a connected socket can be blocked waiting for input while remaining writable, or vice versa.
 
 - **Read and write waiters:** The descriptor records state for one waiting read-side goroutine and one waiting write-side goroutine. Internal file-descriptor synchronization serializes conflicting operations before they reach this waiting state.
 - **Readiness token:** A readiness notification that arrives before a goroutine commits to sleeping is retained as ready state. The later wait observes that state and continues instead of sleeping.
@@ -595,7 +595,7 @@ On Unix readiness-based ports, `net.Conn` reaches `internal/poll`, which attempt
 
 `EAGAIN` is therefore a normal control-flow result for runtime-managed Unix network I/O, not proof that the connection has failed or a cross-platform completion result. Readiness means that an attempt may make progress; another goroutine, a close, a deadline, or changed socket state can invalidate that expectation before the retry. The retry is required.
 
-This is the same distinction between readiness and completed work described in [readiness-based I/O](../../../Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO).
+This is the same distinction between readiness and completed work described in [readiness-based I/O](Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO).
 
 #### Linux `epoll`
 
@@ -629,14 +629,14 @@ The distinction matters:
 - **Unix readiness:** The poller says a descriptor may now make progress; the I/O path retries the operation.
 - **Windows completion:** The completion record represents the result of an operation already submitted to the kernel.
 
-Go preserves the higher-level goroutine model across both systems: a goroutine waits without requiring an OS thread per pending network operation, and the runtime schedules it after the platform mechanism reports progress. The platform-specific operation lifecycle remains an implementation concern of the runtime and `internal/poll`. See [completion-based I/O](../../../Operating%20Systems/07%20Socket%20Management.md#Completion-Based%20I%2FO) for the kernel-side model.
+Go preserves the higher-level goroutine model across both systems: a goroutine waits without requiring an OS thread per pending network operation, and the runtime schedules it after the platform mechanism reports progress. The platform-specific operation lifecycle remains an implementation concern of the runtime and `internal/poll`. See [completion-based I/O](Operating%20Systems/07%20Socket%20Management.md#Completion-Based%20I%2FO) for the kernel-side model.
 
 #### Listeners and connection I/O
 
 A TCP listener waits for read-side readiness because a completed connection is available for `accept()`. The kernel returns a new connected socket for each accepted connection; that socket receives its own runtime polling state for subsequent reads and writes.
 
-- **`Accept`:** A listener first attempts a nonblocking accept. On `EAGAIN`, its goroutine waits for listener read readiness and retries when awakened. The listener’s readiness refers to its [pending connection queues](../../../Operating%20Systems/07%20Socket%20Management.md#Pending%20and%20Established%20Connection%20Queues), not to request data from an already accepted client.
-- **Connection reads and writes:** Each connected TCP socket independently enters the read/write wait-and-retry cycle. A successful read exposes bytes from TCP’s ordered stream, whose framing and buffering consequences are described in [reading and sending data](../../../Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md).
+- **`Accept`:** A listener first attempts a nonblocking accept. On `EAGAIN`, its goroutine waits for listener read readiness and retries when awakened. The listener’s readiness refers to its [pending connection queues](Operating%20Systems/07%20Socket%20Management.md#Pending%20and%20Established%20Connection%20Queues), not to request data from an already accepted client.
+- **Connection reads and writes:** Each connected TCP socket independently enters the read/write wait-and-retry cycle. A successful read exposes bytes from TCP’s ordered stream, whose framing and buffering consequences are described in [reading and sending data](Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md).
 - **Shared listener:** Goroutines or related processes can share one listening socket. They contend for connections from the same kernel listener and accept queue; the runtime’s poller coordinates waits inside a Go process but does not define an application-level distribution policy.
 - **`SO_REUSEPORT`:** A reuse-port design creates several independent listeners bound compatibly to one address and port. Each listener has its own descriptor and poll state, while the operating system distributes new connections across the listener group according to platform policy. This differs from several workers sharing one listener, as described in [shared listeners and `SO_REUSEPORT`](../../../Operating%20Systems/07%20Socket%20Management.md#Sharing%20and%20Distributing%20Listening%20Sockets).
 
@@ -654,7 +654,7 @@ Runtime tools expose evidence about mechanisms, but each measures a particular s
 - **Compiler evidence:** Escape output, disassembly, and SSA diagnostics show build-specific compiler decisions.
 - **Race detection:** `-race` instruments code and uses runtime support.
 
-Interpreting [runtime evidence](../../../Backend%20Engineering/05%20Observability.md#Symptoms%20vs%20causes) requires telemetry design beyond these runtime-specific signals.
+Interpreting [runtime evidence](Backend%20Engineering/05%20Observability.md#Symptoms%20vs%20causes) requires telemetry design beyond these runtime-specific signals.
 
 ### Global deadlock detection
 

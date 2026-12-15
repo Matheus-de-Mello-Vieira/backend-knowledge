@@ -47,6 +47,6 @@ Monitoring does not replace patching, but it supports it operationally:
 Effective patch management reduces the time window between vulnerability disclosure and remediation. In practice, this lowers the probability that known flaws turn into successful compromise.
 
 **Related Notes:**
-- [Security Misconfiguration and Outdated Components](../04%20Application%20and%20API%20Security/OWASP.md)
-- [Common Threats and Attacks](../01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md)
-- [Network Monitoring](../../Networking/06%20Network%20Monitoring.md)
+- [Security Misconfiguration and Outdated Components](Security/04%20Application%20and%20API%20Security/OWASP.md)
+- [Common Threats and Attacks](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md)
+- [Network Monitoring](Networking/06%20Network%20Monitoring.md)

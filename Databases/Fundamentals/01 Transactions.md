@@ -19,7 +19,7 @@ Executing the queries and completing the transaction are different stages. A suc
 > [!warning] Statement failure and transaction abort
 > A statement error does not universally trigger automatic rollback of the entire transaction: the response depends on the database system and error. Once a transaction aborts, however, all of that transaction's changes are discarded, including changes from earlier successful statements.
 
-The same guarantee applies when a database crashes before commit. [Crash recovery](00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29) accounts for incomplete transactions after restart so their changes do not leave a partial committed transaction. This does not require the application to issue a literal `ROLLBACK` during the crash.
+The same guarantee applies when a database crashes before commit. [Crash recovery](Databases/Fundamentals/00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29) accounts for incomplete transactions after restart so their changes do not leave a partial committed transaction. This does not require the application to issue a literal `ROLLBACK` during the crash.
 
 > [!example] Account transfer
 > Transferring $100 from an account holding $1,000 to one holding $500 requires reading the source balance, debiting the source, and crediting the destination. The application requires the transfer to preserve the combined balance of $1,500, so the debit and credit belong to one transaction.
@@ -32,7 +32,7 @@ An **invariant** is a rule that defines a valid database state and must remain t
 
 Validity rules differ in how they are enforced:
 
-- **Database-enforced constraints:** The database rejects changes that violate [declared constraints](04%20Relational%20Model.md#Keys%20and%20Referential%20Integrity), such as duplicate primary keys or invalid foreign-key references.
+- **Database-enforced constraints:** The database rejects changes that violate [declared constraints](Databases/Fundamentals/04%20Relational%20Model.md#Keys%20and%20Referential%20Integrity), such as duplicate primary keys or invalid foreign-key references.
 - **Application-maintained rules:** Transaction logic must preserve rules that are not enforced by database constraints, such as agreement between a stored total and the detail records it summarizes.
 
 For pictures and their likes, keys express identity and valid references:
@@ -56,9 +56,9 @@ If the application requires a picture's stored likes count to equal the number o
 Preserving an invariant requires both correct transaction logic and guarantees that support that logic:
 
 - **Atomicity:** Updating a like record and its stored count in one transaction prevents accepting only one of those related changes. Accepting both changes still produces invalid data if the logic computes the wrong count.
-- **Isolation:** Concurrent transactions must execute under isolation guarantees appropriate to the invariant. Merely wrapping each operation in a transaction is insufficient when concurrent decisions interfere; [write skew](02%20Transaction%20Isolation.md#Write%20Skew) illustrates how an invariant fails despite each transaction's logic being valid in isolation.
+- **Isolation:** Concurrent transactions must execute under isolation guarantees appropriate to the invariant. Merely wrapping each operation in a transaction is insufficient when concurrent decisions interfere; [write skew](Databases/Fundamentals/02%20Transaction%20Isolation.md#Write%20Skew) illustrates how an invariant fails despite each transaction's logic being valid in isolation.
 
-ACID consistency concerns validity rules, not [read freshness](03%20Read%20Consistency.md): preserving invariants does not by itself guarantee that a read sees the latest committed data.
+ACID consistency concerns validity rules, not [read freshness](Databases/Fundamentals/03%20Read%20Consistency.md): preserving invariants does not by itself guarantee that a read sees the latest committed data.
 
 ## Read-Only and Read-Write Transactions
 
@@ -69,4 +69,4 @@ A transaction's scope is not defined by whether it changes data:
 
 A report assembled from several queries needs a coherent view if its detail rows and totals must describe the same database state. Concurrent commits between those queries would otherwise let them describe different moments.
 
-Being read-only, or merely wrapping queries in a transaction, does **not** guarantee a transaction-wide stable snapshot. That guarantee depends on the database's isolation behavior. Under [snapshot isolation](02%20Transaction%20Isolation.md#Snapshot%20Isolation), reads use a consistent snapshot rather than incorporating other transactions' later commits into that view.
+Being read-only, or merely wrapping queries in a transaction, does **not** guarantee a transaction-wide stable snapshot. That guarantee depends on the database's isolation behavior. Under [snapshot isolation](Databases/Fundamentals/02%20Transaction%20Isolation.md#Snapshot%20Isolation), reads use a consistent snapshot rather than incorporating other transactions' later commits into that view.

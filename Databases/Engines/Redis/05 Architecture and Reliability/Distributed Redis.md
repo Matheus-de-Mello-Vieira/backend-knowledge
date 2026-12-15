@@ -1,6 +1,6 @@
 # Distributed Redis
 
-Distributed Redis spreads a dataset and its requests across Redis processes instead of requiring one process to hold and serve everything. Ordinary [command execution on the main thread](Internals.md#Thread%20topology) makes a single process a unit of execution capacity; distributing independent key partitions lets multiple processes use additional CPU cores and memory. Sharding introduces routing and coordination costs rather than turning one command into parallel work across all servers. [Redis Software database clustering](https://redis.io/docs/latest/operate/rs/databases/durability-ha/clustering/).
+Distributed Redis spreads a dataset and its requests across Redis processes instead of requiring one process to hold and serve everything. Ordinary [command execution on the main thread](Databases/Engines/Redis/05%20Architecture%20and%20Reliability/Internals.md#Thread%20topology) makes a single process a unit of execution capacity; distributing independent key partitions lets multiple processes use additional CPU cores and memory. Sharding introduces routing and coordination costs rather than turning one command into parallel work across all servers. [Redis Software database clustering](https://redis.io/docs/latest/operate/rs/databases/durability-ha/clustering/).
 
 Two mechanisms solve different problems:
 
@@ -39,7 +39,7 @@ Clients must handle redirection and, for affected operations, retryable errors; 
 
 ### Inter-node coordination
 
-Cluster nodes coordinate through the **[cluster bus](Internals.md#Inter-instance%20communication)**, a binary protocol over persistent TCP links connecting every node to every other node. Each node exposes a bus port separate from its client/data port. The bus carries cluster coordination, not the primary-to-replica dataset stream; replication uses a separate connection to the primary's data port.
+Cluster nodes coordinate through the **[cluster bus](Databases/Engines/Redis/05%20Architecture%20and%20Reliability/Internals.md#Inter-instance%20communication)**, a binary protocol over persistent TCP links connecting every node to every other node. Each node exposes a bus port separate from its client/data port. The bus carries cluster coordination, not the primary-to-replica dataset stream; replication uses a separate connection to the primary's data port.
 
 Heartbeat messages check reachability and carry **gossip**: a node shares its observations of other nodes so membership and failure information spread beyond direct observations. Configuration updates propagate slot ownership and primary-role changes, allowing nodes to converge on routing information.
 
@@ -58,7 +58,7 @@ When replicas are configured, each follows a primary's partition through these r
 - **Ongoing replication:** While connected, the primary streams subsequent dataset changes—including client writes, expirations, and evictions—and the replica applies them and reports its replication offset.
 - **Reconnection:** If the connection breaks, the replica tries to resume from the missed part of the stream; when that history is unavailable, it needs a full resynchronization. [Redis replication](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/).
 
-Cluster clients normally read from the primary that owns a key's slot. A client can instead connect to that primary's replica and issue `READONLY` on the connection to read keys in those slots; writes still go to the primary. Because the replica follows asynchronously, its reply can be [stale](../../../Fundamentals/03%20Read%20Consistency.md#Propagation%20and%20Eventual%20Consistency), including immediately after a write to the primary. [Redis Cluster replica reads](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/#scaling-reads-using-replica-nodes) · [`READONLY`](https://redis.io/docs/latest/commands/readonly/).
+Cluster clients normally read from the primary that owns a key's slot. A client can instead connect to that primary's replica and issue `READONLY` on the connection to read keys in those slots; writes still go to the primary. Because the replica follows asynchronously, its reply can be [stale](Databases/Fundamentals/03%20Read%20Consistency.md#Propagation%20and%20Eventual%20Consistency), including immediately after a write to the primary. [Redis Cluster replica reads](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/#scaling-reads-using-replica-nodes) · [`READONLY`](https://redis.io/docs/latest/commands/readonly/).
 
 The lag follows from asynchronous replication: the primary normally acknowledges a client write without waiting for replicas to process it. If the primary fails, an eligible replica is promoted through the cluster's failover mechanism, but promotion does not guarantee that it received every acknowledged write. A write acknowledged before the replica receives it can therefore be lost if the primary fails in that interval. [Redis replication](https://redis.io/docs/latest/operate/oss_and_stack/management/replication/).
 

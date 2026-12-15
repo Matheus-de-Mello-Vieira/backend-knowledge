@@ -9,7 +9,7 @@ Consider an order workflow that must:
 3. charge the customer;
 4. arrange delivery.
 
-Each step may be transactional inside its own service, but [transaction isolation](../../Databases/Fundamentals/02%20Transaction%20Isolation.md) does not extend across the local commits. Other actors can observe or modify business state between steps. Two sources of uncertainty follow:
+Each step may be transactional inside its own service, but [transaction isolation](Databases/Fundamentals/02%20Transaction%20Isolation.md) does not extend across the local commits. Other actors can observe or modify business state between steps. Two sources of uncertainty follow:
 
 - **Concurrency:** another workflow may change relevant state while this workflow is still in progress.
 - **Partial failure:** one step may succeed while another fails, times out, or becomes unreachable.
@@ -34,9 +34,9 @@ Product X    = 1 unit available
 | `t4` | Inventory commits reservation for A | — | `0 available` |
 | `t5` | — | Inventory rejects B | `0 available` |
 
-The inventory service protects its own invariant atomically, for example through [pessimistic or optimistic concurrency control](01%20Concurrency%20Fundamentals.md#Concurrency%20Control%20Strategies). The order service relies on that protection through the inventory service rather than accessing its database directly.
+The inventory service protects its own invariant atomically, for example through [pessimistic or optimistic concurrency control](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Concurrency%20Control%20Strategies). The order service relies on that protection through the inventory service rather than accessing its database directly.
 
-This prevents both orders from reserving the last unit, but does not make the complete workflow an atomic [distributed transaction](../../Databases/Fundamentals/06%20Distributed%20Transactions.md). Workflow A may reserve inventory and then fail before payment succeeds; its committed reservation must be completed or reversed.
+This prevents both orders from reserving the last unit, but does not make the complete workflow an atomic [distributed transaction](Databases/Fundamentals/06%20Distributed%20Transactions.md). Workflow A may reserve inventory and then fail before payment succeeds; its committed reservation must be completed or reversed.
 
 > **Local transaction isolation protects one transactional resource. Distributed coordination protects a business operation that crosses several transactional resources.**
 
@@ -135,7 +135,7 @@ booking.status = available
 | `t2` | Attempts reservation | — | `available` |
 | `t3` | — | Attempts reservation | `available` |
 
-If reservation uses a blind write, both Sagas may believe they succeeded. The [optimistic concurrency](01%20Concurrency%20Fundamentals.md#Optimistic%20Concurrency%20Control) rule still applies: final validation and the state transition must share one atomic boundary. The service that owns the booking can enforce this with a conditional write:
+If reservation uses a blind write, both Sagas may believe they succeeded. The [optimistic concurrency](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Optimistic%20Concurrency%20Control) rule still applies: final validation and the state transition must share one atomic boundary. The service that owns the booking can enforce this with a conditional write:
 
 ```sql
 UPDATE bookings
@@ -189,7 +189,7 @@ The reservation and its terminal decision remain subject to distributed failure:
 
 ## Reliable Cross-Service Handoffs
 
-A lost response leaves the participant's outcome unknown: it may have acted before its acknowledgment disappeared. A stable operation identity lets the workflow retry without treating each delivery as new work, provided the participant handles duplicates safely. Two [reliable-delivery mechanisms](../06%20Reliable%20Distributed%20Operations.md) protect different local handoffs:
+A lost response leaves the participant's outcome unknown: it may have acted before its acknowledgment disappeared. A stable operation identity lets the workflow retry without treating each delivery as new work, provided the participant handles duplicates safely. Two [reliable-delivery mechanisms](Backend%20Engineering/06%20Reliable%20Distributed%20Operations.md) protect different local handoffs:
 
 - **Transactional outbox:** Records publication intent with the sender's local state change.
 - **Processed-message record:** Records message identity with the receiver's local effect, preventing redelivery from repeating that protected effect.
@@ -226,4 +226,4 @@ The design question is:
 
 > **Which business invariants must hold immediately, which may be temporarily violated, and what mechanism eventually restores or confirms them?**
 
-Local [transaction isolation](../../Databases/Fundamentals/02%20Transaction%20Isolation.md) protects each transactional boundary; coordinating across those boundaries protects the business operation.
+Local [transaction isolation](Databases/Fundamentals/02%20Transaction%20Isolation.md) protects each transactional boundary; coordinating across those boundaries protects the business operation.

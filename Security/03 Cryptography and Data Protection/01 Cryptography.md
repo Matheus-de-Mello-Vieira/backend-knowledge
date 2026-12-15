@@ -44,7 +44,7 @@ Encryption exists when authorized parties must recover the original plaintext la
 - **Symmetric encryption:** The same secret key encrypts and decrypts the data. This is efficient enough for disks, databases, files, and ongoing traffic.
 - **Asymmetric encryption:** A public/private key pair separates roles such as encryption, decryption, signing, and verification. This is slower, but it solves trust-distribution and key-establishment problems that symmetric encryption alone cannot solve.
 
-The deeper explanation of algorithm families, hybrid encryption, and data-in-transit versus data-at-rest protection lives in [Encryption](02%20Encryption.md).
+The deeper explanation of algorithm families, hybrid encryption, and data-in-transit versus data-at-rest protection lives in [Encryption](Security/03%20Cryptography%20and%20Data%20Protection/02%20Encryption.md).
 
 ### Hashing and message authentication
 
@@ -53,7 +53,7 @@ Hashing exists when the system needs a deterministic fingerprint of data rather 
 - **Hash functions:** Turn variable-size input into a fixed-size digest for comparison, integrity checking, or higher-level protocol building.
 - **HMAC (Hash-based Message Authentication Code):** Adds a shared secret to the hashing process so the verifier can detect tampering and also verify that the sender knew the secret.
 
-This is why password storage uses [hashing rather than reversible encryption](03%20Hashing%20and%20Password%20Storage.md): the system only needs to verify a later guess, not recover the original password itself.
+This is why password storage uses [hashing rather than reversible encryption](Security/03%20Cryptography%20and%20Data%20Protection/03%20Hashing%20and%20Password%20Storage.md): the system only needs to verify a later guess, not recover the original password itself.
 
 ### Digital signatures
 
@@ -74,7 +74,7 @@ Cryptographic systems need ways to agree on secrets and ways to trust public key
 - **Key exchange:** Lets two parties derive or establish shared secret material without sending that secret directly in the clear.
 - **Certificates and PKI:** Bind public keys to identities so a verifier can decide whether a key really belongs to a given server, service, device, or person.
 
-The [trust chain and certificate model](04%20Digital%20Certificates%20and%20PKI.md) determine whether a public key can be trusted.
+The [trust chain and certificate model](Security/03%20Cryptography%20and%20Data%20Protection/04%20Digital%20Certificates%20and%20PKI.md) determine whether a public key can be trusted.
 
 ## Why Modern Systems Combine Multiple Mechanisms
 
@@ -104,7 +104,7 @@ Cryptography is often attacked through the surrounding system rather than throug
 - **Live-system exposure:** Encryption at rest does not stop malware running on a legitimately unlocked machine from reading the plaintext through normal process access.
 - **Trust failures:** A public key is not useful if the receiver cannot verify whose key it is.
 
-This is why cryptography cannot be separated from operations. Key generation, storage, rotation, recovery, and revocation are part of the [key management lifecycle](Key%20Management%20Lifecycle.md), not later administrative details.
+This is why cryptography cannot be separated from operations. Key generation, storage, rotation, recovery, and revocation are part of the [key management lifecycle](Security/03%20Cryptography%20and%20Data%20Protection/Key%20Management%20Lifecycle.md), not later administrative details.
 
 ## Practical Boundaries
 

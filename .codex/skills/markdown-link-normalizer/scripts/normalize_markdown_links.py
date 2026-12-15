@@ -11,22 +11,22 @@ are left unchanged.
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import sys
 import urllib.parse
 from collections import defaultdict
 from pathlib import Path
 
+from link_paths import LinkResolver, markdown_files, markdown_links, vault_destination, vault_root_for
 
-MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[([^\]]+)\]\(([^)\n]+)\)")
+
 WIKILINK_RE = re.compile(r"(?<!!)\[\[([^\]\n]+)\]\]")
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 
 
 def strip_heading_markup(line: str) -> str:
     text = re.sub(r"^#{1,6}\s*", "", line).strip()
-    return re.sub(r"[*_`]", "", text).strip()
+    return re.sub(r"[*`]", "", text).strip()
 
 
 def slug_heading(line: str) -> str:
@@ -114,35 +114,22 @@ class VaultIndex:
         return None, "missing"
 
 
-def encode_path(path: str) -> str:
-    return urllib.parse.quote(path, safe="/.-_")
-
-
 def encode_anchor(anchor: str) -> str:
-    return urllib.parse.quote(anchor, safe="-_.~:")
+    return urllib.parse.quote(anchor, safe="-_.~:,")
 
 
 def is_external(destination: str) -> bool:
     return "://" in destination or destination.startswith("mailto:")
 
 
-def normalized_relative_path(source: Path, target: Path) -> str:
-    relative = os.path.relpath(target.resolve(), start=source.parent.resolve()).replace(os.sep, "/")
-    if relative == ".":
-        relative = ""
-    if relative.startswith("./"):
-        relative = relative[2:]
-    return encode_path(relative)
-
-
 def normalize_anchor(target: Path, anchor: str, headings: HeadingCache) -> str:
     decoded_anchor = urllib.parse.unquote(anchor)
     by_slug, by_plain = headings.maps_for(target)
-    heading = by_slug.get(decoded_anchor.lower()) or by_plain.get(decoded_anchor.lower()) or decoded_anchor
+    heading = by_slug.get(slug_heading(decoded_anchor)) or by_plain.get(strip_heading_markup(decoded_anchor).lower()) or decoded_anchor
     return encode_anchor(heading)
 
 
-def normalize_destination(source: Path, destination: str, headings: HeadingCache) -> str:
+def normalize_destination(source: Path, destination: str, headings: HeadingCache, resolver: LinkResolver) -> str:
     destination = destination.strip()
     if not destination or is_external(destination):
         return destination
@@ -151,12 +138,11 @@ def normalize_destination(source: Path, destination: str, headings: HeadingCache
         return "#" + normalize_anchor(source, destination[1:], headings)
 
     path_part, separator, anchor = destination.partition("#")
-    decoded_path = urllib.parse.unquote(path_part)
-    target = (source.parent / decoded_path).resolve()
-    if not target.exists():
+    target = resolver.resolve(source, path_part)
+    if not target.is_file() or not target.is_relative_to(resolver.vault_root):
         return destination
 
-    normalized = normalized_relative_path(source, target)
+    normalized = vault_destination(target, resolver.vault_root)
     if separator:
         normalized += "#" + normalize_anchor(target, anchor, headings)
 
@@ -187,7 +173,7 @@ def wikilink_to_markdown(
     if not label:
         label = anchor if separator else target.stem
 
-    destination = normalized_relative_path(source, target)
+    destination = vault_destination(target, vault.root)
     if separator:
         destination += "#" + normalize_anchor(target, anchor, headings)
 
@@ -223,6 +209,7 @@ def normalize_file(
     path: Path,
     vault: VaultIndex,
     headings: HeadingCache,
+    resolver: LinkResolver,
 ) -> tuple[bool, str, list[tuple[int, str, str]]]:
     original = path.read_text(encoding="utf-8")
     lines = original.splitlines(keepends=True)
@@ -269,13 +256,15 @@ def normalize_file(
 
             segment = WIKILINK_RE.sub(replace_wikilink, segment)
 
-            def replace_markdown(match: re.Match[str]) -> str:
-                label = match.group(1)
-                destination = match.group(2)
-                normalized = normalize_destination(path, destination, headings)
-                return f"[{label}]({normalized})"
-
-            return MARKDOWN_LINK_RE.sub(replace_markdown, segment)
+            output: list[str] = []
+            cursor = 0
+            for start, end, label, destination in markdown_links(segment):
+                output.append(segment[cursor:start])
+                normalized = normalize_destination(path, destination, headings, resolver)
+                output.append(f"[{label}]({normalized})")
+                cursor = end
+            output.append(segment[cursor:])
+            return "".join(output)
 
         updated_lines.append(transform_outside_inline_code(line, transform))
 
@@ -288,19 +277,24 @@ def main() -> int:
         description="Convert Obsidian Wikilinks and normalize local Markdown links."
     )
     parser.add_argument("root", nargs="?", default=".", help="Obsidian vault root, Markdown file, or directory to process.")
+    parser.add_argument("--vault-root", type=Path, help="Required when processing a single Markdown file.")
     parser.add_argument("--check", action="store_true", help="Report files that would change without writing.")
     args = parser.parse_args()
 
     root = Path(args.root)
-    vault_root = root.parent if root.is_file() else root
-    files = [root] if root.is_file() else sorted(root.rglob("*.md"))
+    try:
+        vault_root = vault_root_for(root, args.vault_root)
+    except ValueError as error:
+        parser.error(str(error))
+    files = markdown_files(root)
     headings = HeadingCache()
     vault = VaultIndex(vault_root)
+    resolver = LinkResolver(vault_root)
     changed: list[Path] = []
     unresolved: list[tuple[Path, int, str, str]] = []
 
     for path in files:
-        did_change, updated, file_unresolved = normalize_file(path, vault, headings)
+        did_change, updated, file_unresolved = normalize_file(path, vault, headings, resolver)
         unresolved.extend((path, line, link, reason) for line, link, reason in file_unresolved)
         if did_change:
             changed.append(path)

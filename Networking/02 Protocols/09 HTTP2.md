@@ -32,7 +32,7 @@ To understand how HTTP/2 works under the hood, it is helpful to think of the pro
     
     - This is the massive architectural shift introduced in HTTP/2. It dictates how the semantic data is packaged, compressed, and transported over the TCP connection.
     - Instead of sending plain text, this layer breaks everything down into binary **Frames** (e.g., `HEADERS` frames, `DATA` frames). 
-    - It is responsible for managing streams, multiplexing, [HPACK Compression](#Header%20Compression%20(HPACK)), and protocol-level errors. If something breaks down here, the server uses Framing Error Codes (sent via `RST_STREAM` or `GOAWAY` frames) to kill the connection without ever returning a standard HTTP status code.
+    - It is responsible for managing streams, multiplexing, [HPACK Compression](#Header%20Compression%20%28HPACK%29), and protocol-level errors. If something breaks down here, the server uses Framing Error Codes (sent via `RST_STREAM` or `GOAWAY` frames) to kill the connection without ever returning a standard HTTP status code.
 
 ## How an HTTP/2 Connection is Established
 
@@ -197,13 +197,13 @@ However, HTTP/2 can also reduce work elsewhere because a single connection can r
 ### Pros
 
 - **Multiplexing over a Single Connection:** Saves network resources and reduces latency by eliminating the need to open multiple TCP connections.
-- **[Header Compression (HPACK)](#Header%20Compression%20(HPACK)):** Compresses HTTP headers to significantly reduce overhead. 
+- **[Header Compression (HPACK)](#Header%20Compression%20%28HPACK%29):** Compresses HTTP headers to significantly reduce overhead.
 - **Secure by Default:** While the HTTP/2 specification doesn't strictly require encryption, all major web browsers require TLS (HTTPS) to use HTTP/2.
 
 ### Cons
 
 - **TCP Head-of-Line (HoL) Blocking:** Because all requests are multiplexed over a single TCP connection, if a single packet is lost at the network level, the entire TCP connection halts until that packet is retransmitted. This delays _all_ multiplexed HTTP requests, not just the one missing the packet.
-- **Server Push Never Picked Up:** [As mentioned](#HTTP/2%20Server%20Push%20(Deprecated)), the push feature proved inefficient in practice and is mostly abandoned. 
+- **Server Push Never Picked Up:** [As mentioned](#HTTP%2F2%20Server%20Push%20%28Deprecated%29), the push feature proved inefficient in practice and is mostly abandoned.
 - **Higher Protocol Complexity:** HTTP/2 requires stream bookkeeping, multiplexing, flow-control management, frame validation, and HPACK compression. This can increase CPU usage per connection, although using fewer TCP/TLS connections can offset some of this cost.
 
 ## When to Use HTTP/2

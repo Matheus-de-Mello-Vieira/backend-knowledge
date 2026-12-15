@@ -9,15 +9,16 @@ import sys
 import urllib.parse
 from pathlib import Path
 
+from link_paths import LinkResolver, markdown_files, markdown_links, vault_destination, vault_root_for
 
-MARKDOWN_LINK_RE = re.compile(r"(?<!!)\[[^\]]+\]\(([^)\n]+)\)")
+
 WIKILINK_RE = re.compile(r"(?<!!)\[\[([^\]\n]+)\]\]")
 FENCE_RE = re.compile(r"^\s*(`{3,}|~{3,})")
 
 
 def strip_heading_markup(line: str) -> str:
     text = re.sub(r"^#{1,6}\s*", "", line).strip()
-    return re.sub(r"[*_`]", "", text).strip()
+    return re.sub(r"[*`]", "", text).strip()
 
 
 def slug_heading(line: str) -> str:
@@ -77,16 +78,22 @@ def segments_outside_inline_code(text: str) -> list[str]:
 
 def validate(
     root: Path,
+    vault_root: Path,
 ) -> tuple[
     list[tuple[Path, int, str]],
     list[tuple[Path, int, str]],
     list[tuple[Path, int, str]],
+    list[tuple[Path, int, str]],
+    list[tuple[Path, int, str]],
 ]:
-    files = [root] if root.is_file() else sorted(root.rglob("*.md"))
+    files = markdown_files(root)
+    resolver = LinkResolver(vault_root)
     headings = HeadingCache()
     missing_files: list[tuple[Path, int, str]] = []
     missing_anchors: list[tuple[Path, int, str]] = []
     remaining_wikilinks: list[tuple[Path, int, str]] = []
+    noncanonical_paths: list[tuple[Path, int, str]] = []
+    noncanonical_anchors: list[tuple[Path, int, str]] = []
 
     for source in files:
         lines = source.read_text(encoding="utf-8").splitlines()
@@ -119,35 +126,45 @@ def validate(
                     if not is_obsidian_specific_wikilink(match.group(1)):
                         remaining_wikilinks.append((source, line_number, match.group(0)))
 
-                for match in MARKDOWN_LINK_RE.finditer(segment):
-                    destination = match.group(1).strip()
+                for _, _, _, link_destination in markdown_links(segment):
+                    destination = link_destination.strip()
                     if not destination or is_external(destination):
                         continue
 
                     path_part, separator, anchor = destination.partition("#")
                     if path_part:
-                        target = (source.parent / urllib.parse.unquote(path_part)).resolve()
-                        if not target.exists():
+                        target = resolver.resolve(source, path_part)
+                        if not target.is_file() or not target.is_relative_to(vault_root):
                             missing_files.append((source, line_number, destination))
                             continue
+                        if path_part != vault_destination(target, vault_root):
+                            noncanonical_paths.append((source, line_number, destination))
                     else:
                         target = source.resolve()
 
                     if separator and target.suffix.lower() == ".md":
-                        anchor_text = urllib.parse.unquote(anchor).lower()
+                        anchor_text = urllib.parse.unquote(anchor)
                         slug_set, plain_set = headings.headings_for(target)
-                        if anchor_text not in slug_set and anchor_text not in plain_set:
+                        if slug_heading(anchor_text) not in slug_set and strip_heading_markup(anchor_text).lower() not in plain_set:
                             missing_anchors.append((source, line_number, destination))
+                        elif "%2c" in anchor.lower():
+                            noncanonical_anchors.append((source, line_number, destination))
 
-    return missing_files, missing_anchors, remaining_wikilinks
+    return missing_files, missing_anchors, remaining_wikilinks, noncanonical_paths, noncanonical_anchors
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate normalized local Markdown links.")
     parser.add_argument("root", nargs="?", default=".", help="Markdown file or directory to validate.")
+    parser.add_argument("--vault-root", type=Path, help="Required when validating a single Markdown file.")
     args = parser.parse_args()
 
-    missing_files, missing_anchors, remaining_wikilinks = validate(Path(args.root))
+    root = Path(args.root)
+    try:
+        vault_root = vault_root_for(root, args.vault_root)
+    except ValueError as error:
+        parser.error(str(error))
+    missing_files, missing_anchors, remaining_wikilinks, noncanonical_paths, noncanonical_anchors = validate(root, vault_root)
 
     print(f"missing_files={len(missing_files)}")
     for source, line_number, destination in missing_files:
@@ -161,7 +178,15 @@ def main() -> int:
     for source, line_number, wikilink in remaining_wikilinks:
         print(f"{source}:{line_number} -> {wikilink}")
 
-    return 1 if missing_files or missing_anchors or remaining_wikilinks else 0
+    print(f"noncanonical_paths={len(noncanonical_paths)}")
+    for source, line_number, destination in noncanonical_paths:
+        print(f"{source}:{line_number} -> {destination}")
+
+    print(f"noncanonical_anchors={len(noncanonical_anchors)}")
+    for source, line_number, destination in noncanonical_anchors:
+        print(f"{source}:{line_number} -> {destination}")
+
+    return 1 if missing_files or missing_anchors or remaining_wikilinks or noncanonical_paths or noncanonical_anchors else 0
 
 
 if __name__ == "__main__":

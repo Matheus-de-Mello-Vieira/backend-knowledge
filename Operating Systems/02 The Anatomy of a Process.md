@@ -2,19 +2,19 @@
 
 ## Program vs Process
 
-A **program** is stored code and data that an execution environment can load: it may be a [compiled executable](Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#From%20Source%20Code%20to%20a%20Running%20Process), a script, bytecode, or another runtime-hosted representation. A **process** is the live operating-system context created to run that program. It has an identity, a [virtual address space](03%20Memory%20Management.md#The%20Solution:%20Virtual%20Address%20Space%20%26%20MMU%20Isolation), and kernel-managed resources; its [threads](05%20Process%20Management.md#Processes%20vs.%20Threads) provide the schedulable execution contexts.
+A **program** is stored code and data that an execution environment can load: it may be a [compiled executable](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#From%20Source%20Code%20to%20a%20Running%20Process), a script, bytecode, or another runtime-hosted representation. A **process** is the live operating-system context created to run that program. It has an identity, a [virtual address space](Operating%20Systems/03%20Memory%20Management.md#The%20Solution:%20Virtual%20Address%20Space%20%26%20MMU%20Isolation), and kernel-managed resources; its [threads](Operating%20Systems/05%20Process%20Management.md#Processes%20vs.%20Threads) provide the schedulable execution contexts.
 
 One program can produce multiple independent processes. For a native executable, the operating system reads the executable format, maps the program image, initializes execution state, and transfers control to its entry point. A runtime can instead create a process and then load a script or bytecode representation into that process.
 
 ## Process Identifiers
 
-A **process identifier (PID)** identifies a process while that process exists within one PID namespace. After the process terminates and the operating system releases its process state, the numeric PID becomes available for a later process in the same namespace. A PID alone is therefore not an enduring identity across process lifetimes. On Linux, a process's PID is its thread-group ID (TGID); each native thread has its own kernel TID, and the [thread-group leader](05%20Process%20Management.md#Linux%20Thread%20Groups) has `TID == TGID`.
+A **process identifier (PID)** identifies a process while that process exists within one PID namespace. After the process terminates and the operating system releases its process state, the numeric PID becomes available for a later process in the same namespace. A PID alone is therefore not an enduring identity across process lifetimes. On Linux, a process's PID is its thread-group ID (TGID); each native thread has its own kernel TID, and the [thread-group leader](Operating%20Systems/05%20Process%20Management.md#Linux%20Thread%20Groups) has `TID == TGID`.
 
-On Linux, a **PID namespace** gives a group of processes its own PID number space. Two live processes in different namespaces can use the same numeric PID. A container commonly uses a PID namespace: its initial process is PID 1 inside that namespace, while the host observes the same process through a different PID. [Containers](10%20Virtualization%20and%20Containerization.md#Containers) combine this isolated process view with other isolation and resource-control mechanisms.
+On Linux, a **PID namespace** gives a group of processes its own PID number space. Two live processes in different namespaces can use the same numeric PID. A container commonly uses a PID namespace: its initial process is PID 1 inside that namespace, while the host observes the same process through a different PID. [Containers](Operating%20Systems/10%20Virtualization%20and%20Containerization.md#Containers) combine this isolated process view with other isolation and resource-control mechanisms.
 
 ## File Descriptors (FDs)
 
-In the [POSIX](01%20Why%20an%20OS.md#Software%2C%20Hardware%2C%20and%20POSIX) interface used by Unix-like systems, a **File Descriptor (FD)** is a non-negative integer that a process uses as a local handle for an open I/O resource. The integer contains no resource data by itself; it is meaningful only as an index into that process's descriptor table.
+In the [POSIX](Operating%20Systems/01%20Why%20an%20OS.md#Software,%20Hardware,%20and%20POSIX) interface used by Unix-like systems, a **File Descriptor (FD)** is a non-negative integer that a process uses as a local handle for an open I/O resource. The integer contains no resource data by itself; it is meaningful only as an index into that process's descriptor table.
 
 The important abstraction is that the process manipulates a small handle while the kernel owns the actual resource and its state. Many different resources participate in this model, so common operations such as `read()`, `write()`, and `close()` can accept the same descriptor type even though the resources behind those descriptors behave differently.
 
@@ -46,18 +46,18 @@ Two descriptors can refer to the same open file description. Shared regular-file
 
 Because the descriptor is only a handle, the same integer abstraction can refer to several kinds of resources:
 
-- **Regular Files:** A descriptor can refer to an [open regular file and its filesystem-backed state](06%20Storage%20Management.md#Opening%20Files), including file-position behavior, file-specific operations, and persistence semantics.
+- **Regular Files:** A descriptor can refer to an [open regular file and its filesystem-backed state](Operating%20Systems/06%20Storage%20Management.md#Opening%20Files), including file-position behavior, file-specific operations, and persistence semantics.
 - **Standard Streams (`0`, `1`, `2`):** On POSIX systems, `0` conventionally denotes standard input, `1` standard output, and `2` standard error. These descriptor-table positions can refer to terminals, files, pipes, sockets, devices, or other compatible resources; they can also be closed or reassigned. The C `stdin`, `stdout`, and `stderr` objects are higher-level buffered `FILE *` streams normally associated with these descriptors.
-- **Network Sockets:** A descriptor can refer to [kernel networking state representing a socket](07%20Socket%20Management.md#Sockets%20as%20Kernel%20Objects).
+- **Network Sockets:** A descriptor can refer to [kernel networking state representing a socket](Operating%20Systems/07%20Socket%20Management.md#Sockets%20as%20Kernel%20Objects).
 - **Pipes and FIFOs:** Descriptors can represent the read and write ends of byte streams used for inter-process communication.
 - [**Device Files (`/dev`)**](06%20Storage%20Management.md#%60/dev%60%20%E2%80%94%20Device%20Nodes)**:** Opening a device node can produce a descriptor whose operations are handled by the corresponding device driver.
 - **Event Facilities:** Descriptor-based asynchronous I/O uses either an existing descriptor as the resource being monitored or a descriptor that refers to the coordination facility itself.
     - **Repeated readiness sets:** [`select()`](07%20Socket%20Management.md#%60select%28%29%60%20Readiness%20Cycle), [`poll()`](07%20Socket%20Management.md#%60poll%28%29%60), [`pselect()` and `ppoll()`](07%20Socket%20Management.md#%60pselect%28%29%60%20and%20%60ppoll%28%29%60) monitor descriptors supplied by the caller for readiness.
-    - **Persistent readiness facilities:** Linux [`epoll`](07%20Socket%20Management.md#%60epoll%60%20Readiness%20Cycle), BSD-derived [`kqueue`](07%20Socket%20Management.md#%60kqueue%60%20Readiness%20Cycle), Solaris [event ports](07%20Socket%20Management.md#Solaris%20Event%20Ports), and Solaris [`/dev/poll`](07%20Socket%20Management.md#Solaris%20%60/dev/poll%60) retain readiness state in kernel-managed facilities. `epoll_create1()` and `kqueue()` return descriptors for their facilities; event ports and `/dev/poll` also use descriptors as their coordination handles.
+    - **Persistent readiness facilities:** Linux [`epoll`](07%20Socket%20Management.md#%60epoll%60%20Readiness%20Cycle), BSD-derived [`kqueue`](07%20Socket%20Management.md#%60kqueue%60%20Readiness%20Cycle), Solaris [event ports](Operating%20Systems/07%20Socket%20Management.md#Solaris%20Event%20Ports), and Solaris [`/dev/poll`](07%20Socket%20Management.md#Solaris%20%60/dev/poll%60) retain readiness state in kernel-managed facilities. `epoll_create1()` and `kqueue()` return descriptors for their facilities; event ports and `/dev/poll` also use descriptors as their coordination handles.
     - **Completion-based coordination:** Linux [`io_uring`](07%20Socket%20Management.md#%60io_uring%60%20Completion%20Cycle) submits operations that identify resources such as socket descriptors, and `io_uring_setup()` returns a descriptor for the ring itself.
 
 > [!note] Inspecting File Descriptors Through `/proc`  
-> On Linux, the virtual [/proc](06%20Storage%20Management.md#%2Fproc%20%E2%80%94%20Process%20and%20Kernel%20Information) filesystem exposes a process's currently open descriptors under `/proc/<pid>/fd`.
+> On Linux, the virtual [/proc](Operating%20Systems/06%20Storage%20Management.md#%2Fproc%20%E2%80%94%20Process%20and%20Kernel%20Information) filesystem exposes a process's currently open descriptors under `/proc/<pid>/fd`.
 >
 > This does not mean that the descriptors themselves are files stored under `/proc`. The descriptor table remains kernel-managed process state; `procfs` merely exposes a filesystem-based view through which that state can be inspected.
 
@@ -171,7 +171,7 @@ Replacing FD 7 releases only its previous descriptor-table reference. Its previo
 
 > [!note] FD Exhaustion
 > - **Per-Process Limit:** Operating systems limit how many descriptors a process may keep open. On Unix-like systems this is commonly controlled by a per-process resource limit such as `RLIMIT_NOFILE`.
-> - **Failure:** If a program repeatedly opens files, [sockets](07%20Socket%20Management.md#Socket%20Lifetime%20and%20Closure), or other resources without closing descriptors it no longer needs, it can eventually reach that limit and receive `EMFILE` ("Too many open files").
+> - **Failure:** If a program repeatedly opens files, [sockets](Operating%20Systems/07%20Socket%20Management.md#Socket%20Lifetime%20and%20Closure), or other resources without closing descriptors it no longer needs, it can eventually reach that limit and receive `EMFILE` ("Too many open files").
 > - **System-Wide Limits:** System-wide limits can also exist independently of the per-process limit.
 > - **Different Resource Limits:** Descriptor exhaustion is distinct from exhaustion of resource-specific kernel memory such as socket buffers.
 
@@ -187,7 +187,7 @@ Beyond the common descriptor interface, operations depend on the resource behind
 Linux exposes specialized operations for transferring unmodified bytes between compatible file-descriptor-backed resources without copying the payload through an application buffer. These operations are not interchangeable with generic `read()` and `write()` for every descriptor pair.
 
 - **`sendfile()`:** Transfers bytes from a regular file to a compatible output descriptor, such as a socket.
-- **`splice()`:** Transfers bytes to or from a pipe; at least one of its descriptors must refer to [pipes](08%20Inter-Process%20Communication.md#Pipes%20and%20FIFOs). It can support paths such as regular file → pipe and pipe → socket when the endpoints support the operation.
+- **`splice()`:** Transfers bytes to or from a pipe; at least one of its descriptors must refer to [pipes](Operating%20Systems/08%20Inter-Process%20Communication.md#Pipes%20and%20FIFOs). It can support paths such as regular file → pipe and pipe → socket when the endpoints support the operation.
 
 Both operations avoid application-buffer copies rather than every physical movement of data. Storage devices and network interfaces can still move bytes between memory and the device through DMA.
 
@@ -197,7 +197,7 @@ Both operations avoid application-buffer copies rather than every physical movem
 
 With a conventional `read()` followed by `write()`, data typically moves through these stages:
 
-1. **Storage to Page Cache:** The storage device transfers data into the [page cache](06%20Storage%20Management.md#Caching), usually using DMA.
+1. **Storage to Page Cache:** The storage device transfers data into the [page cache](Operating%20Systems/06%20Storage%20Management.md#Caching), usually using DMA.
 2. **Page Cache to User Buffer:** `read()` copies the data into an application buffer.
 3. **User Buffer to Kernel Networking Path:** `write()` copies the data back into the kernel's networking path.
 4. **Kernel Memory to NIC:** The network interface reads the data from memory for transmission, usually using DMA.
@@ -252,7 +252,7 @@ The two middle copies consume CPU time and memory bandwidth even when the applic
     - **Preserving Registers:** It saves registers whose current values must survive the function call.
     - **Reserving Stack Space:** It moves the Stack Pointer (`sp`) to allocate space for local variables and temporary data.
     - **Establishing a Frame Pointer:** It optionally saves the previous Frame Pointer and makes `bp` / `fp` point to the new stack frame.
-    - **Runtime-Specific Checks:** It performs additional runtime work, such as the [stack-growth checks](../Technologies/Golang/99%20Misc/Go%20Internals.md#Goroutine%20Stacks) that Go places in the prologue of many functions.
+    - **Runtime-Specific Checks:** It performs additional runtime work, such as the [stack-growth checks](Technologies/Golang/99%20Misc/Go%20Internals.md#Goroutine%20stacks) that Go places in the prologue of many functions.
 - **The Epilogue:** After the function body finishes, the compiler generates a corresponding **function epilogue** that reverses the setup performed by the prologue.
     - **Releasing Stack Space:** It releases the current function's stack space by restoring the Stack Pointer.
     - **Restoring Registers:** It restores the registers that were saved by the function.
@@ -313,7 +313,7 @@ flowchart BT
 
 ### Calling Conventions (Parameters & Returns)
 
-- **The Rulebook:** A calling convention is the ABI component that specifies how a caller and callee exchange arguments and results, preserve registers, and meet stack-related obligations. The ABI also includes other binary-interface agreements; [Compilers, Linkers, and Program Loading](Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#ABI%20and%20Separate%20Compilation) gives the broader context.
+- **The Rulebook:** A calling convention is the ABI component that specifies how a caller and callee exchange arguments and results, preserve registers, and meet stack-related obligations. The ABI also includes other binary-interface agreements; [Compilers, Linkers, and Program Loading](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#ABI%20and%20Separate%20Compilation) gives the broader context.
 - **Passing Parameters (Registers First):** Accessing RAM has higher latency than accessing a register, so modern calling conventions pass the first arguments in CPU registers when possible and use the Stack for additional arguments.
     - _ARM Architecture:_ The first four parameters of a function are placed directly into registers `r0`, `r1`, `r2`, and `r3` before the `call` instruction is executed.
     - _x86-64 Architecture:_ Uses a similar trick, placing the first six parameters into specific registers (like `rdi`, `rsi`, `rdx`, etc.).
@@ -345,11 +345,11 @@ flowchart BT
 
 ## Static Storage in a Process
 
-Global and static storage enters a process through mappings derived from the program image or shared libraries. The compiler and linker organize material such as initialized writable data, zero-initialized storage, and read-only constants into artifact sections; the loader maps the resulting segments into the process. [Executable formats and program loading](Compilers%2C%20Linkers%2C%20and%20Program%20Loading.md#Executable%20Formats%20and%20Program%20Loading) explains that section-to-segment transition.
+Global and static storage enters a process through mappings derived from the program image or shared libraries. The compiler and linker organize material such as initialized writable data, zero-initialized storage, and read-only constants into artifact sections; the loader maps the resulting segments into the process. [Executable formats and program loading](Operating%20Systems/Compilers,%20Linkers,%20and%20Program%20Loading.md#Executable%20Formats%20and%20Program%20Loading) explains that section-to-segment transition.
 
 - **Addressing:** Unlike local stack variables, static-storage locations are addressed independently of the moving stack or frame pointer.
 - **Cache-coherency cost:** Reads of global variables can be cache hits, but a write on one core can invalidate copies held by other cores. A later access elsewhere may need the updated cache line from another cache or RAM.
-- **Cache efficiency:** When global or static variables are laid out contiguously, sequential reads can benefit from [spatial locality](03%20Memory%20Management.md#Spatial%20Locality).
+- **Cache efficiency:** When global or static variables are laid out contiguously, sequential reads can benefit from [spatial locality](Operating%20Systems/03%20Memory%20Management.md#Spatial%20Locality).
 
 ## The Heap
 
@@ -364,7 +364,7 @@ Global and static storage enters a process through mappings derived from the pro
 - **The Program Break (`brk`):** The absolute "top" boundary of the heap's available memory is called the Program Break.
        - To request more raw memory from the kernel, the allocator uses the `brk` or `sbrk` system calls to push the Program Break upwards.
        - Unlike the Stack Pointer, we cannot simply lower the Program Break to deallocate memory, because heap allocations are completely out of order (fragmented).
-- **Escape Analysis:** Some modern languages (like Go) attempt to keep eligible variables on the Stack. The compiler performs [Escape Analysis](../Technologies/Golang/99%20Misc/Go%20Internals.md#Escape%20Analysis%20and%20Object%20Placement)—if it detects that a variable's reference "escapes" the function's scope (meaning it needs to outlive the function), the compiler automatically moves that allocation to the Heap.
+- **Escape Analysis:** Some modern languages (like Go) attempt to keep eligible variables on the Stack. The compiler performs [Escape Analysis](Technologies/Golang/99%20Misc/Go%20Internals.md#Escape%20analysis%20and%20object%20placement)—if it detects that a variable's reference "escapes" the function's scope (meaning it needs to outlive the function), the compiler automatically moves that allocation to the Heap.
 
 ### The `mmap` System Call (Memory Mapping)
 
@@ -405,7 +405,7 @@ flowchart LR
 
 `mmap` is not primarily about creating the illusion that storage is RAM; the broader **virtual-memory system** already provides mechanisms for keeping only part of a process's address space resident.
 
-The important distinction is that a file-backed mapping connects a virtual-memory region directly to an **existing file**. The file itself becomes the recoverable backing store for clean mapped pages. The mapped physical pages can come from the kernel-managed [page cache](06%20Storage%20Management.md#Caching), which retains file contents in RAM and is also used by buffered I/O.
+The important distinction is that a file-backed mapping connects a virtual-memory region directly to an **existing file**. The file itself becomes the recoverable backing store for clean mapped pages. The mapped physical pages can come from the kernel-managed [page cache](Operating%20Systems/06%20Storage%20Management.md#Caching), which retains file contents in RAM and is also used by buffered I/O.
 
 When the page is resident, the page table translates the virtual address to a physical page. If it is not resident, a page fault transfers control to the kernel, which uses the mapping metadata to determine which file and offset must be loaded.
 
@@ -416,27 +416,27 @@ When the page is resident, the page table translates the virtual address to a ph
 
 > [!example] LMDB — Delegating Working-Set Management to the Operating System
 >
-> [LMDB](../Databases/LMDB.md#Storage%20Model) stores its ordered key-value data in a file-backed B+ tree and memory-maps the database into the process's virtual address space. Once the necessary tree pages are resident in RAM, reads can operate directly on those mapped pages rather than first copying them into a separate database buffer pool.
+> [LMDB](Databases/Engines/LMDB.md#Storage%20Model) stores its ordered key-value data in a file-backed B+ tree and memory-maps the database into the process's virtual address space. Once the necessary tree pages are resident in RAM, reads can operate directly on those mapped pages rather than first copying them into a separate database buffer pool.
 >
 > The operating system therefore participates directly in managing the database's resident working set. Frequently accessed pages tend to remain in memory, while colder clean pages can be reclaimed because their contents can be loaded again from the database file.
 <!-- -->
 > [!example] Lucene — Searching an Index Larger Than Available RAM
 >
-> [Lucene](../AI%20Engineering/Lexical%20Information%20Retrieval.md#Apache%20Lucene%20%28Java%29) can memory-map large search-index files. A query generally touches only portions of the complete index, so the process can address the entire index while physical RAM is concentrated on the pages forming the current working set.
+> [Lucene](AI%20Engineering/Lexical%20Information%20Retrieval.md#Apache%20Lucene%20%28Java%29) can memory-map large search-index files. A query generally touches only portions of the complete index, so the process can address the entire index while physical RAM is concentrated on the pages forming the current working set.
 >
 > Cold clean index pages can be reclaimed and later loaded again from the index files. `mmap` therefore allows the operating system's virtual-memory and page-cache mechanisms to become part of the search engine's caching strategy without requiring the entire index to be copied into the Java heap.
 <!-- -->
 > [!example] llama.cpp — Mapping Read-Only Model Weights
 >
-> During [LLM inference](../AI%20Engineering/LLM/LLM%20Processing%20Pipeline.md#Inference%20vs.%20Training), billions of frozen model parameters are repeatedly read while tokens pass through the Transformer layers. `llama.cpp` can memory-map the model file so CPU inference can access resident weight pages without first copying the complete model into a second anonymous heap allocation.
+> During [LLM inference](AI%20Engineering/LLM/LLM%20Processing%20Pipeline.md#Inference%20vs.%20Training), billions of frozen model parameters are repeatedly read while tokens pass through the Transformer layers. `llama.cpp` can memory-map the model file so CPU inference can access resident weight pages without first copying the complete model into a second anonymous heap allocation.
 >
-> These persistent model weights are different from the [KV Cache](../AI%20Engineering/LLM/LLM%20Processing%20Pipeline.md#6.%20Iterative%20Generation%20Loop), which is temporary runtime state produced from the current context.
+> These persistent model weights are different from the [KV Cache](AI%20Engineering/LLM/LLM%20Processing%20Pipeline.md#6.%20Iterative%20Generation%20Loop), which is temporary runtime state produced from the current context.
 >
 > Mapping a model does not mean that arbitrarily large models can be executed efficiently with little RAM. Dense inference repeatedly needs most of the model weights. If the active weight working set exceeds available RAM and pages must constantly be reloaded from storage, inference can become dominated by page faults and storage latency. GPU offloading and VRAM placement remain separate memory-placement decisions.
 <!-- -->
 > [!example] SQLite — `mmap` as an Optional Optimization
 >
-> [SQLite](../Databases/SQLite.md#Storage%20Model) normally manages database pages using its own pager and page cache, but it can optionally memory-map portions of the database for reads. When a suitable page is mapped, SQLite can inspect the file-backed page directly rather than copying it into another SQLite-managed buffer.
+> [SQLite](Databases/Engines/SQLite.md#Storage%20Model) normally manages database pages using its own pager and page cache, but it can optionally memory-map portions of the database for reads. When a suitable page is mapped, SQLite can inspect the file-backed page directly rather than copying it into another SQLite-managed buffer.
 >
 > SQLite demonstrates that `mmap` is not automatically the best I/O mechanism. It can reduce copying and explicit read operations, but page faults make some I/O occur implicitly as a consequence of ordinary memory access. Explicit I/O gives the application more direct control over when reads happen and how I/O errors are handled.
 
@@ -468,7 +468,7 @@ When multiple processes create compatible `MAP_SHARED` mappings of the same file
 
 Changes to shared mapped memory can therefore be observed through the other compatible mappings.
 
-When processes use this visibility for [shared-memory IPC](08%20Inter-Process%20Communication.md#Shared-Memory%20IPC), `MAP_SHARED` provides the shared storage but not synchronization. Processes still need mechanisms such as locks, atomic operations, or other concurrency protocols to determine when data is safe to read or modify.
+When processes use this visibility for [shared-memory IPC](Operating%20Systems/08%20Inter-Process%20Communication.md#Shared-Memory%20IPC), `MAP_SHARED` provides the shared storage but not synchronization. Processes still need mechanisms such as locks, atomic operations, or other concurrency protocols to determine when data is safe to read or modify.
 
 For file-backed shared mappings, write permissions also depend on how the file was opened and the protection requested for the mapping.
 
@@ -532,7 +532,7 @@ When using `mmap`, several lifecycle and performance characteristics matter:
 ### Performance (Stack vs Heap)
 
 - **Allocation Overhead:** Stack allocation commonly requires only an adjustment to the Stack Pointer. Heap allocation generally performs more allocator bookkeeping and may request additional memory from the OS, so it can cost more than stack allocation.
-- **Cache Efficiency:** The Stack is tightly packed and can benefit from [Spatial Locality](03%20Memory%20Management.md#Spatial%20Locality). Heap allocations may be scattered, so pointer-heavy access patterns can produce more cache misses and more RAM accesses. This depends on the allocator and workload.
+- **Cache Efficiency:** The Stack is tightly packed and can benefit from [Spatial Locality](Operating%20Systems/03%20Memory%20Management.md#Spatial%20Locality). Heap allocations may be scattered, so pointer-heavy access patterns can produce more cache misses and more RAM accesses. This depends on the allocator and workload.
 
 ### Bulk Allocations
 

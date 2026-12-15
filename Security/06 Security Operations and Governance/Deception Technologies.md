@@ -7,7 +7,7 @@ These techniques are especially valuable in security operations because a well-p
 ## Goals of Deception
 
 - **Early Detection:** Detect attacker activity earlier than traditional preventive controls alone.
-- **High-Confidence Alerts:** Create high-confidence alerts with less noise than broad [anomaly detection](Intrusion%20Detection%20and%20Prevention.md).
+- **High-Confidence Alerts:** Create high-confidence alerts with less noise than broad [anomaly detection](Security/06%20Security%20Operations%20and%20Governance/Intrusion%20Detection%20and%20Prevention.md).
 - **Resource Drain:** Slow down reconnaissance and lateral movement by wasting attacker effort. 
 - **Threat Intelligence:** Gather intelligence about attacker behavior, tooling, and objectives.
 - **Accelerated Response:** Improve incident response with concrete signals tied to unauthorized interaction.
@@ -26,7 +26,7 @@ A decoy is only useful if an attacker actually takes the bait.
 While the decoy sits quietly, the trigger is the active mechanism that catches the intruder.
 
 - **Interaction-Based Detection:** Triggers are the specific monitoring rules that fire when a decoy is accessed, modified, executed, queried, or exfiltrated. Unlike traditional security tools that look for known bad malware signatures, deception triggers fire purely based on _unauthorized interaction_.
-- **Operational Integration:** Because no legitimate employee or software should ever interact with a decoy, a trigger firing is almost always a high-confidence alert. For this to be useful, the trigger should be intimately tied to the security team's logging, alerting, and investigation workflows. If the alarm rings but the [Security Operations Center](Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#Security%20Operations%20Center) doesn't hear it, the deception has failed.
+- **Operational Integration:** Because no legitimate employee or software should ever interact with a decoy, a trigger firing is almost always a high-confidence alert. For this to be useful, the trigger should be intimately tied to the security team's logging, alerting, and investigation workflows. If the alarm rings but the [Security Operations Center](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#Security%20Operations%20Center) doesn't hear it, the deception has failed.
 
 ### Isolation
 
@@ -60,7 +60,7 @@ Security teams must balance the quality of the intelligence they want against th
 
 Running a honeypot—especially a high-interaction one—requires careful planning:
 
-- **Placement:** You must decide where the trap makes the most sense: the external perimeter, a [DMZ](01%20Network%20Security.md#Demilitarized%20Zones%20(DMZ)), internal network segments, or developer environments.
+- **Placement:** You must decide where the trap makes the most sense: the external perimeter, a [DMZ](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md#Demilitarized%20Zones%20%28DMZ%29), internal network segments, or developer environments.
 - **Monitoring:** The trap is useless if you aren't watching. You need robust monitoring, including packet capture, command logging, process visibility, and alert routing.
 - **[Isolation](#Isolation)** 
 - **Legal and Policy:** Because you are actively recording an individual's actions, keystrokes, and potentially capturing third-party malware, thorough legal and policy reviews are required when monitoring attacker behavior in detail.
@@ -91,7 +91,7 @@ To maximize their effectiveness without creating operational confusion, security
 
 ## Integration with Security Operations
 
-To maximize the value of deception technologies, they must be deeply integrated into the daily workflows of the [Security Operations Center (SOC)](Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#Security%20Operations%20Center).
+To maximize the value of deception technologies, they must be deeply integrated into the daily workflows of the [Security Operations Center (SOC)](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#Security%20Operations%20Center).
 
 **Detection Engineering**
 

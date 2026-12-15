@@ -12,7 +12,7 @@ These dimensions are related but independent. A multi-process server, for exampl
 
 The execution model determines what processes and threads compose the application and how resources are shared between them.
 
-A **process** primarily acts as a resource and isolation boundary. It owns resources such as a [virtual address space](../../Operating%20Systems/03%20Memory%20Management.md#Virtual%20Memory) and file descriptor table. The actual schedulable execution units are its **threads**: the operating-system scheduler places runnable threads onto CPU cores.
+A **process** primarily acts as a resource and isolation boundary. It owns resources such as a [virtual address space](Operating%20Systems/03%20Memory%20Management.md#Virtual%20Memory) and file descriptor table. The actual schedulable execution units are its **threads**: the operating-system scheduler places runnable threads onto CPU cores.
 
 ### Single-Threaded Process
 
@@ -20,7 +20,7 @@ A single-threaded application consists of one process with one primary applicati
 
 - **Execution Simplicity:** Only one sequence of application instructions executes at a time, so application code does not need to coordinate multiple threads concurrently modifying the same memory.
 - **I/O Concurrency:** Single-threaded does not mean that the server can handle only one connection at a time.
-    - A thread can multiplex many concurrent I/O operations using [non-blocking sockets](../../Operating%20Systems/07%20Socket%20Management.md#Blocking%20and%20Non-Blocking%20Sockets) and an event loop.
+    - A thread can multiplex many concurrent I/O operations using [non-blocking sockets](Operating%20Systems/07%20Socket%20Management.md#Blocking%20and%20Non-Blocking%20Sockets) and an event loop.
     - While one network operation is waiting for the kernel or another machine, the thread can continue processing work associated with another connection.
 - **CPU and Blocking Limit:** A long CPU-bound operation or a blocking system call prevents that thread from processing other application work until the operation completes.
 - **Common Examples:** Node.js and Redis are commonly associated with this event-loop-oriented application model, although supporting runtime or background work may involve additional threads or processes.
@@ -33,7 +33,7 @@ A multi-process application runs several worker processes as part of the same ap
     - One process cannot normally access another process's private memory directly.
 - **CPU Parallelism:** Because each process contains at least one schedulable thread, workers from different processes can execute simultaneously on different CPU cores.
 - **Communication Cost:** Isolation makes communication less direct.
-    - Processes that need to exchange data must use [Inter-Process Communication](../../Operating%20Systems/08%20Inter-Process%20Communication.md#Process%20Boundaries%20and%20Communication) or explicitly mapped shared memory.
+    - Processes that need to exchange data must use [Inter-Process Communication](Operating%20Systems/08%20Inter-Process%20Communication.md#Process%20Boundaries%20and%20Communication) or explicitly mapped shared memory.
     - If several processes modify the same shared state, that state still requires synchronization.
 - **Duplicated State:** Multiple processes duplicate some application and kernel state.
 - **Address-Space Switching:** Switching execution between threads belonging to different processes can additionally require changing the active address-space context.
@@ -46,9 +46,9 @@ A multi-process application runs several worker processes as part of the same ap
 
 A multi-threaded application uses one process containing several OS threads.
 
-- **Shared Process Resources:** Threads share process-level resources, including the same virtual address space and [file descriptors](../../Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29), while each thread maintains its own execution state, including registers and stack.
+- **Shared Process Resources:** Threads share process-level resources, including the same virtual address space and [file descriptors](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29), while each thread maintains its own execution state, including registers and stack.
 - **Cheap Communication:** Because threads share memory directly, one thread can write an object to the heap and another can access the same object without transferring it through an IPC mechanism.
-- **Synchronization Requirement:** Shared mutable state introduces [race conditions](01%20Concurrency%20Fundamentals.md#Race%20Conditions) when several threads access it concurrently.
+- **Synchronization Requirement:** Shared mutable state introduces [race conditions](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Race%20Conditions) when several threads access it concurrently.
     - Synchronization mechanisms can make the access correct, but contention around shared state can reduce throughput.
 - **CPU Parallelism:** Multiple runnable threads can execute simultaneously on different CPU cores when the workload can be divided into independent work.
 
@@ -71,8 +71,8 @@ An event loop repeats this sequence:
 
 The meaning of an event depends on the I/O model:
 
-- **[Readiness-based I/O](../../Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO):** An event says that a socket may be able to make progress. The handler then attempts `accept()`, `read()`, `write()`, or another appropriate operation.
-- **[Completion-based I/O](../../Operating%20Systems/07%20Socket%20Management.md#Completion-Based%20I%2FO):** An event reports the result of an I/O operation that the server submitted earlier. The handler processes that result and submits subsequent work when needed.
+- **[Readiness-based I/O](Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO):** An event says that a socket may be able to make progress. The handler then attempts `accept()`, `read()`, `write()`, or another appropriate operation.
+- **[Completion-based I/O](Operating%20Systems/07%20Socket%20Management.md#Completion-Based%20I%2FO):** An event reports the result of an I/O operation that the server submitted earlier. The handler processes that result and submits subsequent work when needed.
 
 Event-driven coordination provides I/O concurrency, not CPU parallelism. One event-loop thread can coordinate many connections, but a CPU-intensive handler or a blocking operation prevents that loop from processing later events. Such work must run in another execution unit when the server needs the loop to remain responsive.
 
@@ -83,10 +83,10 @@ Event-driven coordination provides I/O concurrency, not CPU parallelism. One eve
 
 The application execution model determines **what workers exist**. A separate decision determines **how incoming network connections reach those workers**.
 
-Application servers build connection-distribution architectures from listening sockets, `accept()`, connected sockets, descriptor sharing, and the [listener, acceptor, and worker roles](../../Operating%20Systems/07%20Socket%20Management.md#Listener%2C%20Acceptor%2C%20and%20Worker%20Roles).
+Application servers build connection-distribution architectures from listening sockets, `accept()`, connected sockets, descriptor sharing, and the [listener, acceptor, and worker roles](Operating%20Systems/07%20Socket%20Management.md#Listener,%20Acceptor,%20and%20Worker%20Roles).
 
 - **Primary Model:** These architectures primarily distribute TCP connections.
-- **UDP Difference:** [Datagram sockets](../../Operating%20Systems/07%20Socket%20Management.md#Datagram%20Sockets) do not use `accept()` to create a new socket for every peer.
+- **UDP Difference:** [Datagram sockets](Operating%20Systems/07%20Socket%20Management.md#Datagram%20Sockets) do not use `accept()` to create a new socket for every peer.
     - In protocols such as QUIC, workers receive UDP datagrams and the QUIC implementation associates those packets with logical QUIC connections.
 
 ### Single Listener, Single Worker
@@ -103,7 +103,7 @@ One execution thread owns the listening socket, accepts connections, and process
     - CPU-heavy request processing can therefore become a bottleneck regardless of how many connections are managed concurrently.
 
 > [!example] Node.js Event Loop
-> A single [Node.js process](../../Technologies/NodeJS/01%20Basics/04%20Internals.md#Event%20loop) combines the listener, acceptor, and worker roles in its event loop. Network I/O waits through [operating-system readiness mechanisms](../../Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO), allowing the event loop to process callbacks for other connections. A long CPU-bound JavaScript callback nevertheless prevents that application thread from accepting or processing more work until it completes.
+> A single [Node.js process](Technologies/NodeJS/01%20Basics/04%20Internals.md#Event%20loop) combines the listener, acceptor, and worker roles in its event loop. Network I/O waits through [operating-system readiness mechanisms](Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO), allowing the event loop to process callbacks for other connections. A long CPU-bound JavaScript callback nevertheless prevents that application thread from accepting or processing more work until it completes.
 
 ### Single Acceptor, Multiple Workers
 
@@ -134,11 +134,11 @@ Features:
 <!-- -->
 
 > [!example] Redis Network I/O Workers
-> With `io-threads` greater than one, [Redis](../../Databases/Engines/Redis/05%20Architecture%20and%20Reliability/Internals.md#Thread%20topology) accepts connections on its main thread and assigns eligible clients to network I/O workers for reads, parsing, and reply writes. The same main thread executes ordinary commands against the dataset: distributing connection I/O does not imply parallel command execution. With `io-threads=1`, main performs both roles.
+> With `io-threads` greater than one, [Redis](Databases/Engines/Redis/05%20Architecture%20and%20Reliability/Internals.md#Thread%20topology) accepts connections on its main thread and assigns eligible clients to network I/O workers for reads, parsing, and reply writes. The same main thread executes ordinary commands against the dataset: distributing connection I/O does not imply parallel command execution. With `io-threads=1`, main performs both roles.
 
 ### Multiple Workers, Single Shared Listening Socket
 
-Instead of using one dedicated acceptor, several workers [share a listening socket](../../Operating%20Systems/07%20Socket%20Management.md#Shared%20Listening%20Socket) and call `accept()` themselves.
+Instead of using one dedicated acceptor, several workers [share a listening socket](Operating%20Systems/07%20Socket%20Management.md#Shared%20Listening%20Socket) and call `accept()` themselves.
 
 - **Listener Ownership:** Several workers refer to the same underlying listening socket.
 - **Acceptance Path:** Each worker can call `accept()` directly.
@@ -167,18 +167,18 @@ With [`SO_REUSEPORT`](../../Operating%20Systems/07%20Socket%20Management.md#Mult
     - Two connections may look equivalent to the kernel while requiring very different amounts of CPU time, memory, or response processing.
 
 > [!example] NGINX Socket Sharding
-> [NGINX](../../Technologies/NGINX/02%20NGINX%20Internals.md#Listener%20Ownership%20and%20Connection%20Acceptance) can use `SO_REUSEPORT` so multiple worker processes each own an independent listening socket bound to the same address and port. The kernel distributes incoming connections among those listeners, reducing contention around a single shared accept path. Kernel distribution selects a listener; the selected NGINX worker then accepts and processes the connection.
+> [NGINX](Technologies/NGINX/02%20NGINX%20Internals.md#Listener%20Ownership%20and%20Connection%20Acceptance) can use `SO_REUSEPORT` so multiple worker processes each own an independent listening socket bound to the same address and port. The kernel distributes incoming connections among those listeners, reducing contention around a single shared accept path. Kernel distribution selects a listener; the selected NGINX worker then accepts and processes the connection.
 
 #### Multiplexed Protocols
 
 This limitation becomes more important when an application protocol can **multiplex multiple requests over one transport connection**.
 
 - **Distribution Unit:** `SO_REUSEPORT` distributes transport connections or traffic, not application-level requests or streams.
-- **[HTTP/2](../../Networking/02%20Protocols/09%20HTTP2.md#HTTP%2F2) Consequence:** Many independent HTTP streams can exist inside a single TCP connection.
+- **[HTTP/2](Networking/02%20Protocols/09%20HTTP2.md#HTTP%2F2) Consequence:** Many independent HTTP streams can exist inside a single TCP connection.
     - `SO_REUSEPORT` distributes the TCP connection between workers, not the individual HTTP/2 streams.
     - Once one worker accepts that connection, all of its transport traffic arrives through the same connected socket.
     - The HTTP/2 implementation can still dispatch application work for individual streams to other threads or workers after the connection has been accepted, independently of which worker owns the transport I/O.
-- **[HTTP/3](../../Networking/02%20Protocols/10%20HTTP3.md#HTTP%2F3) / QUIC Consequence:** HTTP/3 runs over QUIC, which multiplexes streams over UDP.
+- **[HTTP/3](Networking/02%20Protocols/10%20HTTP3.md#HTTP%2F3) / QUIC Consequence:** HTTP/3 runs over QUIC, which multiplexes streams over UDP.
     - `SO_REUSEPORT` can distribute UDP traffic among multiple sockets, but it does not understand HTTP/3 requests or streams.
     - More sophisticated routing can use mechanisms such as BPF with `SO_REUSEPORT` to keep packets associated with a particular QUIC connection on an appropriate worker.
     - Even then, routing operates on transport-level information rather than individual HTTP requests.

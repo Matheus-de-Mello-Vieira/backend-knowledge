@@ -23,27 +23,27 @@ The architecture operates under the assumption that the network perimeter has al
 
 - **Lateral Movement Prevention:** Network segmentation and micro-segmentation to contain potential breaches.
 - **Behavioral Analysis:** Continuous monitoring for anomalous behavior that might indicate compromised accounts or systems.
-- **Incident Response Integration:** Built-in capabilities for rapid detection, containment, and response to security incidents, following comprehensive [incident response procedures](Incident%20Response%20and%20Recovery.md).
+- **Incident Response Integration:** Built-in capabilities for rapid detection, containment, and response to security incidents, following comprehensive [incident response procedures](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#Incident%20Response%20Lifecycle).
 
 ## Implementation Strategies
 
 ### **Identity-Centric Security**
 Zero Trust architecture places identity at the center of all security decisions:
 
-- **Multi-Factor Authentication (MFA):** Required for all user and system identities accessing any resources using [modern authentication methods](01%20Authentication.md#Multi-Factor%20Authentication%20%28MFA%29).
-- **Identity Verification:** Comprehensive validation of user identity using [multiple authentication factors](01%20Authentication.md#The%20Five%20Factors%20of%20Authentication) and contextual information.
-- **Identity Federation:** [Single sign-on (SSO) systems](01%20Authentication.md#Identity%20Federation%20and%20Single%20Sign-On%20%28SSO%29) that centralize identity management while maintaining security controls.
-- **Privileged Identity Management (PIM):** Special controls and monitoring for accounts with [elevated privileges](01%20Authentication.md#Privileged%20Access%20Management%20%28PAM%29).
+- **Multi-Factor Authentication (MFA):** Required for all user and system identities accessing any resources using [modern authentication methods](Security/02%20Identity%20and%20Access/01%20Authentication.md#Multi-Factor%20Authentication%20%28MFA%29).
+- **Identity Verification:** Comprehensive validation of user identity using [multiple authentication factors](Security/02%20Identity%20and%20Access/01%20Authentication.md#The%20Five%20Factors%20of%20Authentication) and contextual information.
+- **Identity Federation:** [Single sign-on (SSO) systems](Security/02%20Identity%20and%20Access/01%20Authentication.md#Identity%20Federation%20and%20Single%20Sign-On%20%28SSO%29) that centralize identity management while maintaining security controls.
+- **Privileged Identity Management (PIM):** Special controls and monitoring for accounts with [elevated privileges](Security/02%20Identity%20and%20Access/01%20Authentication.md#Privileged%20Access%20Management%20%28PAM%29).
 
 ### **Network Micro-Segmentation**
-Traditional network perimeter security is replaced with granular internal controls such as [micro-segmentation](../05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md#Micro-Segmentation).
+Traditional network perimeter security is replaced with granular internal controls such as [micro-segmentation](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md#Micro-Segmentation).
 
 ### **Device and Endpoint Security**
 Every device accessing network resources must be verified and secured:
 
 - **Device Registration:** Comprehensive inventory and registration of all devices accessing network resources.
 - **Health Assessment:** Continuous monitoring of device security posture, including patch levels, antivirus status, and compliance.
-- **Device Certificates:** [Cryptographic certificates](../03%20Cryptography%20and%20Data%20Protection/04%20Digital%20Certificates%20and%20PKI.md) for device authentication and secure communication.
+- **Device Certificates:** [Cryptographic certificates](Security/03%20Cryptography%20and%20Data%20Protection/04%20Digital%20Certificates%20and%20PKI.md) for device authentication and secure communication.
 - **Mobile Device Management (MDM):** Centralized control and security enforcement for mobile devices.
 
 ## Technology Components
@@ -52,17 +52,17 @@ Every device accessing network resources must be verified and secured:
 Centralized systems that manage user identities, authentication, and authorization:
 
 - **Directory Services:** Centralized user and group management (Active Directory, LDAP, cloud directories).
-- **Authentication Systems:** [Multi-factor authentication](01%20Authentication.md#Multi-Factor%20Authentication%20%28MFA%29), [single sign-on](01%20Authentication.md#Identity%20Federation%20and%20Single%20Sign-On%20%28SSO%29), and [adaptive authentication](01%20Authentication.md#Strengthening%20Security).
-- **Authorization Engines:** Policy-based [access control systems](02%20Authorization%20and%20Access%20Control.md) that evaluate access requests against security policies.
+- **Authentication Systems:** [Multi-factor authentication](Security/02%20Identity%20and%20Access/01%20Authentication.md#Multi-Factor%20Authentication%20%28MFA%29), [single sign-on](Security/02%20Identity%20and%20Access/01%20Authentication.md#Identity%20Federation%20and%20Single%20Sign-On%20%28SSO%29), and [adaptive authentication](Security/02%20Identity%20and%20Access/01%20Authentication.md#Strengthening%20Security).
+- **Authorization Engines:** Policy-based [access control systems](Security/02%20Identity%20and%20Access/02%20Authorization%20and%20Access%20Control.md) that evaluate access requests against security policies.
 - **Audit and Compliance:** Comprehensive logging and reporting of all access activities.
 
 ### **Security Information and Event Management (SIEM)**
-Centralized collection and analysis of security events from across the Zero Trust environment is typically handled by [SIEM](../06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM).
+Centralized collection and analysis of security events from across the Zero Trust environment is typically handled by [SIEM](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM).
 
 ### **Data Protection**
 Comprehensive protection of data at rest, in transit, and in use:
 
-- **Encryption:** Strong encryption for all data, with proper [key management and rotation](Key%20Management%20Lifecycle.md).
+- **Encryption:** Strong encryption for all data, with proper [key management and rotation](Security/03%20Cryptography%20and%20Data%20Protection/Key%20Management%20Lifecycle.md).
 - **Data Classification:** Systematic categorization of data based on sensitivity and business value.
 - **Data Loss Prevention (DLP):** Monitoring and prevention of unauthorized data access, sharing, or exfiltration.
 - **Rights Management:** Fine-grained control over data access and usage rights.
@@ -113,4 +113,4 @@ Zero Trust architecture doesn't replace traditional security controls but rather
 - **Legacy System Integration:** Careful planning required to integrate legacy systems that may not support all Zero Trust capabilities.
 - **Gradual Implementation:** Zero Trust is typically implemented gradually, starting with the most critical assets and users.
 
-Zero Trust represents a fundamental shift in cybersecurity thinking, moving from implicit trust to explicit verification at every level of the technology stack. The framework is implemented differently across various platforms, from [Windows environments](Windows%20Security.md#Zero%20Trust%20Implementation%20in%20Windows) with Azure AD and Conditional Access, to Linux systems using SELinux and mandatory access controls, to [cloud services](../05%20Architecture%20and%20Infrastructure%20Security/Cloud%20Security.md) with cloud-native identity and network security controls.
+Zero Trust represents a fundamental shift in cybersecurity thinking, moving from implicit trust to explicit verification at every level of the technology stack. The framework is implemented differently across various platforms, from [Windows environments](Security/05%20Architecture%20and%20Infrastructure%20Security/Windows%20Security.md#Microsoft%20Intune%20and%20Conditional%20Access) with Azure AD and Conditional Access, to Linux systems using SELinux and mandatory access controls, to [cloud services](Security/05%20Architecture%20and%20Infrastructure%20Security/Cloud%20Security.md) with cloud-native identity and network security controls.

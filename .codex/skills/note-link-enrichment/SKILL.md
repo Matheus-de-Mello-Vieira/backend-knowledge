@@ -11,7 +11,7 @@ This workflow owns **link-enrichment orchestration**, not semantic selection or 
 
 1. Invoke `$note-link-planner` on the requested note or section. It exclusively decides which existing phrase should link to which repository destination.
 2. Pass the approved link plan to `$note-writer` for application to the existing phrases without changing their visible wording except where Markdown syntax requires it. The writer must not add or substitute semantic destinations.
-3. Invoke `$markdown-link-normalizer` to normalize relative paths, URL-encoded spaces, and anchors and to validate targets.
+3. Invoke `$markdown-link-normalizer` to normalize vault-root paths, URL-encoded spaces, and anchors and to validate targets.
 4. Reread the affected sentences to ensure the links remain semantically natural.
 
 ## Constraints

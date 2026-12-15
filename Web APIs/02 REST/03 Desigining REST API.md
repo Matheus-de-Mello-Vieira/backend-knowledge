@@ -237,7 +237,7 @@ https://domain/product/version/resource/{id}
 | **PUT**    | Modify resource(s)   | Yes       | Body             | Yes             |
 | **DELETE** | Delete resource(s)   | No        | URL              | Yes             |
 
-HTTP idempotency concerns the intended effect of repeating a method, not whether every request leaves identical logs, metrics, or responses. `GET`, `PUT`, and `DELETE` have idempotent method semantics; `POST` does not by default. A handler must still implement the intended semantics: repeating a complete `PUT` representation can converge on one resource state, whereas repeating a payment-creating `POST` can create another payment unless the application recognizes the same logical operation through an [idempotency key](../../Backend%20Engineering/06%20Reliable%20Distributed%20Operations.md#Idempotency%20Keys). Method semantics guide retries but do not replace application-level duplicate protection.
+HTTP idempotency concerns the intended effect of repeating a method, not whether every request leaves identical logs, metrics, or responses. `GET`, `PUT`, and `DELETE` have idempotent method semantics; `POST` does not by default. A handler must still implement the intended semantics: repeating a complete `PUT` representation can converge on one resource state, whereas repeating a payment-creating `POST` can create another payment unless the application recognizes the same logical operation through an [idempotency key](Backend%20Engineering/06%20Reliable%20Distributed%20Operations.md#Idempotency%20Keys). Method semantics guide retries but do not replace application-level duplicate protection.
 
 ### GET
 

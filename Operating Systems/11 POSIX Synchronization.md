@@ -4,7 +4,7 @@ POSIX separates synchronization of memory from locking of file regions. The `pth
 
 ## In-Memory Synchronization Objects
 
-The POSIX Threads API maps the [synchronization mechanisms](../Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Synchronization%20Mechanisms) used in abstract algorithms to concrete objects and operations.
+The POSIX Threads API maps the [synchronization mechanisms](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Synchronization%20Mechanisms) used in abstract algorithms to concrete objects and operations.
 
 | Concept | POSIX interface |
 | --- | --- |
@@ -61,7 +61,7 @@ A blocking mutex normally avoids that repeated user-space work after contention 
 
 ## Locks and Descriptor-Based Readiness
 
-A `pthread_mutex_t`, `pthread_rwlock_t`, or `pthread_spinlock_t` is memory-resident synchronization state. It is neither a [file descriptor](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) nor an open file description, so `select()`, `poll()`, and `epoll` cannot monitor it directly. Kernel-assisted blocking does not change that boundary.
+A `pthread_mutex_t`, `pthread_rwlock_t`, or `pthread_spinlock_t` is memory-resident synchronization state. It is neither a [file descriptor](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) nor an open file description, so `select()`, `poll()`, and `epoll` cannot monitor it directly. Kernel-assisted blocking does not change that boundary.
 
 File or record locking is a separate model. A process uses a descriptor to request a lock on a file range with `fcntl()`:
 
@@ -84,7 +84,7 @@ A pipe provides a portable notification channel. On Linux, `eventfd` provides a 
 
 ## Interprocess Synchronization
 
-Processes share ordinary data through a [shared-memory mapping](08%20Inter-Process%20Communication.md#Shared-Memory%20IPC). To share a POSIX mutex, the mutex itself must be stored in that mapping and configured as `PTHREAD_PROCESS_SHARED`. The default, `PTHREAD_PROCESS_PRIVATE`, is valid only for threads in the same process. The processes use one synchronization object, not separate mutexes that communicate with each other; their virtual addresses for the mapping need not match.
+Processes share ordinary data through a [shared-memory mapping](Operating%20Systems/08%20Inter-Process%20Communication.md#Shared-Memory%20IPC). To share a POSIX mutex, the mutex itself must be stored in that mapping and configured as `PTHREAD_PROCESS_SHARED`. The default, `PTHREAD_PROCESS_PRIVATE`, is valid only for threads in the same process. The processes use one synchronization object, not separate mutexes that communicate with each other; their virtual addresses for the mapping need not match.
 
 ```c
 struct SharedState {

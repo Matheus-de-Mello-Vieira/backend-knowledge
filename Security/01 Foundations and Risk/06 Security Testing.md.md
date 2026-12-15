@@ -17,9 +17,9 @@ While both Quality Assurance (QA) and Security Testing aim to improve software q
 
 Software systems are inherently complex, and complexity is the enemy of security. Security testing exists to actively simulate the adversarial perspective, focusing heavily on four critical goals:
 
-- **Identifying Hidden Weaknesses:** Actively uncovers technical flaws, misconfigurations, and architectural gaps buried within the system. This continuous discovery provides the raw data necessary to perform a comprehensive [Vulnerability Assessment](05%20Vulnerability%20Assessment.md), mapping out the software's true attack surface.
-- **Proactively Reducing Risk:** Acts as the practical execution arm of your [Risk Management and Threat Modeling](02%20Risk%20Management%20and%20Threat%20Modeling.md) strategies. By testing early in the development lifecycle, it proves whether theoretical threat scenarios can actually be realized, allowing teams to prioritize and neutralize risks when they are cheapest to fix.
-- **Preventing System Abuse:** Stops attackers from manipulating application logic, APIs, or data entry points. It ensures the software is hardened against the most critical and statistically common attack vectors, specifically targeting the industry-standard vulnerabilities categorized by [OWASP](../04%20Application%20and%20API%20Security/OWASP.md).
+- **Identifying Hidden Weaknesses:** Actively uncovers technical flaws, misconfigurations, and architectural gaps buried within the system. This continuous discovery provides the raw data necessary to perform a comprehensive [Vulnerability Assessment](Security/01%20Foundations%20and%20Risk/05%20Vulnerability%20Assessment.md), mapping out the software's true attack surface.
+- **Proactively Reducing Risk:** Acts as the practical execution arm of your [Risk Management and Threat Modeling](Security/01%20Foundations%20and%20Risk/02%20Risk%20Management%20and%20Threat%20Modeling.md) strategies. By testing early in the development lifecycle, it proves whether theoretical threat scenarios can actually be realized, allowing teams to prioritize and neutralize risks when they are cheapest to fix.
+- **Preventing System Abuse:** Stops attackers from manipulating application logic, APIs, or data entry points. It ensures the software is hardened against the most critical and statistically common attack vectors, specifically targeting the industry-standard vulnerabilities categorized by [OWASP](Security/04%20Application%20and%20API%20Security/OWASP.md).
 - **Validating Security Controls:** Stresses your deployed defenses—from firewalls and data encryption to access tokens—under hostile, real-world conditions to definitively prove that your security mechanisms function as intended
 - **Regulatory & Framework Adherence**: Security assessments also validate whether the requirements demanded by industry frameworks and standards—such as ISO 27001, MITRE, LGPD, and NIST—are being properly met.
 
@@ -36,8 +36,8 @@ In the cybersecurity industry, the terms "assessment" and "testing" are often us
 
 While testing methodologies (like Penetration Testing or SAST/DAST) focus on execution, assessments focus on program-wide evaluation. The two most critical types of assessments in an organization's security lifecycle include:
 
-- **Vulnerability and Risk Assessment:** The continuous, programmatic [Vulnerability Assessment](05%20Vulnerability%20Assessment.md) effort of scanning the environment to catalog technical flaws. This data feeds directly into broader [Risk Management and Threat Modeling](02%20Risk%20Management%20and%20Threat%20Modeling.md) strategies to generate a prioritized risk scorecard for corrections.
-- **Maturity Assessment:** A strategic evaluation of the organization's [Cybersecurity Governance](04%20Cybersecurity%20Governance.md) that measures the overarching security posture—including policies, culture, and processes—against industry frameworks to better direct executive investments in protection.
+- **Vulnerability and Risk Assessment:** The continuous, programmatic [Vulnerability Assessment](Security/01%20Foundations%20and%20Risk/05%20Vulnerability%20Assessment.md) effort of scanning the environment to catalog technical flaws. This data feeds directly into broader [Risk Management and Threat Modeling](Security/01%20Foundations%20and%20Risk/02%20Risk%20Management%20and%20Threat%20Modeling.md) strategies to generate a prioritized risk scorecard for corrections.
+- **Maturity Assessment:** A strategic evaluation of the organization's [Cybersecurity Governance](Security/01%20Foundations%20and%20Risk/04%20Cybersecurity%20Governance.md) that measures the overarching security posture—including policies, culture, and processes—against industry frameworks to better direct executive investments in protection.
 
 ## Security Testing Lifecycle  
 
@@ -50,7 +50,7 @@ Security testing is rarely a one-off event; to be effective, it must be treated 
 
 **2. Model Threats**
 
-- **The Goal:** Understand the adversary before launching any tools, by [Risk Management and Threat Modeling](02%20Risk%20Management%20and%20Threat%20Modeling.md).
+- **The Goal:** Understand the adversary before launching any tools, by [Risk Management and Threat Modeling](Security/01%20Foundations%20and%20Risk/02%20Risk%20Management%20and%20Threat%20Modeling.md).
 - **Key Actions:** Identifying the most critical business assets (e.g., the customer database) and determining the most likely threat actors (e.g., financially motivated hackers or malicious insiders). This ensures the subsequent tests mimic realistic attack scenarios.
 
 **3. Select Test Strategy**
@@ -71,7 +71,7 @@ Security testing is rarely a one-off event; to be effective, it must be treated 
 **6. Report Risk**
 
 - **The Goal:** Translate technical flaws into business context.
-- **Key Actions:** Delivering a structured report that ranks vulnerabilities based on severity (often using frameworks like [CVSS](05%20Vulnerability%20Assessment.md#CVSS)). It explains _how_ the flaw was found, the potential business impact if exploited, and provides actionable remediation guidance.
+- **Key Actions:** Delivering a structured report that ranks vulnerabilities based on severity (often using frameworks like [CVSS](Security/01%20Foundations%20and%20Risk/05%20Vulnerability%20Assessment.md#CVSS)). It explains _how_ the flaw was found, the potential business impact if exploited, and provides actionable remediation guidance.
 
 **7. Remediate**
 
@@ -145,7 +145,7 @@ While manual reviews rely on human intuition to find complex logic flaws, **Vuln
 
 #### Types of Scanning
 
-- **Application Scanning:** [Automated tools (like the DAST and SAST) ](#Application%20Scanning%20(SAST,%20DAST,%20and%20IAST)) that actively crawl and probe custom-built web applications and APIs, hunting for standard coding vulnerabilities like injection flaws or cross-site scripting.
+- **Application Scanning:** [Automated tools (like the DAST and SAST) ](#Application%20Scanning%20%28SAST,%20DAST,%20and%20IAST%29) that actively crawl and probe custom-built web applications and APIs, hunting for standard coding vulnerabilities like injection flaws or cross-site scripting.
 - **Dependency Scanning (Software Composition Analysis):** Modern software is rarely built from scratch; it relies heavily on third-party, open-source libraries. Dependency scanners parse the application's manifest files to identify outdated or vulnerable open-source components, preventing supply chain attacks.
 - **Infrastructure Scanning:** Focuses on the underlying host operating systems, hypervisors, and server environments. It checks for missing security patches, outdated legacy protocols (like SMBv1), and weak default configurations across the internal network.
 - **Cloud-Resource Scanning (CSPM):** Specifically designed for dynamic cloud environments (AWS, Azure, GCP). Instead of scanning traditional IP addresses, it evaluates cloud infrastructure APIs to find exposed storage buckets (e.g., public AWS S3 buckets), overly permissive Identity and Access Management (IAM) roles, and misconfigured virtual private clouds.
@@ -190,9 +190,9 @@ While vulnerability scanning relies on automated tools to broadly _identify_ pot
 
 ### Security Testing Techniques
 
-- **Red Team and Blue Team Engagements:** An advanced adversarial simulation. The Red Team acts as the offensive unit, mimicking a real-world attacker to exploit the infrastructure, while the internal Blue Team actively defends, detects, and executes [Incident Response and Recovery](Incident%20Response%20and%20Recovery) procedures to stop the intrusion.
+- **Red Team and Blue Team Engagements:** An advanced adversarial simulation. The Red Team acts as the offensive unit, mimicking a real-world attacker to exploit the infrastructure, while the internal Blue Team actively defends, detects, and executes [Incident Response and Recovery](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#Incident%20Response%20Lifecycle) procedures to stop the intrusion.
 
-- **Physical Tests and Social Engineering:** Simulations focused on the human and physical perimeters. This involves face-to-face or digital simulations where an actor attempts to bypass physical access controls or extract confidential credentials using psychological manipulation and [Common Threats and Attacks](03%20Common%20Threats%20and%20Attacks.md) like phishing or pretexting.
+- **Physical Tests and Social Engineering:** Simulations focused on the human and physical perimeters. This involves face-to-face or digital simulations where an actor attempts to bypass physical access controls or extract confidential credentials using psychological manipulation and [Common Threats and Attacks](Security/01%20Foundations%20and%20Risk/03%20Common%20Threats%20and%20Attacks.md) like phishing or pretexting.
 
 ### Security Regression Testing
 
@@ -201,4 +201,4 @@ Even after a vulnerability has been identified and patched, the security lifecyc
 - **Retesting Fixed Vulnerabilities:** The immediate, targeted action taken after a developer applies a patch. The security team (or an automated script) fires the exact same malicious payloads that originally triggered the vulnerability to prove that the specific attack vector is now definitively blocked.
 - **Validating Remediation:** Moving beyond just verifying the fix, this ensures the patch was implemented correctly at the root cause level. It also confirms that the applied security fix did not cause collateral damage, such as accidentally breaking a legitimate business workflow or blocking authorized users.
 - **Preventing Reintroduction (The "Zombie Bug"):** In collaborative software development, it is incredibly common for an old, vulnerable piece of code to be accidentally merged back into the main branch by a developer working on an outdated local copy. Regression testing acts as a continuous safety net to catch these resurrected flaws before they are re-deployed.
-- **CI/CD Security Gates:** To scale regression testing, organizations embed automated security tools ([like SAST and DAST scanners](#Application%20Scanning%20(SAST,%20DAST,%20and%20IAST))) directly into their Continuous Integration and Continuous Deployment (CI/CD) pipelines. These act as automated checkpoints. If a developer's new code commit fails a security test or reintroduces a known flaw, the security gate automatically halts the build process, preventing the vulnerable code from ever reaching the production environment.
+- **CI/CD Security Gates:** To scale regression testing, organizations embed automated security tools ([like SAST and DAST scanners](#Application%20Scanning%20%28SAST,%20DAST,%20and%20IAST%29)) directly into their Continuous Integration and Continuous Deployment (CI/CD) pipelines. These act as automated checkpoints. If a developer's new code commit fails a security test or reintroduces a known flaw, the security gate automatically halts the build process, preventing the vulnerable code from ever reaching the production environment.

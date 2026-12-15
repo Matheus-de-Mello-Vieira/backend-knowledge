@@ -125,7 +125,7 @@ age = [];        // ❌ Error: 'any[]' is not assignable to type 'string | numbe
 
 ## Arrays
 
-Beyond [Javascript Arrays](../../Javscript%20Miscellaneous.md#Arrays%20and%20Memory%20in%20JavaScript) features, typescript allows you enforce typing:
+Beyond [Javascript Arrays](Technologies/Javscript%20Miscellaneous.md#Arrays%20and%20Memory%20in%20JavaScript) features, typescript allows you enforce typing:
 
 ```javascript
 let hobbies = ["Sports", "Cooking"]

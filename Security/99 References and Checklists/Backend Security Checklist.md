@@ -26,7 +26,7 @@
     - **Go:** [tollbooth](https://github.com/didip/tollbooth), [go-rate](https://github.com/beefsack/go-rate), [ulule/limiter](https://github.com/ulule/limiter)  
 
   * Monitoring & alerting  
-    - [SIEM](Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM) / logs: [Datadog](https://www.datadoghq.com/), [Splunk](https://www.splunk.com/), [ELK Stack](https://www.elastic.co/what-is/elk-stack) — alert on spikes of failed logins  
+    - [SIEM](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM) / logs: [Datadog](https://www.datadoghq.com/), [Splunk](https://www.splunk.com/), [ELK Stack](https://www.elastic.co/what-is/elk-stack) — alert on spikes of failed logins
 
   * CAPTCHA and bot challenges  
     - [Google reCAPTCHA](https://www.google.com/recaptcha/), [hCaptcha](https://www.hcaptcha.com/), [Friendly Captcha](https://friendlycaptcha.com/)
@@ -42,7 +42,7 @@
     - **Python:** [pyotp](https://pypi.org/project/pyotp/), [Flask-Login](https://flask-login.readthedocs.io/), [Django sessions & CSRF middleware](https://docs.djangoproject.com/en/stable/ref/csrf/)
     - **Go:** [gorilla/sessions](https://github.com/gorilla/sessions), [gorilla/csrf](https://github.com/gorilla/csrf), [go-webauthn](https://github.com/go-webauthn/webauthn), [go-otp](https://github.com/xlzd/gotp)
 * [ ] **Protection against Cross-Site Request Forgery (CSRF) attacks**: Implement mechanisms to prevent CSRF attacks.
-  * Include an `X-CSRF-TOKEN` HTTP header in every request that modifies server state: [see more](../04%20Application%20and%20API%20Security/Web%20Application%20Security.md#CSRF-Tokens).
+  * Include an `X-CSRF-TOKEN` HTTP header in every request that modifies server state: [see more](Security/04%20Application%20and%20API%20Security/Web%20Application%20Security.md#Anti-CSRF%20Tokens).
   * Allow state-changing operations only through POST, PUT, PATCH, or DELETE routes (avoid using GET for them).
   * Example tools and libraries:
     - **Node.js:** [csurf](https://www.npmjs.com/package/csurf), [@fastify/csrf-protection](https://github.com/fastify/csrf-protection)

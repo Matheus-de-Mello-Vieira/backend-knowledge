@@ -1,6 +1,6 @@
 # Firewall
 
-A firewall is a network security mechanism designed to protect a communication channel by restricting access based on predefined security rules. It serves as a critical defense layer, particularly for ensuring Availability—a tenet that [Authentication](../../02%20Identity%20and%20Access/01%20Authentication.md) and [Encryption](../../03%20Cryptography%20and%20Data%20Protection/01%20Cryptography.md) alone do not guarantee.
+A firewall is a network security mechanism designed to protect a communication channel by restricting access based on predefined security rules. It serves as a critical defense layer, particularly for ensuring Availability—a tenet that [Authentication](Security/02%20Identity%20and%20Access/01%20Authentication.md) and [Encryption](Security/03%20Cryptography%20and%20Data%20Protection/01%20Cryptography.md) alone do not guarantee.
 
 In a communication utilizing the **TCP/IP protocol**, entities often have static IP addresses provided by their Internet Service Providers (ISPs). A firewall can be configured to allow traffic only from specific, authorized addresses—a process known as **whitelisting**.
 
@@ -9,7 +9,7 @@ The term "firewall" is derived from physical construction—a firebreak wall or 
 - In computer networks, a firewall is a hardware or software mechanism that applies security policies to control traffic flowing through a specific point in the network.
 - When a firewall is deployed as a dedicated, specialized piece of hardware running built-in software, it is referred to as an **Appliance**.
 
-Using the communication example introduced in [Risk Management and Threat Modeling](../../01%20Foundations%20and%20Risk/02%20Risk%20Management%20and%20Threat%20Modeling.md), we can apply firewall rules to protect the link between the endpoints and the cloud service:
+Using the communication example introduced in [Risk Management and Threat Modeling](Security/01%20Foundations%20and%20Risk/02%20Risk%20Management%20and%20Threat%20Modeling.md), we can apply firewall rules to protect the link between the endpoints and the cloud service:
 
 - **Authorized Access:** Approved IP addresses are allowed to reach the communication channel.
 - **Unauthorized Access:** Requests from unapproved addresses are blocked before the connection is established.
@@ -51,7 +51,7 @@ Directly addressing the second generation's inability to inspect packet payloads
 
 - **How it works:** These firewalls operate all the way up to OSI Layer 7 (the Application Layer). Instead of just tracking the connection state and routing packets, they act as an intermediary or "proxy" between the internal client and the external server. The firewall intercepts the connection, completely reconstructs and inspects the data payload for malicious content or unauthorized commands, and then establishes a separate connection with the destination on the user's behalf.
 - **The Advantage:** By understanding specific application protocols (like HTTP, FTP, or SMTP), they eliminate the blind spots of the previous generation. They can filter traffic based on actual application commands—for example, allowing a user to read a webpage (HTTP GET) but blocking them from uploading a file to it (HTTP POST). Additionally, by acting as a proxy, they completely hide the internal network's IP structure from the outside world.
-- **Where they live today:** They evolved into specialized devices like [Web Application Firewalls](Web%20Application%20Security.md#Web%20Application%20Firewalls%20%28WAF%29) and Reverse Proxies (like Nginx or HAProxy).
+- **Where they live today:** They evolved into specialized devices like [Web Application Firewalls](Security/04%20Application%20and%20API%20Security/Web%20Application%20Security.md#Web%20Application%20Firewalls%20%28WAF%29) and Reverse Proxies (like Nginx or HAProxy).
 - **Why we still use them:** While an NGFW is great for general office traffic, if a company hosts its own web application or API, they will place a dedicated 3rd generation proxy firewall directly in front of that specific server. It is the only way to get the absolute deepest, most specialized inspection of HTTP/HTTPS traffic to prevent things like SQL injection or cross-site scripting.
 - **The Limitation:** Because the firewall must intercept, tear down, deeply inspect, and reconstruct every single connection at the application layer, this generation introduced significant processing overhead and 
 network latency, often creating a performance bottleneck for high-speed networks.
@@ -83,7 +83,7 @@ Traditional firewalls look at "doors" (ports) and "addresses" (IPs). NGFWs shift
 
 The number one job of a firewall is to prevent breaches, but because no defense is 100% effective, modern systems include multi-layered "fail-safes":
 
-- **[Deep Packet Inspection (DPI)](01%20Network%20Security.md#Network%20Monitoring%20and%20Analysis) & [Intrusion Prevention System (IPS)](Intrusion%20Detection%20and%20Prevention.md#Intrusion%20Prevention%20System%20(IPS)):** By combining high-speed stateful inspection with a built-in **IPS**, the firewall can detect and stop stealthy, "in-the-flow" attacks.
+- **[Deep Packet Inspection (DPI)](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/01%20Network%20Security.md#Network%20Monitoring%20and%20Analysis) & [Intrusion Prevention System (IPS)](Security/06%20Security%20Operations%20and%20Governance/Intrusion%20Detection%20and%20Prevention.md#Intrusion%20Prevention%20System%20%28IPS%29):** By combining high-speed stateful inspection with a built-in **IPS**, the firewall can detect and stop stealthy, "in-the-flow" attacks.
 - **Integrated Sandboxing:** This promotes advanced protection by continuously analyzing the behavior of suspicious files in a safe environment to detect and eliminate malware before it spreads.
 - **URL Filtering:** Policies are enforced across hundreds of millions of URLs to prevent users from reaching malicious sites in the first place.
 
@@ -96,7 +96,7 @@ The number one job of a firewall is to prevent breaches, but because no defense 
 
 #### SYN Flood Mitigation (The Defensive Shield)
 
-While earlier stateful firewalls were revolutionary, they were vulnerable to **state table exhaustion (SYN floods)**—attacks that abuse the [TCP handshake](../../../Networking/03%20Connections/01%20How%20Connections%20are%20Established.md#Connection%20Establishment) to overwhelm a firewall's memory. Modern NGFWs implement intelligent, hardware-accelerated defenses:
+While earlier stateful firewalls were revolutionary, they were vulnerable to **state table exhaustion (SYN floods)**—attacks that abuse the [TCP handshake](Networking/03%20Connections/01%20How%20Connections%20are%20Established.md#TCP%20Three-Way%20Handshake) to overwhelm a firewall's memory. Modern NGFWs implement intelligent, hardware-accelerated defenses:
 
 - **SYN Proxying (TCP Intercept):** The firewall acts as a shield, completing the 3-way handshake with the client itself. It only opens a connection to the internal server after the client proves it is legitimate.
 - **SYN Cookies:** A cryptographic method that allows the firewall to handle connection requests without allocating memory until the connection is fully validated.
@@ -121,7 +121,7 @@ A firewall should not be an isolated tool; it should be the "brain" of your secu
 
 ## Firewalls Across the OSI Model Layers
 
-A firewall can act across multiple layers of the OSI model, but [security controls applied at each layer](Layered%20Security%20Techniques.md) extend beyond what a firewall can inspect and enforce.
+A firewall can act across multiple layers of the OSI model, but [security controls applied at each layer](Security/05%20Architecture%20and%20Infrastructure%20Security/Network%20Security/Layered%20Security%20Techniques.md) extend beyond what a firewall can inspect and enforce.
 
 ### Layer 1: Physical Layer
 
@@ -141,7 +141,7 @@ At **Layer 2**, firewalls and switch-level controls can inspect Ethernet frame i
 
 At **Layer 3** (the Network Layer), security mechanisms focus on **logical addressing** through the **IP (Internet Protocol)**.
 
-- **Packet Filtering:** Firewalls at this layer inspect [IP headers](../../../Networking/02%20Protocols/03%20Internet%20Protocol.md#Anatomy%20of%20the%20IP%20packet) to filter traffic based on source and destination IP addresses. They can also analyze additional header fields, such as **TTL (Time to Live)** and **DSCP (Differentiated Services Code Point)**.
+- **Packet Filtering:** Firewalls at this layer inspect [IP headers](Networking/02%20Protocols/03%20Internet%20Protocol.md#Anatomy%20of%20the%20IP%20packet) to filter traffic based on source and destination IP addresses. They can also analyze additional header fields, such as **TTL (Time to Live)** and **DSCP (Differentiated Services Code Point)**.
 - **Access Rules:** This visibility allows administrators to build firewall rules and access control lists (ACLs) that govern which specific hosts, networks, or subnets are permitted to communicate with one another.
 
 ### Layer 4: Transport Layer
@@ -178,5 +178,5 @@ The two perspectives overlap, but they answer different questions: generations e
 | ------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | Stateless packet filters              | Layers 3-4            | Source/destination IP addresses, protocols, ports, ACLs                                                             |
 | Stateful inspection                   | Layer 4               | TCP/UDP sessions, connection state tables, directional access control                                               |
-| Application layer firewalls / proxies | Layer 7               | HTTP/FTP/SMTP commands, payload inspection, reverse proxying, [WAF](Web%20Application%20Security.md#Web%20Application%20Firewalls%20%28WAF%29)-style controls |
+| Application layer firewalls / proxies | Layer 7               | HTTP/FTP/SMTP commands, payload inspection, reverse proxying, [WAF](Security/04%20Application%20and%20API%20Security/Web%20Application%20Security.md#Web%20Application%20Firewalls%20%28WAF%29)-style controls |
 | Next-generation firewalls (NGFW)      | Layers 3-7            | Application identity, user identity, DPI, IPS, URL filtering, sandboxing, threat intelligence                       |

@@ -5,13 +5,13 @@
 - **The Goal:** During the TLS handshake, both endpoints securely negotiate and agree upon the exact same shared key so they can encrypt all subsequent messages.
 
 > [!note] Cryptography boundary
-> TLS uses algorithm families such as RSA, Diffie-Hellman, and elliptic-curve systems in a protocol-specific way. For the general properties of [encryption](../../Security/03%20Cryptography%20and%20Data%20Protection/02%20Encryption.md), [cryptography](../../Security/03%20Cryptography%20and%20Data%20Protection/01%20Cryptography.md), and [digital certificates and PKI](../../Security/03%20Cryptography%20and%20Data%20Protection/04%20Digital%20Certificates%20and%20PKI.md), see the Security notes. The focus here is how TLS assembles those pieces into a handshake and a secure channel.
+> TLS uses algorithm families such as RSA, Diffie-Hellman, and elliptic-curve systems in a protocol-specific way. For the general properties of [encryption](Security/03%20Cryptography%20and%20Data%20Protection/02%20Encryption.md), [cryptography](Security/03%20Cryptography%20and%20Data%20Protection/01%20Cryptography.md), and [digital certificates and PKI](Security/03%20Cryptography%20and%20Data%20Protection/04%20Digital%20Certificates%20and%20PKI.md), see the Security notes. The focus here is how TLS assembles those pieces into a handshake and a secure channel.
 
 ## Why TLS Requires Two Types of Cryptography
 
 - **Symmetric for Payload (Speed):** We encrypt the actual data payloads with symmetric key algorithms because they are vastly faster than asymmetric ones. Symmetric encryption often relies on highly efficient bit-wise operations (like `XOR`) between the content and the key, whereas asymmetric encryption requires computationally expensive, exponential mathematics.
 - **Asymmetric for Key Exchange (Security):** To use symmetric encryption, both the client and the server must know the exact same key. TLS uses asymmetric cryptography (Public Key Infrastructure) specifically to securely exchange this key over an open network. Therefore, two separate encryption algorithms are in play: one to safely exchange the key, and a faster one to encrypt the actual data.
-- **Additional Features:** Beyond encryption, TLS authenticates the server's identity and supports advanced extensions like [Server Name Indication (SNI)](#Server%20Name%20Indication%20(SNI)), pre-shared keys, and 0-RTT (Zero Round Trip Time). 
+- **Additional Features:** Beyond encryption, TLS authenticates the server's identity and supports advanced extensions like [Server Name Indication (SNI)](#Server%20Name%20Indication%20%28SNI%29), pre-shared keys, and 0-RTT (Zero Round Trip Time).
 
 ## TLS Versions
 

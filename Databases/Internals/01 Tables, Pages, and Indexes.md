@@ -1,6 +1,6 @@
 # Tables, Pages, and Indexes
 
-A [SQL table](../Fundamentals/04%20Relational%20Model.md#Relations%20and%20SQL%20Tables) organizes logical data into columns and rows. Its storage layout determines how those values are arranged in pages and reached through indexes; the logical table does not prescribe that layout.
+A [SQL table](Databases/Fundamentals/04%20Relational%20Model.md#Relations%20and%20SQL%20Tables) organizes logical data into columns and rows. Its storage layout determines how those values are arranged in pages and reached through indexes; the logical table does not prescribe that layout.
 
 ## Logical keys and internal row identifiers
 
@@ -42,7 +42,7 @@ The page index alone does not identify the containing file or segment. The engin
 
 A **heap-organized table** stores rows in available space across its data pages rather than maintaining them in an index's key order. Inserts use available locations; updates and deletes can make locations reusable, subject to the engine's cleanup rules. Rows with nearby key values can therefore occupy different pages. Because indexes are separate structures that locate rows in those pages, following nearby index entries can require scattered heap-page reads rather than sequential reads.
 
-This database-storage meaning of *heap* is distinct from a process's [memory heap](../../Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#The%20Heap), which serves dynamic allocations. It also does not mean a heap priority-queue data structure.
+This database-storage meaning of *heap* is distinct from a process's [memory heap](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#The%20Heap), which serves dynamic allocations. It also does not mean a heap priority-queue data structure.
 
 ## Indexes
 
@@ -76,7 +76,7 @@ Neither means that pages are always half-empty. Free space reduces some immediat
 
 For page-oriented row storage, fetching a row not already in memory requires its containing page rather than an isolated row. Other rows on that page arrive with the same read, and a request may span multiple pages. The number of rows returned therefore does not directly determine the number of page reads.
 
-A request for a database page is not necessarily a physical storage read: the page may already be in a database buffer pool, or a file read may be satisfied by the operating system's [page cache](../../Operating%20Systems/06%20Storage%20Management.md#Caching). Avoiding physical reads depends on cache hits as well as on how many pages the query needs.
+A request for a database page is not necessarily a physical storage read: the page may already be in a database buffer pool, or a file read may be satisfied by the operating system's [page cache](Operating%20Systems/06%20Storage%20Management.md#Caching). Avoiding physical reads depends on cache hits as well as on how many pages the query needs.
 
 ## Row-based vs column based databases
 

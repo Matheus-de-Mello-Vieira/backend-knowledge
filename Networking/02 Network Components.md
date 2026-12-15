@@ -52,7 +52,7 @@ A hub is a basic connectivity device that operates at the Physical Layer (Layer 
 
 ### The Switch
 
-The switch represents an intelligent evolution of the legacy hub, serving as the core device of the Data Link Layer (Layer 2) in Ethernet networks. While legacy hubs blindly broadcasted data to every port, a switch functions as a sophisticated traffic controller that dynamically learns the  [MAC addresses](02%20Protocols/02%20Ethernet.md#MAC%20Addressing) of all connected hardware to build a dedicated MAC Address Table.
+The switch represents an intelligent evolution of the legacy hub, serving as the core device of the Data Link Layer (Layer 2) in Ethernet networks. While legacy hubs blindly broadcasted data to every port, a switch functions as a sophisticated traffic controller that dynamically learns the  [MAC addresses](Networking/02%20Protocols/02%20Ethernet.md#MAC%20Addressing) of all connected hardware to build a dedicated MAC Address Table.
 
 When an Ethernet frame enters the device, the switch reads the destination MAC address in the frame header and forwards the data only to the specific port where the receiving computer is located. This process creates a dedicated path for communication, effectively eliminating data collisions and ensuring that every device on the network can access full speeds simultaneously.
 

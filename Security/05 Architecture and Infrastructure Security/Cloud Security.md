@@ -70,7 +70,7 @@ Cloud platforms let organizations choose a primary region, but they also make it
 - **Data Sovereignty:** The legal and governance authority that applies to the data. Residency influences sovereignty, but does not fully determine it because providers, subprocessors, contracts, and lawful-access requests can all affect who may reach the data.
 - **Data Localization:** A stricter requirement that certain data must remain inside a specific territory, and sometimes be processed there as well. This limits architecture choices by restricting cross-border replication, analytics, and operational access.
 
-A local region selection is therefore only the first step. The real design problem is tracing every secondary copy and every operational path that the platform creates around the primary workload, because [cross-border transfer consequences](../06%20Security%20Operations%20and%20Governance/Data%20Privacy%20and%20Compliance.md#Cross-Border%20Transfer%20Consequences) follow from those paths.
+A local region selection is therefore only the first step. The real design problem is tracing every secondary copy and every operational path that the platform creates around the primary workload, because [cross-border transfer consequences](Security/06%20Security%20Operations%20and%20Governance/Data%20Privacy%20and%20Compliance.md#Cross-Border%20Transfer%20Consequences) follow from those paths.
 
 #### **Hidden Data Movement in Cloud Platforms**
 
@@ -234,9 +234,9 @@ The **Shared Responsibility Model** defines distinct security domains between cl
 
 **Network Security:**
 - **Network Segmentation:** Virtual Private Clouds (VPCs) with properly configured subnets and security groups
-- **Zero Trust Implementation:** Cloud-native [Zero Trust Architecture](../02%20Identity%20and%20Access/03%20Zero%20Trust%20Architecture.md) with micro-segmentation and encryption
+- **Zero Trust Implementation:** Cloud-native [Zero Trust Architecture](Security/02%20Identity%20and%20Access/03%20Zero%20Trust%20Architecture.md) with micro-segmentation and encryption
 - **DDoS Protection:** Cloud-native DDoS mitigation services and rate limiting
-- **WAF**: Cloud provides normally offers serverless [WAF](Web%20Application%20Security.md#Web%20Application%20Firewalls%20%28WAF%29) products.
+- **WAF**: Cloud provides normally offers serverless [WAF](Security/04%20Application%20and%20API%20Security/Web%20Application%20Security.md#Web%20Application%20Firewalls%20%28WAF%29) products.
 
 **Application Security:**
 - **Secure Development Practices:** DevSecOps integration with automated security testing in CI/CD pipelines
@@ -246,7 +246,7 @@ The **Shared Responsibility Model** defines distinct security domains between cl
 #### **Operational Security Practices**
 
 **Monitoring and Alerting:**
-- **[SIEM](Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM)** Centralized log analysis and correlation
+- **[SIEM](Security/06%20Security%20Operations%20and%20Governance/Incident%20Response,%20Forensics,%20and%20Disaster%20Recovery.md#SIEM)** Centralized log analysis and correlation
 - **User and Entity Behavior Analytics (UEBA):** ML-powered detection of anomalous user behavior
 - **Cloud Security Posture Management (CSPM):** Continuous assessment of cloud configuration compliance
 
@@ -318,7 +318,7 @@ As a third-party service, cloud computing requires continuous auditing to protec
 #### **AI/ML-Enhanced Cloud Security**
 
 **Machine Learning Applications:**
-- **Anomaly Detection:** ML models trained to identify unusual patterns in user behavior and system activities, using [behavioral analysis techniques](Intrusion%20Detection%20and%20Prevention.md).
+- **Anomaly Detection:** ML models trained to identify unusual patterns in user behavior and system activities, using [behavioral analysis techniques](Security/06%20Security%20Operations%20and%20Governance/Intrusion%20Detection%20and%20Prevention.md).
 - **Predictive Security Analytics:** Forecasting potential security incidents based on historical data
 - **Automated Response:** AI-driven incident response and remediation actions
 

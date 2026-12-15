@@ -49,7 +49,7 @@ Assignment copies the assigned value, not every object reachable from it:
 - **Value payload:** Assigning a struct copies the struct; later changes to the original struct do not change the stored copy.
 - **Shared references:** Assigning a pointer copies the pointer, so the interface and the original pointer refer to the same object. Likewise, copied slices and maps retain their references to underlying storage.
 
-The [runtime representation](../99%20Misc/Go%20Internals.md#Interfaces%2C%20boxing%2C%20and%20type%20metadata) determines how the payload is carried; converting to an interface does not by itself guarantee a heap allocation.
+The [runtime representation](Technologies/Golang/99%20Misc/Go%20Internals.md#Interfaces,%20boxing,%20and%20type%20metadata) determines how the payload is carried; converting to an interface does not by itself guarantee a heap allocation.
 
 ### The special "Any Value Allowed" type
 
@@ -128,7 +128,7 @@ if intVal, ok := value.(int); ok {
 
 ### Type switches
 
-A [type switch](02%20Essentials.md#switch%20for%20types) selects a branch using the same distinction: a concrete case matches a dynamic type, while an interface case matches implementation of that interface. Cases are tested in source order; `case nil` matches a nil interface.
+A [type switch](Technologies/Golang/01%20Essentials/02%20Essentials.md#switch%20for%20types) selects a branch using the same distinction: a concrete case matches a dynamic type, while an interface case matches implementation of that interface. Cases are tested in source order; `case nil` matches a nil interface.
 
 ```go
 switch v := s.(type) {
@@ -288,7 +288,7 @@ p := Pair[int, string]{1, "hello"}
 swapped := p.Swap() // Pair[string, int]
 ```
 
-Instantiated types retain concrete type identity and [runtime type metadata](../99%20Misc/Go%20Internals.md#Reflection%20and%20runtime%20type%20metadata) for reflection. This is not type erasure. Nor does the language require one separate machine-code body per type argument: the standard compiler shares code for some instantiations with the same shape, and other compilers may choose differently.
+Instantiated types retain concrete type identity and [runtime type metadata](Technologies/Golang/99%20Misc/Go%20Internals.md#Reflection%20and%20runtime%20type%20metadata) for reflection. This is not type erasure. Nor does the language require one separate machine-code body per type argument: the standard compiler shares code for some instantiations with the same shape, and other compilers may choose differently.
 
 ### Type Inference
 

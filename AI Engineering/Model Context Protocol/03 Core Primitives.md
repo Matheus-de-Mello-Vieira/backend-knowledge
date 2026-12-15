@@ -93,7 +93,7 @@ By narrowing the scope of each tool, you drastically improve the LLM's ability t
 
 ### The Tool Discovery Process
 
-Once the connection is [fully established](02%20Architecture.md#Capability%20Discovery), the client explicitly asks the server for its complete registry of tools. This operates similarly to hitting a `/docs` or `/openapi.json` endpoint in a traditional REST API.
+Once the connection is [fully established](AI%20Engineering/Model%20Context%20Protocol/02%20Architecture.md#Capability%20Discovery), the client explicitly asks the server for its complete registry of tools. This operates similarly to hitting a `/docs` or `/openapi.json` endpoint in a traditional REST API.
 
 #### The Discovery Flow
 
@@ -132,7 +132,7 @@ Once the connection is [fully established](02%20Architecture.md#Capability%20Dis
 
 #### Dynamic Re-Fetching
 
-As established in the [Capability Discovery](02%20Architecture.md#Capability%20Discovery) phase, the server's available tools are not always static. If a user authenticates a new integration mid-session, the server might suddenly gain the ability to call the GitHub API.
+As established in the [Capability Discovery](AI%20Engineering/Model%20Context%20Protocol/02%20Architecture.md#Capability%20Discovery) phase, the server's available tools are not always static. If a user authenticates a new integration mid-session, the server might suddenly gain the ability to call the GitHub API.
 
 If the server negotiated the `"tools": { "listChanged": true }` capability during the initial handshake, it handles this gracefully:
 

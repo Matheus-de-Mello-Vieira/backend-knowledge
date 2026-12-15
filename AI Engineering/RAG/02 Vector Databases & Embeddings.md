@@ -58,7 +58,7 @@ Embeddings are inherently lossy. They compress the absolute meaning of a sentenc
 
 ### The Failure of Sparse Representations
 
-Before dense embeddings became the standard, early search engines and NLP models relied on sparse representations like **One-Hot Encoding** or [TF-IDF](Lexical%20Information%20Retrieval.md#TF-IDF%20(Baseline%20Model)). For modern Generative AI, these legacy approaches fail across four critical dimensions:
+Before dense embeddings became the standard, early search engines and NLP models relied on sparse representations like **One-Hot Encoding** or [TF-IDF](AI%20Engineering/Lexical%20Information%20Retrieval.md#TF-IDF%20%28Baseline%20Model%29). For modern Generative AI, these legacy approaches fail across four critical dimensions:
 
 - **The Curse of Dimensionality:** In sparse representations, the vector size grows linearly with the vocabulary. If your dictionary has 50,000 words, every single word is represented by a 50,000-dimensional vector containing a single $1$ and 49,999 zeros, leading to catastrophic memory waste.
 - **Orthogonality:** In a One-Hot matrix, every vector is strictly perpendicular to every other vector (a $90^\circ$ angle, resulting in a dot product of exactly $0$). Because no two words share any geometric overlap, the model is mathematically blind to synonyms (e.g., "Couch" and "Sofa" are completely unrelated).

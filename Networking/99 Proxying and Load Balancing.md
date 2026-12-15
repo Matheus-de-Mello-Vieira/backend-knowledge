@@ -54,7 +54,7 @@ A client that measures endpoint latency can prefer a lower-latency address, prod
 
 ### Routing-Based Selection
 
-[Anycast routing](02%20Protocols/03%20Internet%20Protocol.md#Anycast%20Routing) exposes one IP address from multiple network locations. The routing system selects a path before the connection reaches a service instance, so the client does not need the address of every location.
+[Anycast routing](Networking/02%20Protocols/03%20Internet%20Protocol.md#Anycast%20Routing) exposes one IP address from multiple network locations. The routing system selects a path before the connection reaches a service instance, so the client does not need the address of every location.
 
 ## Layer 4 vs Layer 7 Load Balancers
 

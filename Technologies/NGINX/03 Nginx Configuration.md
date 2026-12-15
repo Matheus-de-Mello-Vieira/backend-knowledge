@@ -16,15 +16,15 @@ stream {
 }
 ```
 
-- **`events`:** Configures connection processing for [worker processes](02%20NGINX%20Internals.md#Process%20Roles). The context is required even when it is empty.
+- **`events`:** Configures connection processing for [worker processes](Technologies/NGINX/02%20NGINX%20Internals.md#Process%20Roles). The context is required even when it is empty.
 - **`http`:** Configures application-layer HTTP handling, including static files, virtual servers, routing, reverse proxying, TLS termination, and HTTP/2.
 - **`stream`:** Configures transport-layer TCP or UDP proxying without requiring NGINX to interpret the application protocol.
 
 Within `events`, commonly used directives include:
 
 - **`worker_connections`:** Sets the maximum simultaneous connections opened by each worker. The count includes client connections, upstream connections, and other connections rather than clients alone.
-- **`multi_accept`:** Controls whether a worker accepts multiple [pending connections](../../Operating%20Systems/07%20Socket%20Management.md#Pending%20and%20Established%20Connection%20Queues) after receiving an acceptance event.
-- **`use`:** Selects the operating system's [readiness-based event method](../../Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO), such as `epoll` or `kqueue`. NGINX normally selects the most efficient available method automatically.
+- **`multi_accept`:** Controls whether a worker accepts multiple [pending connections](Operating%20Systems/07%20Socket%20Management.md#Pending%20and%20Established%20Connection%20Queues) after receiving an acceptance event.
+- **`use`:** Selects the operating system's [readiness-based event method](Operating%20Systems/07%20Socket%20Management.md#Readiness-Based%20I%2FO), such as `epoll` or `kqueue`. NGINX normally selects the most efficient available method automatically.
 
 ## HTTP Request Handling
 
@@ -64,7 +64,7 @@ The `~` modifier makes a regular expression case-sensitive, while `~*` makes it 
 
 ### Large-File Direct I/O
 
-`directio` selects [Direct I/O](02%20NGINX%20Internals.md#Direct%20I%2FO%20for%20Large%20Static%20Files) for static files at or above a configured size.
+`directio` selects [Direct I/O](Technologies/NGINX/02%20NGINX%20Internals.md#Direct%20I%2FO%20for%20Large%20Static%20Files) for static files at or above a configured size.
 
 ```nginx
 location /downloads/ {
@@ -77,7 +77,7 @@ location /downloads/ {
 
 ## HTTP Reverse Proxying
 
-NGINX acts as a [reverse proxy and load balancer](../../Networking/99%20Proxying%20and%20Load%20Balancing.md) when `proxy_pass` forwards an HTTP request to an upstream server or server group. Because routing occurs in the `http` context, a `location` can select an upstream from application-layer information such as the request URI.
+NGINX acts as a [reverse proxy and load balancer](Networking/99%20Proxying%20and%20Load%20Balancing.md) when `proxy_pass` forwards an HTTP request to an upstream server or server group. Because routing occurs in the `http` context, a `location` can select an upstream from application-layer information such as the request URI.
 
 ### Upstream Groups and Load Balancing
 
@@ -236,15 +236,15 @@ The cache key and eligibility rules must keep responses for different users, ten
 - **`proxy_cache_valid`:** Supplies a fallback freshness lifetime by status code. Upstream `X-Accel-Expires`, `Expires`, and `Cache-Control` response headers take precedence.
 - **`proxy_cache_bypass` and `proxy_no_cache`:** The first prevents this request from reading a cached response; the second prevents the upstream response from being stored. Use both for a private request. Add cookie- or application-specific conditions only when their isolation semantics are known.
 
-NGINX does not cache an upstream response containing `Set-Cookie` or [`Vary: *`](../../Cache/Caching%20Headers.md#Vary) by default. It respects other `Vary` values when constructing the cache representation. Disabling processing of `Set-Cookie`, [response cache headers](../../Cache/Caching%20Headers.md#Cache%20control), or `Vary` changes the application-level isolation contract and requires an explicit replacement policy.
+NGINX does not cache an upstream response containing `Set-Cookie` or [`Vary: *`](../../Cache/Caching%20Headers.md#Vary) by default. It respects other `Vary` values when constructing the cache representation. Disabling processing of `Set-Cookie`, [response cache headers](Cache/Caching%20Headers.md#Cache%20control), or `Vary` changes the application-level isolation contract and requires an explicit replacement policy.
 
 ### Cache Keys and Freshness Policy
 
 `proxy_cache_key` identifies the client-facing representation, not necessarily the URI sent upstream. When a key includes `$request_uri`, changing `proxy_pass` to its URI-replacement form does not merge distinct client URIs that happen to reach the same upstream resource; they remain separate cache entries unless the key is deliberately normalized.
 
-An expired entry is not necessarily unusable. `proxy_cache_revalidate on` sends conditional upstream requests using [If-Modified-Since](../../Cache/Caching%20Headers.md#Last-modified) and [If-None-Match](../../Cache/Caching%20Headers.md#If-None-Match), allowing an unchanged response to regain freshness without transferring its body again.
+An expired entry is not necessarily unusable. `proxy_cache_revalidate on` sends conditional upstream requests using [If-Modified-Since](Cache/Caching%20Headers.md#Last-modified) and [If-None-Match](Cache/Caching%20Headers.md#If-None-Match), allowing an unchanged response to regain freshness without transferring its body again.
 
-- **Request coalescing:** `proxy_cache_lock on` permits one request to populate a missing key while equivalent requests wait. After `proxy_cache_lock_timeout`, a waiting request proceeds to the upstream, but its response is not cached. This reduces the [cache stampede](../../Cache/Caching.md#Cache%20Stampede) caused by concurrent empty-key requests.
+- **Request coalescing:** `proxy_cache_lock on` permits one request to populate a missing key while equivalent requests wait. After `proxy_cache_lock_timeout`, a waiting request proceeds to the upstream, but its response is not cached. This reduces the [cache stampede](Cache/Caching.md#Cache%20Stampede) caused by concurrent empty-key requests.
 - **Stale while updating:** `proxy_cache_use_stale updating` serves an old response while another request refreshes it. `proxy_cache_background_update on` performs that refresh as a background subrequest; it requires stale use during updating to be allowed.
 - **Stale on upstream failure:** `proxy_cache_use_stale` defines which upstream errors or timeouts may return a stale response. This trades strict freshness for availability only in the listed conditions.
 
@@ -275,11 +275,11 @@ stream {
 events {}
 ```
 
-For TCP, one accepted client connection forms one stream-proxy session. NGINX selects an upstream for that session and forwards the connection's [byte stream](../../Operating%20Systems/07%20Socket%20Management.md#Stream%20Sockets) through the corresponding upstream connection. Load balancing therefore occurs per connection rather than per application message carried inside it.
+For TCP, one accepted client connection forms one stream-proxy session. NGINX selects an upstream for that session and forwards the connection's [byte stream](Operating%20Systems/07%20Socket%20Management.md#Stream%20Sockets) through the corresponding upstream connection. Load balancing therefore occurs per connection rather than per application message carried inside it.
 
 ## TLS and HTTP/2
 
-The `ssl` parameter on `listen` enables TLS for the server. The [certificate and private-key directives](../../Security/03%20Cryptography%20and%20Data%20Protection/04%20Digital%20Certificates%20and%20PKI.md#What%20a%20Certificate%20Does) identify the credentials presented during the [TLS handshake](../../Networking/02%20Protocols/06%20TLS.md).
+The `ssl` parameter on `listen` enables TLS for the server. The [certificate and private-key directives](Security/03%20Cryptography%20and%20Data%20Protection/04%20Digital%20Certificates%20and%20PKI.md#What%20a%20Certificate%20Does) identify the credentials presented during the [TLS handshake](Networking/02%20Protocols/06%20TLS.md).
 
 ```nginx
 server {
@@ -298,7 +298,7 @@ server {
 
 - **Protocol versions:** Enabling TLS 1.2 and TLS 1.3 retains compatibility with clients that do not support TLS 1.3. The accepted versions should match the compatibility and security requirements of the deployment.
 - **Cipher configuration:** `ssl_ciphers` configures ciphers for TLS 1.2 and earlier. TLS 1.3 cipher-suite configuration follows the underlying TLS library's configuration interface.
-- **HTTP/2:** In NGINX 1.25.1 and later, `http2 on;` enables the [HTTP/2 protocol](../../Networking/02%20Protocols/09%20HTTP2.md#How%20an%20HTTP%2F2%20Connection%20is%20Established). Older versions used the now-deprecated `http2` parameter on `listen`, as in `listen 443 ssl http2;`.
+- **HTTP/2:** In NGINX 1.25.1 and later, `http2 on;` enables the [HTTP/2 protocol](Networking/02%20Protocols/09%20HTTP2.md#How%20an%20HTTP%2F2%20Connection%20is%20Established). Older versions used the now-deprecated `http2` parameter on `listen`, as in `listen 443 ssl http2;`.
 
 HTTP/2 over TLS also depends on Application-Layer Protocol Negotiation support in the TLS library so the client and server can select the protocol during the handshake.
 
@@ -311,10 +311,10 @@ Timeouts limit how long a connection or request may occupy resources without mak
 - **`client_header_timeout` (`60s` by default):** Limits the time available to receive the complete client request header. NGINX terminates an incomplete header with a `408 Request Timeout` response.
 - **`client_body_timeout` (`60s` by default):** Limits the interval between successive reads of the client request body. If the client sends no body data during that interval, NGINX terminates the request with `408 Request Timeout`.
 - **`send_timeout` (`60s` by default):** Limits the interval between successive writes of the response to the client. It does not limit the duration of the complete response transfer.
-- **`keepalive_timeout` (`75s` by default):** Controls how long an [idle client keep-alive connection](../../Networking/02%20Protocols/07%20HTTP1.1.md#The%20Standard:%20HTTP%2F1.1) remains open while waiting for another request. A value of `0` disables client-side keep-alive. An optional second value populates the `Keep-Alive: timeout=` response-header parameter and may differ from the server-side timeout.
+- **`keepalive_timeout` (`75s` by default):** Controls how long an [idle client keep-alive connection](Networking/02%20Protocols/07%20HTTP1.1.md#The%20Standard:%20HTTP%2F1.1) remains open while waiting for another request. A value of `0` disables client-side keep-alive. An optional second value populates the `Keep-Alive: timeout=` response-header parameter and may differ from the server-side timeout.
 
 > [!security] Slow clients
-> Header and body timeouts limit how long slow clients can hold connections while making insufficient progress, which reduces exposure to [Slowloris-style resource exhaustion](../../Networking/02%20Protocols/07%20HTTP1.1.md#The%20Slowloris%20Attack). They complement rather than replace connection limits, request-size limits, and capacity controls.
+> Header and body timeouts limit how long slow clients can hold connections while making insufficient progress, which reduces exposure to [Slowloris-style resource exhaustion](Networking/02%20Protocols/07%20HTTP1.1.md#The%20Slowloris%20Attack). They complement rather than replace connection limits, request-size limits, and capacity controls.
 
 ### Lingering Connection Closure
 
@@ -341,7 +341,7 @@ HTTP proxy timeouts divide upstream communication into separate phases:
 - **`proxy_send_timeout` (`60s` by default):** Limits the interval between successive writes while NGINX sends the request to the upstream. It is not a deadline for the entire request transfer.
 - **`proxy_read_timeout` (`60s` by default):** Limits the interval between successive reads while NGINX receives the upstream response. It is not a deadline for the entire response transfer.
 
-These timers are independent. For example, `proxy_read_timeout` may close an upstream connection while the client-facing `send_timeout` has not expired, or the [client may stop receiving data first](../../Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md#Slow%20or%20Stalled%20Receivers).
+These timers are independent. For example, `proxy_read_timeout` may close an upstream connection while the client-facing `send_timeout` has not expired, or the [client may stop receiving data first](Networking/03%20Connections/02%20Reading%20and%20Sending%20Data.md#Slow%20or%20Stalled%20Receivers).
 
 ### Retry Budget Across Upstreams
 

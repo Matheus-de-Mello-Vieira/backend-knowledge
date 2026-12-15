@@ -12,7 +12,7 @@ The three awaitable types have different roles:
 
 `await operation` retrieves its result or raises its exception. Directly awaiting a coroutine drives it within the current Task; it does not create another Task. A coroutine object cannot be awaited again after completion, whereas multiple awaiters can observe the same Task's outcome.
 
-[Coroutine suspension](Python%20Internals.md#Coroutines%20and%20asyncio%20scheduling) happens only when the awaited work actually yields control. An already-completed awaitable can return immediately. Consequently, `await` is not a guaranteed scheduling handoff; `await asyncio.sleep(0)` deliberately yields to other work.
+[Coroutine suspension](Technologies/Python/Python%20Internals.md#Coroutines%20and%20asyncio%20scheduling) happens only when the awaited work actually yields control. An already-completed awaitable can return immediately. Consequently, `await` is not a guaranteed scheduling handoff; `await asyncio.sleep(0)` deliberately yields to other work.
 
 > [!note] Task start timing
 > With the default deferred scheduling behavior, creating a Task schedules its execution rather than running its body inline. Eager task factories or eager-start configuration change this: the coroutine starts during Task construction and runs until it blocks or completes. Do not depend on deferred start when configuring eager execution.
@@ -315,7 +315,7 @@ An ordinary blocking call inside `async def` still runs on the loop thread. `tim
 
 ### File I/O through a worker thread
 
-[Ordinary file operations](Python%20Internals.md#Files%2C%20native%20asynchronous%20I%2FO%2C%20and%20data%20transfer) are synchronous: calling `open`, `read`, or `write` inside a coroutine still blocks the loop thread. To keep the loop responsive, put the complete file operation in a synchronous helper and await that helper through `asyncio.to_thread`. This is thread-offloaded synchronous I/O, not kernel-native asynchronous file I/O.
+[Ordinary file operations](Technologies/Python/Python%20Internals.md#Files,%20native%20asynchronous%20I%2FO,%20and%20data%20transfer) are synchronous: calling `open`, `read`, or `write` inside a coroutine still blocks the loop thread. To keep the loop responsive, put the complete file operation in a synchronous helper and await that helper through `asyncio.to_thread`. This is thread-offloaded synchronous I/O, not kernel-native asynchronous file I/O.
 
 > [!note] Async file libraries
 > Standard `asyncio` has no built-in native asynchronous API for regular files; the pattern below uses thread offloading. Third-party libraries expose awaitable file operations with different backends:
@@ -368,7 +368,7 @@ The language's asynchronous protocols compose with these APIs:
 
 ## Comparison with Node.js Promises
 
-[JavaScript async execution](../NodeJS/01%20Basics/Promises.md#Async%2Fawait) and Python coroutines both support result-oriented `await` syntax, but their starting and scheduling rules differ.
+[JavaScript async execution](Technologies/NodeJS/01%20Basics/Promises.md#Async%2Fawait) and Python coroutines both support result-oriented `await` syntax, but their starting and scheduling rules differ.
 
 | Dimension | Python asyncio | JavaScript Promises |
 | --- | --- | --- |

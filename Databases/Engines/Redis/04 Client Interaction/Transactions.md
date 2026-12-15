@@ -101,11 +101,11 @@ These connection-scoped states require keeping a pooled connection assigned to t
 
 ## Transactions versus pipelining
 
-[Pipelining](Mass%20Insertion%20of%20Data%20-%20Piping.md) sends commands without waiting for each preceding reply, reducing round-trip overhead. A plain pipeline does not establish the no-interleaving execution boundary supplied by `MULTI` and `EXEC`.
+[Pipelining](Databases/Engines/Redis/04%20Client%20Interaction/Mass%20Insertion%20of%20Data%20-%20Piping.md) sends commands without waiting for each preceding reply, reducing round-trip overhead. A plain pipeline does not establish the no-interleaving execution boundary supplied by `MULTI` and `EXEC`.
 
 The mechanisms are complementary: a client can pipeline transaction commands to reduce transport waits, but the transaction semantics come from the Redis commands, not from batching bytes. Client libraries differ in whether their pipeline abstraction also wraps commands in a transaction; inspect the selected client's behavior rather than inferring atomic execution from the word “pipeline.” [Redis pipelining](https://redis.io/docs/latest/develop/using-commands/pipelining/).
 
 ## Persistence and deployment constraints
 
-- **Durability:** A successful `EXEC` is not an unconditional guarantee that the changes survive a crash. The configured [persistence mode and synchronization policy](../05%20Architecture%20and%20Reliability/Persistence.md) determine local crash recovery; transaction isolation does not replace those durability mechanisms.
-- **Redis Open Source Cluster:** Keys involved in a transaction, including watched keys, must share a [hash slot](../05%20Architecture%20and%20Reliability/Distributed%20Redis.md#Partitioning%20and%20key%20locality). `MULTI`/`EXEC` does not provide a cross-shard transaction. Related hash tags support this locality requirement, at the cost of concentrating those keys on one partition. [Redis multi-key constraints](https://redis.io/docs/latest/develop/using-commands/multi-key-operations/).
+- **Durability:** A successful `EXEC` is not an unconditional guarantee that the changes survive a crash. The configured [persistence mode and synchronization policy](Databases/Engines/Redis/05%20Architecture%20and%20Reliability/Persistence.md) determine local crash recovery; transaction isolation does not replace those durability mechanisms.
+- **Redis Open Source Cluster:** Keys involved in a transaction, including watched keys, must share a [hash slot](Databases/Engines/Redis/05%20Architecture%20and%20Reliability/Distributed%20Redis.md#Partitioning%20and%20key%20locality). `MULTI`/`EXEC` does not provide a cross-shard transaction. Related hash tags support this locality requirement, at the cost of concentrating those keys on one partition. [Redis multi-key constraints](https://redis.io/docs/latest/develop/using-commands/multi-key-operations/).

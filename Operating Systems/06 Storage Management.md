@@ -55,7 +55,7 @@ Unlike RAM or SSDs, an HDD is partly mechanical. Reading data may require moving
 - **Bad-Sector Remapping**: The same abstraction also makes **bad-sector remapping** possible. If a physical sector becomes unreliable, the drive can redirect its LBA to a spare physical sector while continuing to expose the same logical address to the operating system. From the software's perspective, the location of the block has not changed.
 
 > [!note] LBA Blocks and Virtual Memory Pages
-> - **Independent Abstractions**: **LBA logical blocks** and [virtual memory](03%20Memory%20Management.md#Virtual%20Memory) are independent abstractions, but having compatible sizes is convenient for operations such as [swapping](03%20Memory%20Management.md#Swapping%20%26%20Extending%20RAM%20to%20Disk).
+> - **Independent Abstractions**: **LBA logical blocks** and [virtual memory](Operating%20Systems/03%20Memory%20Management.md#Virtual%20Memory) are independent abstractions, but having compatible sizes is convenient for operations such as [swapping](Operating%20Systems/03%20Memory%20Management.md#Swapping%20%26%20Extending%20RAM%20to%20Disk).
 > - **Swapping Units**: The kernel swaps memory in page-sized units. If the system uses 4 KiB virtual-memory pages and the storage device exposes 4 KiB logical blocks, one swapped page can conceptually fit into one LBA block. If the device instead exposes 512-byte logical blocks, the same 4 KiB page simply spans eight consecutive LBAs.
 > - **Page-Sized Slots**: The operating system therefore does not require `1 VM page = 1 LBA block`. It normally manages swapping in **page-sized swap slots**, while the block layer translates those slots into however many logical blocks the storage device requires.
 > - **Aligned Granularities**: Matching or well-aligned granularities are still useful because they can simplify I/O and avoid inefficient partial operations. This is one reason sizes such as **4 KiB** appear repeatedly across virtual memory, filesystems, and storage devices, even though each layer chooses its granularity independently.
@@ -291,7 +291,7 @@ These operations consume NAND endurance while providing little of the locality b
     - **Access Translation**: For example, a disk may contain a partition whose storage region begins at LBA `2048` and ends at LBA `1,000,447`. Reads and writes to that partition are ultimately translated into accesses within that range of the underlying disk.
 - **Partition-Table Format**: The exact representation depends on the **partition-table format**. GPT, for example, records the first and last LBA belonging to each partition, while older MBR partition entries describe a starting LBA and a number of sectors.
 - **Logical Segmentation**: Partitioning therefore provides **logical segmentation**, not another physical storage technology. The blocks still belong to the same underlying HDD, SSD, or other block device; the partition table simply describes which ranges are assigned to which logical regions.
-- **Usage Options**: A partition can then be used in different ways. A common use is to create a filesystem on it, but a partition can instead contain [swap space](03%20Memory%20Management.md#Swapping%20%26%20Extending%20RAM%20to%20Disk), participate in a volume-management system, or be accessed as a raw block device.
+- **Usage Options**: A partition can then be used in different ways. A common use is to create a filesystem on it, but a partition can instead contain [swap space](Operating%20Systems/03%20Memory%20Management.md#Swapping%20%26%20Extending%20RAM%20to%20Disk), participate in a volume-management system, or be accessed as a raw block device.
 - **Independent Filesystems**: When a filesystem is created on a partition, that filesystem manages only the block-address range exposed by that partition. Different partitions can therefore contain completely different filesystems.
     - **Filesystem Diversity**: For example, one disk could contain an ext4 partition and an NTFS partition. Each filesystem independently creates its own metadata structures and chooses its own supported filesystem block size.
 - **Distinct Block Size**: The filesystem block size is distinct from both the partition size and the underlying LBA logical-sector size.
@@ -529,7 +529,7 @@ A file therefore does not need to occupy one contiguous region of the device. Th
     - **Absolute Path:** Identifies an object starting from the filesystem's root
     - **Relative Path:** Identifies an object starting from some current directory.
 - **File Extension:** A suffix such as `.txt`, `.jpg`, or `.exe` conventionally used to indicate a file's format or intended interpretation. The extension is normally just part of the filename; the filesystem itself does not necessarily use it to determine the actual type of the file.
-- **File Permissions:** Metadata controlling which users or processes may perform operations such as reading, writing, or executing a file. The exact permission model depends on the filesystem and operating system. Unix-like systems, for example, commonly distinguish permissions for an owner, a group, and other users. [security permissions](../Security/03%20Cryptography%20and%20Data%20Protection/File%20and%20Filesystem%20Security.md#File%20and%20Filesystem%20Security) build on this metadata to enforce access control.
+- **File Permissions:** Metadata controlling which users or processes may perform operations such as reading, writing, or executing a file. The exact permission model depends on the filesystem and operating system. Unix-like systems, for example, commonly distinguish permissions for an owner, a group, and other users. [security permissions](Security/03%20Cryptography%20and%20Data%20Protection/File%20and%20Filesystem%20Security.md#File%20and%20Filesystem%20Security) build on this metadata to enforce access control.
 
 ### Mounting and the Filesystem Namespace
 
@@ -604,7 +604,7 @@ mount --bind /srv/database /mnt/database
 > A mount namespace adds another layer by determining which mount relationships a particular process observes. It changes the process-visible filesystem hierarchy without inherently changing where the underlying data is physically stored.
 <!-- -->
 > [!example] Docker and Mount Namespaces
-> A concrete use of [mount namespaces](06%20Storage%20Management.md#Mount%20Namespaces) can be seen when Docker exposes host storage inside a [container](10%20Virtualization%20and%20Containerization.md#Containers).
+> A concrete use of [mount namespaces](Operating%20Systems/06%20Storage%20Management.md#Mount%20Namespaces) can be seen when Docker exposes host storage inside a [container](Operating%20Systems/10%20Virtualization%20and%20Containerization.md#Containers).
 >
 > Suppose the host stores database files under `/srv/database`, while the application inside the container expects them at `/app/data`. Docker can create a bind mount inside the container's mount namespace so that the same underlying directory appears as `/app/data` to processes inside the container.
 >
@@ -670,7 +670,7 @@ mount --bind /srv/database /mnt/database
 #### `/run` — Current-Boot Runtime State
 
 - **Transient Runtime State**: `/run` contains information associated with the currently running system.
-- **Typical Contents**: [PID files](05%20Process%20Management.md#PID%20Files) that associate a service path with its current PID, sockets, locks, and other service runtime state may appear beneath `/run`.
+- **Typical Contents**: [PID files](Operating%20Systems/05%20Process%20Management.md#PID%20Files) that associate a service path with its current PID, sockets, locks, and other service runtime state may appear beneath `/run`.
 - **Boot Lifetime**: Its contents generally do not need to survive reboot.
 - **Memory Backing**: `/run` is commonly backed by a temporary memory-based filesystem such as `tmpfs`.
 - **Useful Distinction**:
@@ -705,7 +705,7 @@ mount --bind /srv/database /mnt/database
 - **Not Ordinary Files**: A device node generally does not contain ordinary persisted file data.
     - Instead, it acts as a filesystem entry through which the kernel can route operations to a device driver or another kernel implementation.
 - **Opening a Device**: A process can resolve a pathname such as `/dev/nvme0n1` and open the corresponding device node.
-    - A successful open produces a **[File Descriptor (FD)](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29)**.
+    - A successful open produces a **[File Descriptor (FD)](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29)**.
     - Subsequent operations such as `read()`, `write()`, or device-specific control operations act through that descriptor.
 - **Storage Connection**: Storage hardware can therefore participate in the filesystem namespace before any filesystem stored on that hardware is mounted.
     - `/dev/nvme0n1p1` may represent a block-device partition.
@@ -723,7 +723,7 @@ mount --bind /srv/database /mnt/database
     - **`/proc/<pid>/status`**: Human-readable process status, including information such as process state, identifiers, memory usage, capabilities, and thread count.
     - [**`/proc/<pid>/maps`**](03%20Memory%20Management.md#Controlled%20Sharing%20%26%20Concurrency): Describes the process's virtual-memory mappings, including mapped files, shared libraries, heap regions, and other address ranges.
     - **`/proc/<pid>/cmdline`**: Exposes the command-line arguments with which the process was started.
-    - **`/proc/<pid>/fd/` — Open File Descriptors**: Exposes entries corresponding to the process's **[File Descriptors (FDs)](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29)**.
+    - **`/proc/<pid>/fd/` — Open File Descriptors**: Exposes entries corresponding to the process's **[File Descriptors (FDs)](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29)**.
         - `/proc/1234/fd/0`, for example, represents file descriptor `0` of process `1234`.
         - Entries normally appear as symbolic links describing the resources referenced by the descriptors.
         - A descriptor for a regular file may point to a filesystem pathname, while sockets, pipes, and other kernel resources may use kernel-specific representations.
@@ -740,7 +740,7 @@ mount --bind /srv/database /mnt/database
 > [!note] `/proc` Is a Filesystem Interface to Kernel State
 > Paths such as `/proc/1234/status`, `/proc/pressure/io`, and `/proc/meminfo` look like ordinary files, but their contents are generally generated from kernel state when they are accessed.
 >
-> `procfs` therefore allows processes to inspect operating-system state through the same pathname, `open()`, `read()`, and [File Descriptor](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) abstractions used for many other I/O resources.
+> `procfs` therefore allows processes to inspect operating-system state through the same pathname, `open()`, `read()`, and [File Descriptor](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) abstractions used for many other I/O resources.
 
 #### `/sys` — Kernel Objects and Devices
 
@@ -758,7 +758,7 @@ mount --bind /srv/database /mnt/database
 >
 > - **Pathnames Name Resources**: The filesystem namespace gives processes pathnames through which many filesystem-backed and kernel-provided resources can be located.
 >
-> - **Descriptors Reference Open Resources**: A [**File Descriptor (FD)**](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) is instead a process-local handle referring to an already opened or created I/O resource.
+> - **Descriptors Reference Open Resources**: A [**File Descriptor (FD)**](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) is instead a process-local handle referring to an already opened or created I/O resource.
 >
 > - **Path to Descriptor**: For pathname-based resources, operations such as `open()` first resolve the pathname and then return a descriptor. The process normally performs later I/O through that descriptor rather than resolving the path again for every operation.
 >
@@ -796,7 +796,7 @@ mount --bind /srv/database /mnt/database
 >
 ### Opening Files
 
-Ordinary file-content I/O on Unix-like systems generally begins through the [POSIX](01%20Why%20an%20OS.md#Software%2C%20Hardware%2C%20and%20POSIX) regular-file interface. [`open()`](09%20Kernel%20and%20User%20Space.md#System%20Calls) resolves a filesystem pathname and creates an open file description, then returns a process-local [file descriptor](02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) referring to that state.
+Ordinary file-content I/O on Unix-like systems generally begins through the [POSIX](Operating%20Systems/01%20Why%20an%20OS.md#Software,%20Hardware,%20and%20POSIX) regular-file interface. [`open()`](09%20Kernel%20and%20User%20Space.md#System%20Calls) resolves a filesystem pathname and creates an open file description, then returns a process-local [file descriptor](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#File%20Descriptors%20%28FDs%29) referring to that state.
 
 Conceptually, the interface looks like:
 
@@ -814,7 +814,7 @@ open(path, flags, mode)
     - whether writes require synchronous durability semantics.
 - **Creation Permissions**: `mode` is relevant when the call actually creates a filesystem object through flags such as `O_CREAT` or OS-specific creation mechanisms. It specifies the initial permission bits, subject to mechanisms such as `umask`.
 - **Subsequent Operations**: Calls such as `read()`, `write()`, and `fsync()` operate through the descriptor rather than resolving the pathname again on every operation.
-- **Associated State**: The open regular file carries resource-specific state such as the current file offset and file-status flags, while the [descriptor-table and lifetime rules](02%20The%20Anatomy%20of%20a%20Process.md#Descriptor%20Operations%20and%20Lifetime) determine how process-local handles refer to and release that state.
+- **Associated State**: The open regular file carries resource-specific state such as the current file offset and file-status flags, while the [descriptor-table and lifetime rules](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Descriptor%20Operations%20and%20Lifetime) determine how process-local handles refer to and release that state.
 - **Closing**: When the process no longer needs the reference, `close()` releases that descriptor according to the common descriptor-lifetime rules.
 
 #### Open Flags
@@ -830,7 +830,7 @@ Exactly one primary access mode normally specifies how the descriptor may access
 - **`O_RDWR`**: Opens the file for both reading and writing.
 
 > [!example] SQLite — Opening a Database
-> An application using [SQLite](../Databases/SQLite.md#Opening%20the%20Database%20File) provides a concrete example of why these distinctions exist.
+> An application using [SQLite](Databases/Engines/SQLite.md#Opening%20the%20Database%20File) provides a concrete example of why these distinctions exist.
 >
 > A database inspection tool may open an existing database only for reading. An application that owns the database instead normally needs both reading and writing.
 >
@@ -870,7 +870,7 @@ means that the process wants read/write access and wants the file created if it 
 ##### Append Mode
 
 - **`O_APPEND`**: Before each `write()`, the kernel positions the write at the current end of the file and performs the positioning and write as one append operation.
-- **Concurrent Writers**: This avoids the [race](../Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Race%20Conditions) that would result if each writer independently performed `seek-to-end → write`.
+- **Concurrent Writers**: This avoids the [race](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md#Race%20Conditions) that would result if each writer independently performed `seek-to-end → write`.
 - **Network Filesystems**: Some network filesystems may need to emulate append behavior and can provide different guarantees.
 
 > [!example] Application Logs
@@ -931,18 +931,18 @@ expresses a different combination without requiring a different system call.
 
 Once a regular file is open, `read()` and `write()` operate on the descriptor using the file's current position. For an ordinary seekable regular file, the shared open file description stores this current offset. A successful sequential read or write advances the offset by the number of bytes transferred.
 
-This is a **regular-file semantic**, not a property of the descriptor integer itself. If `dup()` or `fork()` produces multiple descriptors referring to the same open file description, those descriptors also observe the same current offset because the shared state lives beneath the descriptor-table entries. Independent calls to `open()` instead create [independent open file descriptions](02%20The%20Anatomy%20of%20a%20Process.md#Descriptor%20Indirection) and therefore independent offsets.
+This is a **regular-file semantic**, not a property of the descriptor integer itself. If `dup()` or `fork()` produces multiple descriptors referring to the same open file description, those descriptors also observe the same current offset because the shared state lives beneath the descriptor-table entries. Independent calls to `open()` instead create [independent open file descriptions](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Descriptor%20Indirection) and therefore independent offsets.
 
 - **`read()`**: Reads bytes beginning at the current file offset and advances that offset by the number of bytes returned. Reaching the logical end of a regular file causes a later read to return zero bytes rather than waiting for future data as a socket or pipe might.
 - **`write()`**: Writes bytes according to the descriptor's access mode and current offset, then advances the offset. A successful write reports how many bytes the kernel accepted for the file operation; persistence to non-volatile media depends on explicit [write durability and synchronization](#Write%20Durability%20and%20Synchronization).
 - **`lseek()`**: Changes the current file offset without transferring data. It can position the next ordinary read or write relative to the beginning of the file, the current position, or the end. Non-seekable resources such as pipes and sockets reject seeking because they do not expose regular-file position semantics.
 - **`pread()` and `pwrite()`**: Perform positional I/O at an explicit byte offset without changing the shared current file offset. This avoids coordination through one mutable offset when several operations need independent positions. It does not make overlapping concurrent writes inherently safe; application-level synchronization may still be required when operations target the same data.
 
-These operations illustrate the distinction between the common [POSIX descriptor interface](02%20The%20Anatomy%20of%20a%20Process.md#The%20POSIX%20Descriptor%20Interface) and resource-specific semantics: the descriptor identifies the resource, while the regular-file API defines how positions, EOF, and persistence behave.
+These operations illustrate the distinction between the common [POSIX descriptor interface](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#The%20POSIX%20Descriptor%20Interface) and resource-specific semantics: the descriptor identifies the resource, while the regular-file API defines how positions, EOF, and persistence behave.
 
 ### Readiness and Completion for Regular Files
 
-The distinction between [readiness and completion](07%20Socket%20Management.md#Readiness%20and%20Completion%20Compared) applies to regular files, but their readiness state does not reveal storage latency as socket readiness reveals changing data availability or send capacity.
+The distinction between [readiness and completion](Operating%20Systems/07%20Socket%20Management.md#Readiness%20and%20Completion%20Compared) applies to regular files, but their readiness state does not reveal storage latency as socket readiness reveals changing data availability or send capacity.
 
 - **Regular-file readiness:** POSIX `poll()` reports an ordinary regular file as readable and writable, even at EOF or when the next read must fetch uncached data from storage. It therefore cannot determine whether a file operation will wait for storage I/O or notify an application when a file grows.
     - On Linux, `O_NONBLOCK` does not change this behavior, and `epoll` rejects ordinary regular files (`epoll_ctl()` returns `EPERM`).
@@ -1095,7 +1095,7 @@ The **page cache** is a kernel-managed cache of file data stored in physical RAM
 
 > [!note] Caching Optimization Strategies
 > - **Read-Ahead**: Sequential access can also trigger **read-ahead**. If the kernel observes that an application is reading consecutive regions of a file, it may load upcoming data into the page cache before it is explicitly requested, hiding part of the storage latency.
-> - **Locality Exploitation**: Caching therefore allows the operating system to exploit both **[temporal locality](../Cache/Caching.md#Temporal%20caching)**—reusing recently accessed data—and **[spatial locality](../Cache/Caching.md#Spatial%20caching)**—predicting that nearby file data will soon be accessed.
+> - **Locality Exploitation**: Caching therefore allows the operating system to exploit both **[temporal locality](Cache/Caching.md#Temporal%20caching)**—reusing recently accessed data—and **[spatial locality](Cache/Caching.md#Spatial%20caching)**—predicting that nearby file data will soon be accessed.
 
 #### Writes, Writeback, and Durability
 
@@ -1133,20 +1133,20 @@ The **page cache** is a kernel-managed cache of file data stored in physical RAM
     - **Performance Cost**: Both calls deliberately establish a durability boundary and can reduce the amount of write batching available to the storage stack compared with ordinary buffered writes.
 - **Synchronized Open Flags**: Instead of ordinary buffered writes followed by explicit synchronization at selected boundaries, an application can request synchronized semantics for writes through flags such as `O_SYNC` or `O_DSYNC`.
 - **Page Cache Interaction**: These flags are distinct from `O_DIRECT`: synchronization controls when the required persistence work must complete, while Direct I/O primarily controls page-cache participation.
-- **Higher-Level Durability Protocols**: Storage synchronization primitives become building blocks for higher-level recovery systems. A database's [Write-Ahead Logging (WAL)](../Databases/00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29), for example, requires selected log records to become durable before dependent database changes can be considered safely committed.
+- **Higher-Level Durability Protocols**: Storage synchronization primitives become building blocks for higher-level recovery systems. A database's [Write-Ahead Logging (WAL)](Databases/Fundamentals/00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29), for example, requires selected log records to become durable before dependent database changes can be considered safely committed.
 - **Durability Composition**: `fsync()`, `fdatasync()`, `O_SYNC`, and `O_DSYNC` provide mechanisms for establishing persistence points; a database recovery protocol invokes those mechanisms where its ordering and recovery guarantees require data to be durable.
 - **Batching Trade-offs**: Forcing a durability wait on every small update prevents the storage stack from grouping changes as freely. Applications can often batch many ordinary writes behind one deliberately chosen synchronization point when their higher-level correctness protocol permits it.
 
 > [!note] Crash-Atomicity Limits
 > - **Indivisible Operations**: The storage stack does not generally guarantee that an arbitrarily large application-level update reaches persistent media as one indivisible operation.
 > - **Partial Updates**: If one logical update requires several lower-level writes, a crash or power loss may leave only part of that update durable.
-> - **Database Example**: [Torn pages](../Databases/00%20Overview.md#Torn%20Pages) are a concrete database manifestation of this lower-level limit: one database page can be larger than the storage system's guaranteed crash-atomic write unit.
+> - **Database Example**: [Torn pages](Databases/Fundamentals/00%20Overview.md#Torn%20Pages) are a concrete database manifestation of this lower-level limit: one database page can be larger than the storage system's guaranteed crash-atomic write unit.
 > - **Independent from Page Cache**: Bypassing buffered I/O does not automatically make a larger logical update atomic.
 > - **Recovery Requirement**: Software that requires stronger crash consistency must build an appropriate recovery protocol on top of the ordering and persistence guarantees provided by the storage stack.
 <!-- -->
 > [!example] Firefox 3 and Excessive `fsync()`
 > - **Observed Problem**: During Firefox 3 development, developers investigated severe responsiveness problems associated with frequent filesystem synchronization.
-> - **SQLite Connection**: Firefox used [SQLite](../Databases/SQLite.md#Synchronization%20Policy)-backed local storage, and many small database transactions caused SQLite to establish durability boundaries repeatedly.
+> - **SQLite Connection**: Firefox used [SQLite](Databases/Engines/SQLite.md#Synchronization%20Policy)-backed local storage, and many small database transactions caused SQLite to establish durability boundaries repeatedly.
 > - **Storage Consequence**: The repeated synchronization points prevented many dirty writes from remaining asynchronous long enough to benefit from normal write batching.
 > - **Configuration Change**: Mozilla investigated reducing the synchronization frequency and changed its SQLite configuration so fewer durability barriers were required.
 > - **Result**: Fewer synchronization operations reduced the amount of storage latency directly exposed to the application's critical path.
@@ -1156,12 +1156,12 @@ The **page cache** is a kernel-managed cache of file data stored in physical RAM
 
 - **Page-Cache Bypass**: On systems such as Linux, `O_DIRECT` requests an I/O path in which file data generally bypasses or minimizes use of the normal filesystem page cache.
 - **Application Buffers**: Data can instead be transferred between storage and application-provided memory without first becoming an ordinary long-lived page-cache entry.
-- **DMA Interaction**: Storage hardware commonly performs bulk transfers using [Direct Memory Access (DMA)](03%20Memory%20Management.md#Direct%20Memory%20Access%20%28DMA%29), although the complete path still involves filesystem, block-layer, driver, and device logic.
+- **DMA Interaction**: Storage hardware commonly performs bulk transfers using [Direct Memory Access (DMA)](Operating%20Systems/03%20Memory%20Management.md#Direct%20Memory%20Access%20%28DMA%29), although the complete path still involves filesystem, block-layer, driver, and device logic.
 - **Alignment Requirements**: Direct I/O commonly imposes alignment requirements on the memory address, file offset, and I/O size. The exact restrictions depend on the filesystem, kernel, device, and configuration.
 - **Misaligned Operations**: A request that does not satisfy those requirements may fail or may use different behavior depending on the operating system and filesystem. `EINVAL` is a common failure mode on Linux, but it should not be treated as a universal rule.
 - **Caching vs. Durability**: `O_DIRECT` controls page-cache participation, not whether the operation is durable. Device write caches and other volatile stages may still exist.
 - **Combined Semantics**: Software requiring both Direct I/O and synchronous completion can combine `O_DIRECT` with mechanisms such as `O_SYNC`, `O_DSYNC`, or explicit synchronization calls.
-- **Specialized Cache Ownership**: Direct I/O is particularly useful when an application deliberately wants its own cache-management layer to be the primary long-lived cache. Database [buffer pools](../Databases/00%20Overview.md#Buffer%20Pools%20and%20Storage%20Caching) are an important example.
+- **Specialized Cache Ownership**: Direct I/O is particularly useful when an application deliberately wants its own cache-management layer to be the primary long-lived cache. Database [buffer pools](Databases/Fundamentals/00%20Overview.md#Buffer%20Pools%20and%20Storage%20Caching) are an important example.
 
 > [!note] Mixing Buffered and Direct I/O
 > - **Overlapping Access**: Mixing buffered and Direct I/O against overlapping regions of the same file is generally discouraged.
@@ -1174,7 +1174,7 @@ The **page cache** is a kernel-managed cache of file data stored in physical RAM
 > - **Sequential Workload**: Kafka's append-oriented log files and sequential consumer reads interact well with filesystem mechanisms such as delayed writeback and read-ahead.
 > - **Process Independence**: Cached file pages belong to the operating system rather than the Kafka process itself, so useful cached data can survive a Kafka process restart as long as the operating system remains running and retains those pages.
 > - **JVM Benefit**: Keeping the bulk of cached log data outside the JVM also avoids expanding the Java heap merely to duplicate file data already managed by the operating system.
-> - **Zero-Copy Serving**: Kafka can combine this page-cache-oriented design with [zero-copy file-to-network techniques](02%20The%20Anatomy%20of%20a%20Process.md#Resource-Specific%20Operations), such as `sendfile()`, when serving consumers.
+> - **Zero-Copy Serving**: Kafka can combine this page-cache-oriented design with [zero-copy file-to-network techniques](Operating%20Systems/02%20The%20Anatomy%20of%20a%20Process.md#Resource-Specific%20Operations), such as `sendfile()`, when serving consumers.
 > - **Architectural Lesson**: Cache ownership is a design choice. Some storage engines maintain specialized user-space buffer pools, while Kafka deliberately delegates much of this responsibility to the operating system.
 
 ### Journaling and Crash Consistency
@@ -1185,7 +1185,7 @@ The **page cache** is a kernel-managed cache of file data stored in physical RAM
 - **Transaction Model**: Related filesystem changes can be grouped into a journal transaction. The filesystem records the recoverable transaction in the journal and commits it before the corresponding changes are considered safely represented for crash recovery.
 - **Checkpointing**: Once committed, the final filesystem structures can be updated in their ordinary locations. When this has happened, the journal space can eventually be reused.
 - **Crash Recovery**: After a crash, the filesystem examines the journal. Fully committed transactions can be replayed, while incomplete transactions are not treated as successfully committed filesystem updates.
-- **Primary Goal**: Journaling primarily protects **filesystem consistency**. It should not be interpreted as a universal guarantee that every recent application data write is durable or that multiple file writes form one application-level transaction. Systems such as databases therefore use higher-level recovery mechanisms such as [Write-Ahead Logging (WAL)](../Databases/00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29) to protect invariants that the filesystem cannot understand.
+- **Primary Goal**: Journaling primarily protects **filesystem consistency**. It should not be interpreted as a universal guarantee that every recent application data write is durable or that multiple file writes form one application-level transaction. Systems such as databases therefore use higher-level recovery mechanisms such as [Write-Ahead Logging (WAL)](Databases/Fundamentals/00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29) to protect invariants that the filesystem cannot understand.
 
 #### Metadata and Data Journaling
 
@@ -1291,13 +1291,13 @@ Clusters are FAT32's implementation of the more general **filesystem block/alloc
 - **Btrfs (B-Tree File System):** A modern Linux filesystem built around **copy-on-write (CoW)**. It supports snapshots, subvolumes, checksumming of data and metadata, compression, and integrated management of multiple storage devices. Checksums allow Btrfs to detect silent corruption, and when another valid copy of the data is available through redundancy, it may use that copy to repair the damaged data.
 - **FAT32:** An older and relatively simple filesystem whose broad support makes it useful for removable media and compatibility between devices. Its major limitations include a maximum individual file size of approximately **4 GiB** and fewer features for permissions, reliability, and large-volume management than modern filesystems.
 - **exFAT (Extended File Allocation Table):** A filesystem designed primarily for removable flash storage. It retains much of FAT's simplicity and broad cross-platform compatibility while supporting much larger files and volumes than FAT32, making it common on SD cards, USB drives, and external storage exchanged between different operating systems.
-- **tmpfs (Temporary File System):** A memory-backed filesystem commonly found on Unix-like systems. File contents reside primarily in virtual memory and may be moved to [swap](03%20Memory%20Management.md#Swapping%20%26%20Extending%20RAM%20to%20Disk) under memory pressure, rather than being persistently stored on an HDD or SSD. This makes tmpfs useful for temporary data that benefits from normal filesystem semantics without requiring persistent storage. Its contents disappear when the filesystem is unmounted or the system shuts down or reboots.
+- **tmpfs (Temporary File System):** A memory-backed filesystem commonly found on Unix-like systems. File contents reside primarily in virtual memory and may be moved to [swap](Operating%20Systems/03%20Memory%20Management.md#Swapping%20%26%20Extending%20RAM%20to%20Disk) under memory pressure, rather than being persistently stored on an HDD or SSD. This makes tmpfs useful for temporary data that benefits from normal filesystem semantics without requiring persistent storage. Its contents disappear when the filesystem is unmounted or the system shuts down or reboots.
 
 > [!example] Allegro — Migrating Kafka from ext4 to XFS
 >
 > - **Observed Problem**: In 2024, Allegro investigated large **tail-latency spikes** in its main Kafka cluster. Median produce latency was only a few milliseconds, while p99 and p999 could become dramatically larger.
 > - **Filesystem Correlation**: eBPF tracing associated many of the slow requests with filesystem writes on **ext4**, particularly periodic [journal commits](#Journal%20Commits%20and%20Latency).
-> - **Amplification Through Serialization**: Because Kafka serialized some work around its log files, an isolated slow filesystem operation could create [contention](../Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md) and delay additional produce requests waiting behind it.
+> - **Amplification Through Serialization**: Because Kafka serialized some work around its log files, an isolated slow filesystem operation could create [contention](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md) and delay additional produce requests waiting behind it.
 > - **ext4 Experiments**: Allegro tested alternative ext4 behavior, including `data=writeback` and fast commits, and observed substantial reductions in high-percentile latency.
 > - **XFS Experiment**: A broker migrated to **XFS** showed especially consistent tail latency compared with the tested ext4 configurations.
 > - **Cluster Migration**: After extended testing, Allegro migrated the Kafka cluster to XFS and reported a large reduction in produce requests exceeding its latency SLO.
@@ -1358,7 +1358,7 @@ Linux **Pressure Stall Information (PSI)** measures how resource pressure delays
 - **`some`**: Reports periods during which at least one non-idle task is stalled because of I/O pressure. Other runnable work may still be able to execute.
 - **`full`**: Reports periods during which all non-idle tasks are simultaneously stalled by I/O pressure, so no useful non-idle task can make progress during that interval.
 - **Interpretation**: PSI measures **time lost to resource pressure**, not raw device throughput, latency, queue depth, or IOPS by itself.
-- **Concurrency Relationship**: Whether an application can continue useful work while some operations are blocked depends on its [concurrency model](../Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md). PSI reports the pressure; the application's execution model determines how effectively other work can proceed around it.
+- **Concurrency Relationship**: Whether an application can continue useful work while some operations are blocked depends on its [concurrency model](Backend%20Engineering/Concurrency/01%20Concurrency%20Fundamentals.md). PSI reports the pressure; the application's execution model determines how effectively other work can proceed around it.
 - **Reading the Metric**:
 
 ```bash

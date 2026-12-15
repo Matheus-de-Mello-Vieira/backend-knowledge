@@ -6,7 +6,7 @@ There is a famous saying on data science: "garbage in, garbage out", applying it
 
 Prompt engineering is a blend of science and art.
 
-* science because it is backed by benchmarks and measurable performance improvements. The techniques are supported by research papers focused on [prompt evaluation](Prompt%20Evaluation.md).
+* science because it is backed by benchmarks and measurable performance improvements. The techniques are supported by research papers focused on [prompt evaluation](AI%20Engineering/LLM/Prompt%20Evaluation.md).
 * art because it involves creative approaches to prompt writing
 
 Prompt engineering is not a universal requirement; it’s a tool for specific complexity. For routine requests—summarizing an article, drafting a standard email, or fact-checking—modern AI is intuitive enough to deliver without a "persona" or a list of constraints. If the task is straightforward, keep your input straightforward. Over-complicating the basics adds friction to your workflow without adding value to the output.
@@ -95,7 +95,7 @@ AI performance improves significantly when complex requests are broken down into
 - **The Iterative Advantage:** Prompting is naturally conversational; handling one task at a time mimics human workflow and allows the AI to focus its full processing power on a single objective.
 - **Deep-Dive Accuracy:** Single-task prompts yield more technical depth, such as detailed formula explanations and optimized logic, whereas "all-in-one" prompts often resort to generic solutions.
 - **Modular Troubleshooting:** Isolating tasks makes it easier to refine specific steps; if one part of the process fails, you can ask for corrections without the AI losing track of the broader context or breaking previous work.
-- **The Lost-in-the-Middle Effect:** AI models naturally prioritize information at the beginning and end of a prompt, meaning critical instructions buried in the middle of a long request are frequently ignored because of the [lost-in-the-middle effect](LLM%20Processing%20Pipeline.md#The%20"Lost-in-the-Middle"%20Effect).
+- **The Lost-in-the-Middle Effect:** AI models naturally prioritize information at the beginning and end of a prompt, meaning critical instructions buried in the middle of a long request are frequently ignored because of the [lost-in-the-middle effect](AI%20Engineering/LLM/LLM%20Processing%20Pipeline.md#The%20%22Lost-in-the-Middle%22%20Effect).
 - **Detail vs. Density:** Effective prompting requires detailed explanations for specific actions rather than a high density of different goals. Focus on being thorough about one task before moving to the next.
 
 ### Ensure the formatting of the response
@@ -149,7 +149,7 @@ Create a basic, naive first attempt. Do not over-engineer this draft with comple
 
 ### 3. Evaluate the Prompt (Measure)
 
-Run your initial prompt against your test cases and evaluate the outputs against your criteria (using [Prompt Evaluation](Prompt%20Evaluation.md)). This step replaces intuition with hard data. Identify exactly which criteria failed and categorize the errors (e.g., "The model got the math right, but broke the JSON schema").
+Run your initial prompt against your test cases and evaluate the outputs against your criteria (using [Prompt Evaluation](AI%20Engineering/LLM/Prompt%20Evaluation.md)). This step replaces intuition with hard data. Identify exactly which criteria failed and categorize the errors (e.g., "The model got the math right, but broke the JSON schema").
 
 ### 4. Apply Prompt Engineering Techniques (Patch & Loop)
 
@@ -212,7 +212,7 @@ Negative
 ```
 
 > [!hint] Finding Good Examples from Evaluations
-> When running [Prompt Evaluation](Prompt%20Evaluation.md#Prompt%20Evaluation), look for your highest-scoring outputs to use as examples
+> When running [Prompt Evaluation](AI%20Engineering/LLM/Prompt%20Evaluation.md#Prompt%20Evaluation), look for your highest-scoring outputs to use as examples
 ### Chain of Thought Prompting
 
 Researchers have found that asking a model to explain its reasoning step-by-step significantly improves performance. This is especially effective for complex tasks because it forces the model to process logic linearly rather than jumping straight to a conclusion. By explaining why it chooses one path over another, the model is less likely to hallucinate and more likely to arrive at a correct final answer.
@@ -336,7 +336,7 @@ Context Grounding (sometimes called Source Grounding or simply Grounding) is the
 
 Grounding is almost never used in isolation in production. It is the foundational layer that makes other techniques reliable.
 
-1. **Grounding + [RAG](01%20Fundamentals.md):** Grounding is the fundamental mechanism that makes Retrieval-Augmented Generation (RAG) work. RAG is the system that finds the documents; Context Grounding is the prompt engineering technique that forces the model to actually read them instead of hallucinating.
+1. **Grounding + [RAG](AI%20Engineering/RAG/01%20Fundamentals.md):** Grounding is the fundamental mechanism that makes Retrieval-Augmented Generation (RAG) work. RAG is the system that finds the documents; Context Grounding is the prompt engineering technique that forces the model to actually read them instead of hallucinating.
 2. **Grounding + [Chain of Thought](#Chain%20of%20Thought%20Prompting):** You can combine them for complex tasks. _("Think step-by-step to answer the user's query, but ground every step of your logic strictly in the provided document.")_
 3. **Grounding + [Few-Shot](#Few-Shot%20Prompting):** You can provide Few-Shot examples of the model correctly refusing to answer questions that fall outside the grounded text, which mathematically reinforces the instruction to stay within the boundaries.
 
@@ -386,7 +386,7 @@ What was the total revenue, and did it meet the CEO's projections?
 
 ## Sampling Parameters
 
-When you want to control how creative, focused, or random your LLM's outputs are, you use **sampling parameters**. Their [math and mechanics](LLM%20Processing%20Pipeline.md#Stochastic%20Sampling) matter, but below we'll focus entirely on the practical side: how to use them to shape your model's responses.
+When you want to control how creative, focused, or random your LLM's outputs are, you use **sampling parameters**. Their [math and mechanics](AI%20Engineering/LLM/LLM%20Processing%20Pipeline.md#Stochastic%20Sampling) matter, but below we'll focus entirely on the practical side: how to use them to shape your model's responses.
 
 ### Penalties
 
@@ -599,7 +599,7 @@ Even if you successfully enforce the _syntax_ of a response using API-Level Stru
 
 For example, a schema can enforce that a model outputs two date strings, but it cannot enforce the business logic that the `start_date` must occur before the `end_date`. Or, an agent might output a syntactically valid SQL query that fails execution because it referenced a nonexistent table.
 
-To build resilient applications, you must implement **Auto-Correction Loops**—programmatically validating the LLM's output and feeding explicit errors back into its context window for self-correction. This is a example of [The Evaluator-Optimizer Pattern](Agents%20and%20Workflows.md#The%20Evaluator-Optimizer%20Pattern).
+To build resilient applications, you must implement **Auto-Correction Loops**—programmatically validating the LLM's output and feeding explicit errors back into its context window for self-correction. This is a example of [The Evaluator-Optimizer Pattern](AI%20Engineering/LLM/Agents%20and%20Workflows.md#The%20Evaluator-Optimizer%20Pattern).
 
 ##### The Implementation Pattern
 

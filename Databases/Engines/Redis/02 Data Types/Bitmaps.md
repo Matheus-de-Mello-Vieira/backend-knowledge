@@ -1,6 +1,6 @@
 # Bitmaps
 
-Redis bitmaps represent Boolean flags as individual bits in [strings](Strings.md), not as a separate Redis value type. An application assigns each entity a stable integer offset; a bit value of `1` records that the entity satisfies a condition, while `0` records that it does not.
+Redis bitmaps represent Boolean flags as individual bits in [strings](Databases/Engines/Redis/02%20Data%20Types/Strings.md), not as a separate Redis value type. An application assigns each entity a stable integer offset; a bit value of `1` records that the entity satisfies a condition, while `0` records that it does not.
 
 - **Addressing:** Offsets are zero-based. Within each byte, offset `0` selects the most significant bit, offset `7` the least significant bit, and offset `8` starts the next byte.
 - **Capacity:** Bit offsets must be nonnegative and smaller than $2^{32}$, giving a maximum bitmap size of 512 MiB.
@@ -12,7 +12,7 @@ Redis bitmaps represent Boolean flags as individual bits in [strings](Strings.md
 - **Cohort comparisons:** Combine daily bitmaps to identify users active on every selected day or on at least one selected day.
 - **Boolean status:** Track bounded populations of enabled features, completed tasks, or available resources with one flag per offset.
 
-Exact membership requires a collision-free mapping from entities to offsets. Hashing arbitrary identifiers into a bounded bitmap introduces collisions; a [Bloom filter](Bloom%20filter.md) uses probabilistic membership semantics rather than preserving exact identity.
+Exact membership requires a collision-free mapping from entities to offsets. Hashing arbitrary identifiers into a bounded bitmap introduces collisions; a [Bloom filter](Databases/Engines/Redis/02%20Data%20Types/Bloom%20filter.md) uses probabilistic membership semantics rather than preserving exact identity.
 
 ## Setting and reading bits with `SETBIT` and `GETBIT`
 
