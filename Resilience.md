@@ -283,41 +283,9 @@ The producer sends an event and does not track it further. Any interested consum
 
 ### Idempotency
 
-Retries are an important resilience mechanism, but after a timeout or lost response the caller may not know whether the remote operation actually executed. Retrying a non-idempotent operation can therefore repeat its business side effects.
+After a timeout or lost response, a caller does not know whether the remote operation executed. Retrying a non-idempotent payment, order submission, or webhook handler can repeat its business effect. [Idempotency](Backend%20Engineering/06%20Reliable%20Distributed%20Operations.md#Idempotency) gives repeated deliveries one logical effect, reducing the coordination needed to recover from that ambiguity.
 
-[Idempotency](Concurrency/04%20Distributed%20Concurrency.md#Idempotency) makes these ambiguous failures easier to recover from by allowing the same logical operation to be delivered more than once without applying its intended effect more than once.
-
-This makes retries safer and reduces the coordination required between distributed components. It does not make unlimited retries safe: retry limits, backoff, jitter, and protection against retry amplification remain resilience concerns.
-
-### HTTP semantics and retry safety
-
-* `GET` is idempotent.
-  * Browsers, proxies, and caches assume repeated `GET` requests do not create new business-side effects.
-  * Incidental side effects such as access logs are fine; business writes are not.
-* `POST` is not idempotent by default.
-  * Repeating the same `POST` can create duplicate resources or trigger the same side effect twice.
-* HTTP method idempotency is useful, but it does not solve every duplicate-write problem.
-  * Application-level retries for payments, order submission, or webhook handling often still need explicit deduplication.
-
-### Turning a write into an idempotent operation
-
-A common pattern is to attach a unique request token, often called an idempotency key, to the intended operation:
-
-1. The client generates a fresh, collision-resistant token for that logical operation.
-2. The server stores the token when it first applies the request.
-3. If the same token arrives again, the server recognizes it as a retry instead of a new operation.
-4. The server skips the duplicate side effect and usually returns the same result as the original request.
-
-In HTTP APIs, the token is often sent in a header such as `Idempotency-Key`. Some APIs also return a hint such as `Idempotency-Replayed: true`, but that behavior is implementation-specific.
-
-### Common implementation patterns
-
-* Store and check an idempotency key.
-  * This is the general solution when the operation is naturally non-idempotent, such as charging a card or creating an order.
-* Use an upsert-style write.
-  * Instead of blindly inserting, create the record or update the existing one deterministically.
-
-This is especially important in payment flows, retries through proxies, and any system where duplicate execution is expensive.
+Duplicate-effect safety is separate from retry policy. Even an idempotent dependency can be overloaded by aggressive retries, so callers need retry limits, backoff, jitter, and protection against amplification during an outage.
 
 ### Self-Containment
 

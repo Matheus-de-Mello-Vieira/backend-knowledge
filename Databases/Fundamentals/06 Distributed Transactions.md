@@ -14,7 +14,8 @@ Distribution introduces uncertainty because communication and execution fail ind
 
 Atomic commit replaces independent final decisions with a shared decision that survives the assumed failures. This requires more than request delivery:
 
-- **Transaction identity:** A global transaction identifier associates votes, decisions, retries, and recovery inquiries with the same transaction. Where one resource executes several branches, branch identifiers distinguish them within that global transaction.
+- **Transaction identity:** A global transaction identifier associates votes, decisions, retries, and recovery inquiries with the same transaction.
+    - A **transaction branch** is a portion of that global transaction's work that a participant executes and resolves as a unit. Where one participant executes several branches, branch identifiers distinguish them within that global transaction.
 - **Participant membership:** The coordinator must know which participants must prepare; a missing participant cannot simply be omitted from the commit condition.
 - **Durable state:** Participants preserve their promises and recoverable changes; the decision authority preserves enough information to reconstruct the outcome after restart.
 - **Repeatable completion:** Retransmitted protocol messages must not create a new transaction or reverse an existing decision. Recovery completes the original transaction rather than replaying application work as a new operation.
@@ -51,6 +52,10 @@ With several independent resources, a naive single round of commit requests is i
 
 **Two-phase commit (2PC)** separates willingness to commit from the irreversible decision. A **coordinator**, or transaction manager, gathers votes and records the decision. Each **participant**, or resource manager, controls its local changes and recovery.
 
+A **transaction recovery log** is a durable record of operations, protocol states, or decisions that a component uses to reconstruct a transaction after a crash. Unlike [observability logs](../../Backend%20Engineering/05%20Observability.md#Logs), which help operators inspect what happened, recovery records participate in correctness: a restarted component must recover the promises and decisions that earlier messages made binding.
+
+Participants and the coordinator need recoverable state, but they do not need one shared log. A database participant may use its [write-ahead log (WAL)](00%20Overview.md#Write-Ahead%20Logging%20%28WAL%29) to preserve local changes and prepared state, while the coordinator preserves the participant set and global decision. The required durability and ordering matter, not whether these records occupy a human-readable file or a particular storage format.
+
 ### Participant States
 
 - **Active:** Work is provisional. The participant has not promised to commit and is still free to abort locally.
@@ -71,6 +76,34 @@ After application work has executed provisionally:
 5. **Acknowledgment and cleanup:** Participants acknowledge completion. The coordinator retains the information needed to resend the decision until the protocol's acknowledgment and forgetting rules make cleanup safe.
 
 **Force-writing** means the required record survives a crash before the dependent message is sent. A record merely placed in a volatile buffer does not meet this requirement. Physical log layouts and acknowledgment rules vary; optimizations must preserve the same recovery obligations.
+
+The successful commit path shows the cross-actor ordering for two participants; their branches progress independently, but both YES votes precede the coordinator's durable decision.
+
+```mermaid
+sequenceDiagram
+    participant C as Coordinator
+    participant A as Participant A
+    participant B as Participant B
+    par Prepare A
+        C->>A: PREPARE
+        Note over A: Force prepared state
+        A-->>C: YES
+    and Prepare B
+        C->>B: PREPARE
+        Note over B: Force prepared state
+        B-->>C: YES
+    end
+    Note over C: Force COMMIT decision
+    par Complete A
+        C->>A: COMMIT
+        Note over A: Durably complete
+        A-->>C: ACK
+    and Complete B
+        C->>B: COMMIT
+        Note over B: Durably complete
+        B-->>C: ACK
+    end
+```
 
 ### Why a YES-Voter Cannot Timeout-Abort
 
@@ -95,22 +128,14 @@ The coordinator's disk is consequently part of the recovery mechanism. Replacing
 > [!example] PostgreSQL prepared transactions
 > `PREPARE TRANSACTION` detaches the transaction from its session and preserves its state for subsequent `COMMIT PREPARED` or `ROLLBACK PREPARED`. It is intended for an external transaction manager, not as an application-level substitute for ordinary commit. Prepared transactions retain locks and interfere with storage reclamation when left unresolved. PostgreSQL supplies the participant mechanism; it does not discover the correct global outcome by itself. [Prepared transactions](https://www.postgresql.org/docs/current/sql-prepare-transaction.html), [two-phase transaction state](https://www.postgresql.org/docs/current/two-phase.html).
 
-### Two-Phase Commit Versus Two-Phase Locking
-
-The shared phrase “two-phase” names different mechanisms:
-
-- **2PC:** Prepare/vote, then decide/complete; coordinates transaction outcomes across resources.
-- **2PL:** Acquire locks during a growing phase, then release them during a shrinking phase without acquiring new locks; controls concurrent access.
-
-They compose rather than substitute for each other. In a locking implementation, prepared transactions retain the locks required by its isolation and recovery rules. An unavailable commit decision then prolongs lock retention, extending a protocol failure into contention for unrelated transactions that need those resources.
-
 ## XA and Resource-Manager Coordination
 
-**XA** standardizes the interface between a transaction manager (**TM**) and resource managers (**RMs**). It exposes transaction branches and prepare/completion/recovery operations; it is not a separate isolation level and does not turn arbitrary network services into transactional participants.
+**XA** (eXtended Architecture) defines a system-level interface between a transaction manager (**TM**) and resource managers (**RMs**) for coordinating identified transaction branches. XA is not a separate isolation level and does not turn arbitrary network services into transactional participants.
 
 - **TM responsibility:** Enlist branches, associate them with a global transaction, collect prepare results, preserve the decision, and drive completion and recovery.
+    - **Operations:** Request preparation, direct commit or rollback, and inquire about unresolved branches during recovery.
 - **RM responsibility:** Execute recoverable branch work, preserve prepared promises, and commit or roll back according to the protocol.
-- **Recovery interface:** Enumerate unresolved prepared branches and relevant heuristic outcomes so the TM reconciles them with its own durable records.
+    - **Results:** Return a prepare vote, report completion, and enumerate unresolved prepared branches and relevant heuristic outcomes on recovery inquiry so the TM can reconcile them with its durable records.
 
 > [!example] XA through Jakarta transaction integration
 > Jakarta exposes `XAResource` for coordination and recovery. The TM uses `recover` to discover prepared or heuristically completed transactions and must identify the branches it owns. Recreating a client connection is not sufficient: recovery must reconnect protocol state to the durable global decision. [Jakarta transaction recovery](https://jakarta.ee/specifications/transactions/2.0/jakarta-transactions-spec-2.0.html), [Jakarta Connectors transaction contract](https://jakarta.ee/specifications/connectors/2.0/connectors-spec-2.0).
@@ -126,19 +151,61 @@ Logging and acknowledgment costs depend partly on which outcomes must remain exp
 
 These are protocol-wide rules for durable records and safe forgetting, not guesses made by a disconnected participant. A prepared participant still cannot treat an unanswered inquiry as proof that the authority has no record. They optimize 2PC without eliminating its blocking condition. [Mohan, Lindsay, and Obermarck, *Transaction Management in the R\* Distributed Database Management System*](https://pages.cs.wisc.edu/~remzi/Classes/739/Papers/p378-mohan-2pc.pdf).
 
-## Three-Phase Commit and Timing Assumptions
+## Three-Phase Commit
 
-**Three-phase commit (3PC)** introduces an intermediate **precommit** state between voting and final commit. The extra state separates uncertainty about whether everyone is ready from the stage at which commitment is imminent, giving a termination protocol more information after coordinator failure.
+**Three-phase commit (3PC)** addresses the point where 2PC blocks: after voting YES, a participant cannot tell whether the coordinator has already committed elsewhere. 3PC inserts a **precommit** state between the YES vote and final commit. Reaching that state tells a participant that the coordinator received every required YES vote; a participant still waiting for that notification has not learned this. The distinction gives a termination protocol a safe basis for choosing an outcome after a coordinator crash, under stronger failure assumptions than 2PC needs for safety.
 
-The simplified successful sequence is:
+The protocol proceeds in three phases:
 
-1. **Can commit:** Collect willingness to commit.
-2. **Precommit:** Tell participants that all agreed and collect acknowledgments of the intermediate state.
-3. **Commit:** Issue the final decision.
+1. **Can commit:** The coordinator polls all required participants. A NO vote leads to abort; a YES vote is a durably recorded promise, not a commit.
+2. **Precommit:** Unanimous YES votes let the coordinator start precommit. Participants durably enter precommit before acknowledging it, but the transaction's effects still await final commit.
+3. **Commit:** Once all required precommit acknowledgments arrive, the coordinator sends COMMIT. Participants durably commit and release the resources held for the transaction.
 
-Its nonblocking claim depends on the failure and timing model: synchronous or bounded-delay communication, appropriate failure detection, and no network partition separating groups that independently continue the termination protocol. Under those assumptions, surviving processes use their states and timeouts to finish without waiting for a failed coordinator to recover.
+**Successful commit path with two participants:**
 
-Under arbitrary delay or partitions, timeout-driven termination cannot safely assume that unreachable processes share the same knowledge. Adding a phase does not provide nonblocking atomic commit for an unrestricted asynchronous network. The extra communication and restrictive assumptions are part of the trade-off, not incidental implementation details. [Skeen, *Nonblocking Commit Protocols*](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/Ske81.pdf).
+```mermaid
+sequenceDiagram
+    participant C as Coordinator
+    participant A as Participant A
+    participant B as Participant B
+    par Vote from A
+        C->>A: CAN COMMIT?
+        Note over A: Durably record YES and enter waiting state
+        A-->>C: YES
+    and Vote from B
+        C->>B: CAN COMMIT?
+        Note over B: Durably record YES and enter waiting state
+        B-->>C: YES
+    end
+    par Precommit A
+        C->>A: PRECOMMIT
+        Note over A: Durably enter precommit
+        A-->>C: ACK
+    and Precommit B
+        C->>B: PRECOMMIT
+        Note over B: Durably enter precommit
+        B-->>C: ACK
+    end
+    par Commit A
+        C->>A: COMMIT
+        Note over A: Durably commit
+    and Commit B
+        C->>B: COMMIT
+        Note over B: Durably commit
+    end
+```
+
+If the coordinator fails, surviving participants run a **termination protocol** rather than treating silence as a decision. A replacement coordinator gathers their recorded states and brings them to a compatible state before issuing a final outcome. This synchronization also makes repeated replacement safe if another coordinator fails. Under the standard crash-failure model, the recorded states guide the outcome:
+
+- **Precommit or commit observed:** The termination protocol proceeds toward commit.
+- **Only waiting states observed:** The group can abort once the termination protocol establishes that commit was not reached.
+
+Unlike 2PC's prepared state, 3PC's precommit state separates the waiting state from final commit, so the same live uncertainty does not span both an abortable state and a committed state. That separation supports nonblocking recovery only under these assumptions:
+
+- **Bounded delays:** The standard model uses bounded delays to support reliable failure detection and communication among operational participants. With arbitrary delay, a timeout cannot distinguish a failed coordinator from a slow one.
+- **No independent progress across a partition:** The model excludes partitions that let disconnected groups proceed independently. Across a partition, neither group knows which state the other reached.
+
+The extra message round, durable state, and termination protocol do **not** give 3PC both atomicity and nonblocking progress in an unrestricted asynchronous network. [Skeen, *Nonblocking Commit Protocols*](https://www.cs.cornell.edu/courses/cs614/2004sp/papers/Ske81.pdf).
 
 ## Consensus, Replication, and Atomic Commit
 

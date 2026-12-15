@@ -72,4 +72,4 @@ You can measure the RESTfulness using Richardson Maturity Model (RMM) of your HT
 * but there is differences
   * webAPP have no hard rules on interface, the REST have (Contract, Resources identity )
   * webAPP can be stateful. The REST is always stateless.
-  * 
+

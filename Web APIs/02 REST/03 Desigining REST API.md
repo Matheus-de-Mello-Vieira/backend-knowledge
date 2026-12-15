@@ -237,6 +237,8 @@ https://domain/product/version/resource/{id}
 | **PUT**    | Modify resource(s)   | Yes       | Body             | Yes             |
 | **DELETE** | Delete resource(s)   | No        | URL              | Yes             |
 
+HTTP idempotency concerns the intended effect of repeating a method, not whether every request leaves identical logs, metrics, or responses. `GET`, `PUT`, and `DELETE` have idempotent method semantics; `POST` does not by default. A handler must still implement the intended semantics: repeating a complete `PUT` representation can converge on one resource state, whereas repeating a payment-creating `POST` can create another payment unless the application recognizes the same logical operation through an [idempotency key](../../Backend%20Engineering/06%20Reliable%20Distributed%20Operations.md#Idempotency%20Keys). Method semantics guide retries but do not replace application-level duplicate protection.
+
 ### GET
 
 * Used to retrieve resource(s)
@@ -253,7 +255,7 @@ https://domain/product/version/resource/{id}
 * Could contain a message body that specifies the resource to be added
 * Should not contain query string parameters
 * Used to modify resource(s)
-* POST isn't idempotent, because duplicated requests will cause duplicated resources.
+* POST is not idempotent by default; duplicate requests can create duplicate resources or effects unless the application provides duplicate protection.
 
 ### PUT
 
